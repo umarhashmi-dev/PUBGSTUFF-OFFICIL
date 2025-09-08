@@ -1,11 +1,11 @@
 
 'use client';
-
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import dynamic from 'next/dynamic';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize } from 'lucide-react';
+import { Star, Check, Minus, Plus, Share, Heart, Maximize } from 'lucide-react';
 import Image from 'next/image';
 import { useCurrency } from '@/hooks/use-currency';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -17,11 +17,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
-import { RelatedProducts } from '@/components/related-products';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+
+const RelatedProducts = dynamic(() => import('@/components/related-products').then(mod => mod.RelatedProducts), { ssr: false });
 
 const images = [
     { id: 1, src: 'https://i.postimg.cc/j5QRy4fy/Vnhax-frozen-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },

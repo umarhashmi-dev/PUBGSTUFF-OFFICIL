@@ -55,6 +55,7 @@ export default function Hero() {
             alt=""
             width={1000}
             height={1000}
+            priority
           />
         </div>
 
@@ -166,6 +167,7 @@ export default function Hero() {
                 width={600}
                 height={450}
                 data-ai-hint="gaming items abstract"
+                priority
               />
             </div>
           </div>

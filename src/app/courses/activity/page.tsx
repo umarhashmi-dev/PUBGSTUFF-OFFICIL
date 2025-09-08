@@ -1,5 +1,6 @@
 
 'use client';
+import dynamic from 'next/dynamic';
 import Footer from "@/components/landing/footer";
 import Header from "@/components/landing/header";
 import { Button } from "@/components/ui/button";

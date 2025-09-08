@@ -1,3 +1,6 @@
+
+'use client';
+import dynamic from 'next/dynamic';
 import Footer from '@/components/landing/footer';
 import Header from '@/components/landing/header';
 import { Button } from '@/components/ui/button';
@@ -8,6 +11,8 @@ import Image from 'next/image';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+
+const RelatedCourses = dynamic(() => import('@/components/related-courses'), { ssr: false });
 
 interface CourseLayoutProps {
   title: string;
@@ -86,7 +91,6 @@ export function CourseLayout({
   bannerUrl,
   bannerAiHint,
 }: CourseLayoutProps) {
-  const relatedCourses = allCourses.filter(course => course.title !== title).slice(0, 6);
   
   return (
     <div className="flex min-h-[100dvh] flex-col bg-white text-black">
@@ -249,6 +253,8 @@ export function CourseLayout({
               </div>
             </div>
           </div>
+          
+          <RelatedCourses currentCourseTitle={title} />
           
           {/* CTA Section */}
           <div className="mt-16 md:mt-24">
