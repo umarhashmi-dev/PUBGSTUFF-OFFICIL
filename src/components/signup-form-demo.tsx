@@ -13,7 +13,6 @@ export default function SignupFormDemo() {
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [mobileNumber, setMobileNumber] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const router = useRouter();
   const { toast } = useToast();
@@ -27,7 +26,6 @@ export default function SignupFormDemo() {
       options: {
         data: {
           full_name: fullName,
-          mobile_number: mobileNumber,
         },
       },
     });
@@ -39,12 +37,10 @@ export default function SignupFormDemo() {
         variant: "destructive",
       });
     } else if (data.user) {
-      // This is the new part: Trigger the welcome email after successful signup
-      await supabase.rpc('send_welcome_email', { user_email: data.user.email });
       toast({
         title: "Success!",
         description:
-          "Your account has been created. Welcome!",
+          "Your account has been created. Please check your email to confirm.",
       });
       router.push("/my-account");
     }
@@ -86,11 +82,6 @@ export default function SignupFormDemo() {
         <LabelInputContainer className="mb-4">
           <Label htmlFor="email">Email Address</Label>
           <Input id="email" placeholder="you@example.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </LabelInputContainer>
-
-        <LabelInputContainer className="mb-4">
-            <Label htmlFor="mobile">Mobile Number</Label>
-            <Input id="mobile" placeholder="+1 123 456 7890" type="tel" value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} />
         </LabelInputContainer>
 
         <LabelInputContainer className="mb-4">
@@ -175,3 +166,5 @@ const LabelInputContainer = ({
     </div>
   );
 };
+
+    
