@@ -5,7 +5,7 @@ import React from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize } from 'lucide-react';
+import { Star, Check, Minus, Plus, Share, Heart, Maximize } from 'lucide-react';
 import Image from 'next/image';
 import { useCurrency } from '@/hooks/use-currency';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -21,6 +21,7 @@ import dynamic from 'next/dynamic';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 const RelatedProducts = dynamic(() => import('@/components/related-products').then(mod => mod.RelatedProducts), { ssr: false });
 
@@ -73,7 +74,6 @@ export default function SingleProductPage() {
     const [selectedImage, setSelectedImage] = React.useState(images[0]);
     const [quantity, setQuantity] = React.useState(1);
     const { formatPrice, currency } = useCurrency();
-    const [currentThumbnailPage, setCurrentThumbnailPage] = React.useState(0);
     const [extras, setExtras] = React.useState({
         windows: false,
         drivers: false,
@@ -149,10 +149,6 @@ export default function SingleProductPage() {
                 });
             });
     };
-
-    const thumbnailsPerPage = 4;
-    const thumbnailPages = Math.ceil(images.length / thumbnailsPerPage);
-
     React.useEffect(() => {
         const extrasCount = Object.values(extras).filter(Boolean).length;
         const newTotal = (BASE_PRICE * quantity) + (extrasCount * EXTRA_PRICE);
@@ -162,25 +158,6 @@ export default function SingleProductPage() {
     const handleExtraChange = (extra: keyof typeof extras) => {
         setExtras(prev => ({...prev, [extra]: !prev[extra]}));
     }
-
-    const nextThumbnails = () => {
-        setCurrentThumbnailPage((prev) => (prev + 1) % thumbnailPages);
-    };
-
-    const prevThumbnails = () => {
-        setCurrentThumbnailPage((prev) => (prev - 1 + thumbnailPages) % thumbnailPages);
-    };
-    
-    const handleResetImage = () => {
-        setSelectedImage(images[0]);
-        setCurrentThumbnailPage(0);
-    };
-
-    const visibleThumbnails = images.slice(
-        currentThumbnailPage * thumbnailsPerPage,
-        (currentThumbnailPage + 1) * thumbnailsPerPage
-    );
-
 
     return (
         <ProductLayout>
@@ -226,16 +203,17 @@ export default function SingleProductPage() {
                                         <Maximize className="w-5 h-5"/>
                                     </Button>
                                 </div>
-                                <div className="mt-4 hidden md:flex items-center justify-between">
-                                    <Button variant="outline" size="sm" className="bg-white" onClick={handleResetImage}><RefreshCw className="w-4 h-4 mr-2"/> Reset</Button>
-                                    <div className="flex items-center gap-2">
-                                        <Button variant="outline" size="icon" onClick={prevThumbnails} className="h-8 w-8 bg-white"><ChevronLeft className="w-4 h-4"/></Button>
-                                        <div className="grid grid-cols-4 gap-2">
-                                            {visibleThumbnails.map((image) => (
+                               <div className="mt-4">
+                                    <ScrollArea>
+                                        <div className="flex items-center gap-2 pb-4">
+                                            {images.map((image) => (
                                                 <button
                                                     key={image.id}
                                                     onClick={() => setSelectedImage(image)}
-                                                    className={`aspect-square w-16 relative rounded-md overflow-hidden border-2 transition-all ${selectedImage.id === image.id ? 'border-primary' : 'border-gray-200 hover:border-primary/50'}`}
+                                                    className={cn(
+                                                        'aspect-square w-16 sm:w-20 relative rounded-md overflow-hidden border-2 transition-all flex-shrink-0',
+                                                        selectedImage.id === image.id ? 'border-primary' : 'border-gray-200 hover:border-primary/50'
+                                                    )}
                                                 >
                                                     <Image
                                                         src={image.src}
@@ -247,8 +225,8 @@ export default function SingleProductPage() {
                                                 </button>
                                             ))}
                                         </div>
-                                        <Button variant="outline" size="icon" onClick={nextThumbnails} className="h-8 w-8 bg-white"><ChevronRight className="w-4 h-4"/></Button>
-                                    </div>
+                                        <ScrollBar orientation="horizontal" />
+                                    </ScrollArea>
                                 </div>
                             </div>
 
@@ -328,12 +306,15 @@ export default function SingleProductPage() {
                         {/* Tabs Section */}
                         <div className="mt-16 md:mt-24 max-w-5xl mx-auto">
                             <Tabs defaultValue="description" className="w-full">
-                                <TabsList className="grid w-full grid-cols-4 bg-gray-100">
-                                    <TabsTrigger value="description">Description</TabsTrigger>
-                                    <TabsTrigger value="reviews">Reviews</TabsTrigger>
-                                    <TabsTrigger value="faqs">FAQs</TabsTrigger>
-                                    <TabsTrigger value="comparison">Comparison</TabsTrigger>
-                                </TabsList>
+                                <ScrollArea>
+                                    <TabsList className="grid w-full grid-cols-4 min-w-[400px]">
+                                        <TabsTrigger value="description">Description</TabsTrigger>
+                                        <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                                        <TabsTrigger value="faqs">FAQs</TabsTrigger>
+                                        <TabsTrigger value="comparison">Comparison</TabsTrigger>
+                                    </TabsList>
+                                    <ScrollBar orientation="horizontal" />
+                                </ScrollArea>
                                 <TabsContent value="description" className="mt-6 bg-white p-6 md:p-8 rounded-xl border border-gray-200">
                                     <div className="prose prose-gray max-w-none space-y-4">
                                         <div className="bg-[#F5EFFF] p-4 rounded-lg">

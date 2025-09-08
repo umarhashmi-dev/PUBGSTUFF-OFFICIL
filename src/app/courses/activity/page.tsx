@@ -128,7 +128,7 @@ export default function AllCoursesPage() {
                     <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-black font-headline">
                         Find Your Next Course
                     </h1>
-                    <p className="mt-4 text-lg max-w-2xl mx-auto leading-8 text-gray-600">
+                    <p className="mt-4 text-base md:text-lg max-w-2xl mx-auto leading-8 text-gray-600">
                        Explore our library of free, expert-led courses.
                     </p>
                     <div className="mt-8 max-w-xl mx-auto">
@@ -175,9 +175,9 @@ export default function AllCoursesPage() {
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                                         </div>
-                                        <CardContent className="absolute bottom-0 left-0 p-6">
+                                        <CardContent className="absolute bottom-0 left-0 p-4 md:p-6">
                                             <p className="text-sm text-white/80 font-medium mb-1">{course.category}</p>
-                                            <h3 className="text-xl font-bold text-white font-headline">{course.title}</h3>
+                                            <h3 className="text-lg md:text-xl font-bold text-white font-headline">{course.title}</h3>
                                         </CardContent>
                                     </Card>
                                 </Link>
@@ -189,7 +189,7 @@ export default function AllCoursesPage() {
         </section>
 
         <section className="container pb-16 md:pb-24">
-            <h2 className="text-3xl font-bold font-headline mb-8 text-black">All Courses</h2>
+            <h2 className="text-2xl md:text-3xl font-bold font-headline mb-8 text-black">All Courses</h2>
            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
             {allCourses.map((course, index) => (
               <motion.div

@@ -68,9 +68,9 @@ export default function LoginPage() {
       <Header />
       <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12 pt-24 sm:pt-12">
         <Card className="w-full max-w-md overflow-hidden">
-          <div className="bg-white p-4 md:p-8 dark:bg-black">
+          <div className="bg-white p-6 md:p-8 dark:bg-black">
               <div className="text-center">
-                <h2 className="mt-6 text-xl font-bold text-neutral-800 dark:text-neutral-200">
+                <h2 className="mt-6 text-xl md:text-2xl font-bold text-neutral-800 dark:text-neutral-200">
                   Welcome Back to PUBGSTUFF
                 </h2>
                 <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">

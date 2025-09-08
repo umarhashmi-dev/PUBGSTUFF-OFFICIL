@@ -66,7 +66,7 @@ function SidebarNav() {
     const isSettingsActive = pathname.startsWith('/my-account/account-details') || pathname.startsWith('/my-account/billing');
 
     return (
-        <aside className="hidden md:flex flex-col w-72 border-r bg-white shrink-0">
+        <aside className="hidden md:flex flex-col w-64 lg:w-72 border-r bg-white shrink-0">
             <div className="p-4 border-b h-16 flex items-center">
                 <Logo />
             </div>
@@ -98,7 +98,7 @@ function SidebarNav() {
                             key={item.href}
                             href={item.href}
                             className={cn(
-                                "flex items-center gap-3 px-3 py-2 rounded-md font-medium text-gray-600 transition-colors",
+                                "flex items-center gap-3 px-3 py-2 rounded-md font-medium text-gray-600 transition-colors text-sm",
                                  isActive
                                     ? "bg-primary/10 text-primary"
                                     : "hover:bg-gray-100 hover:text-gray-900"
@@ -111,7 +111,7 @@ function SidebarNav() {
                 })}
             </nav>
             <div className="p-4 border-t">
-                <Button variant="ghost" className="w-full justify-start gap-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900" onClick={handleLogout}>
+                <Button variant="ghost" className="w-full justify-start gap-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900 text-sm" onClick={handleLogout}>
                     <LogOut className="h-5 w-5" />
                     Log Out
                 </Button>
@@ -217,18 +217,18 @@ export default function AccountLayout({
                     {isSettingsPage && (
                         <>
                             <div className="hidden md:block">
-                                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
+                                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-headline">
                                     Settings
                                 </h1>
                             </div>
-                             <nav className="mt-6 border-b">
+                             <nav className="mt-6 border-b overflow-x-auto">
                                 <div className="flex items-center gap-4 -mb-px">
                                     {settingsNavItems.map((item) => (
                                         <Link 
                                             key={item.href}
                                             href={item.href}
                                             className={cn(
-                                                "py-3 px-1 text-sm font-medium border-b-2 transition-colors",
+                                                "py-3 px-1 text-sm font-medium border-b-2 transition-colors whitespace-nowrap",
                                                 pathname === item.href
                                                     ? "border-primary text-primary"
                                                     : "border-transparent text-muted-foreground hover:text-foreground"

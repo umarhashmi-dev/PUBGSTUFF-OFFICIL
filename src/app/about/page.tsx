@@ -81,22 +81,22 @@ export default function AboutPage() {
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-purple-50 to-white opacity-60"></div>
                     <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/dot-grid.png')] bg-repeat opacity-20"></div>
 
-                    <div className="relative z-10 p-8 md:p-12 lg:p-16">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div className="relative z-10 p-6 md:p-12 lg:p-16">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                             <div className="text-center lg:text-left">
-                                <h1 className="text-4xl lg:text-5xl font-extrabold text-gray-900 font-headline leading-tight">
+                                <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 font-headline leading-tight">
                                     We're Crafting the Future of Digital Innovation
                                 </h1>
-                                <p className="mt-6 text-lg text-gray-600 max-w-lg mx-auto lg:mx-0">
+                                <p className="mt-4 md:mt-6 text-base md:text-lg text-gray-600 max-w-lg mx-auto lg:mx-0">
                                     We are a passionate team of creators, thinkers, and builders dedicated to delivering exceptional digital experiences that drive growth and inspire change.
                                 </p>
-                                <div className="mt-8">
+                                <div className="mt-6 md:mt-8">
                                     <Button asChild size="lg" className="bg-primary text-primary-foreground hover-shimmer-button rounded-full text-base">
                                         <Link href="/contact">
                                             Get in Touch <ArrowRight className="ml-2 h-5 w-5" />
                                         </Link>
                                     </Button>
-                                    <p className="mt-4 text-sm text-gray-500">No commitment required • Let's talk ideas</p>
+                                    <p className="mt-3 text-xs md:text-sm text-gray-500">No commitment required • Let's talk ideas</p>
                                 </div>
                             </div>
 

@@ -70,7 +70,7 @@ export default function Hero() {
               </p>
               
               <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
-                <Button asChild size="lg" className="bg-gray-900 text-white hover:bg-gray-800 hover-shimmer-button">
+                <Button asChild size="lg" className="bg-gray-900 text-white hover:bg-gray-800 hover-shimmer-button w-full sm:w-auto">
                   <Link
                     href="/products"
                   >
@@ -78,13 +78,13 @@ export default function Hero() {
                   </Link>
                 </Button>
                  {isCelebrated ? (
-                    <Button asChild size="lg" variant="outline" className="hover-shimmer-button">
+                    <Button asChild size="lg" variant="outline" className="hover-shimmer-button w-full sm:w-auto">
                         <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">
                             Join Discord
                         </Link>
                     </Button>
                 ) : (
-                    <Button size="lg" variant="outline" onClick={handleConfettiClick} className="hover-shimmer-button">
+                    <Button size="lg" variant="outline" onClick={handleConfettiClick} className="hover-shimmer-button w-full sm:w-auto">
                         Celebrate New UI
                     </Button>
                 )}

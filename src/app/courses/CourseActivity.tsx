@@ -56,7 +56,7 @@ export function CourseLayout({
                 </div>
               </div>
 
-              <h1 className="text-4xl md:text-5xl font-extrabold text-black mb-6 leading-tight">{title}</h1>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-black mb-6 leading-tight">{title}</h1>
               <p className="text-lg text-gray-700 mb-8">{description}</p>
               
               <div className="flex flex-col sm:flex-row gap-4">
@@ -90,7 +90,7 @@ export function CourseLayout({
               {/* What you'll learn Section */}
               <div className="mt-16 md:mt-24">
                   <div className="border border-gray-200 rounded-lg p-6 md:p-8">
-                      <h2 className="text-3xl font-extrabold text-black mb-6">What you'll learn</h2>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-black mb-6">What you'll learn</h2>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                           {learningObjectives.map((objective, index) => (
                           <div key={index} className="flex items-start gap-4">
@@ -104,13 +104,13 @@ export function CourseLayout({
 
               {/* Certificate Section */}
               <div className="mt-16 md:mt-24">
-                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 md:p-12 flex flex-col md:flex-row items-center gap-8">
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 sm:p-8 md:p-12 flex flex-col md:flex-row items-center gap-8">
                       <div className="shrink-0">
-                          <Award className="w-24 h-24 text-black" />
+                          <Award className="w-16 h-16 sm:w-24 sm:h-24 text-black" />
                       </div>
                       <div>
-                          <h2 className="text-3xl font-extrabold text-black">Free Certificate of Completion</h2>
-                          <p className="mt-4 text-lg text-gray-700">
+                          <h2 className="text-2xl sm:text-3xl font-extrabold text-black">Free Certificate of Completion</h2>
+                          <p className="mt-4 text-base sm:text-lg text-gray-700">
                               Upon successfully completing the course, you'll receive a free, industry-recognized certificate.
                               Showcase your new skills on your resume and LinkedIn profile.
                           </p>
@@ -131,7 +131,7 @@ export function CourseLayout({
               {/* Course Curriculum Section */}
               <div className="mt-16 md:mt-24">
                   <div className="max-w-3xl mx-auto text-center">
-                      <h2 className="text-3xl font-extrabold text-black">Course Curriculum</h2>
+                      <h2 className="text-2xl sm:text-3xl font-extrabold text-black">Course Curriculum</h2>
                       <p className="mt-4 text-lg text-gray-700">
                           A detailed breakdown of what you'll learn in each module.
                       </p>
@@ -141,7 +141,7 @@ export function CourseLayout({
                       <Accordion type="single" collapsible className="w-full space-y-4">
                           {modules.map((module, index) => (
                               <AccordionItem key={index} value={`item-${index}`} className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow">
-                                  <AccordionTrigger className="text-lg text-left font-semibold px-6 py-4 hover:no-underline">
+                                  <AccordionTrigger className="text-base sm:text-lg text-left font-semibold px-6 py-4 hover:no-underline">
                                       <span className="mr-4 text-black font-bold">0{index + 1}</span>
                                       {module.title}
                                   </AccordionTrigger>

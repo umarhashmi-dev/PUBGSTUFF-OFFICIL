@@ -97,7 +97,7 @@ export default function CoursesPage() {
                         <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl font-headline">
                             Unlock Your Potential with Our Courses
                         </h1>
-                        <p className="mt-6 text-lg max-w-2xl mx-auto leading-8 text-muted-foreground">
+                        <p className="mt-6 text-base md:text-lg max-w-2xl mx-auto leading-8 text-muted-foreground">
                             Explore our comprehensive library of free courses designed to help you master new skills and advance your career in tech and creativity.
                         </p>
                     </motion.div>

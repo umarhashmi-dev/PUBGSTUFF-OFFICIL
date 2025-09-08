@@ -26,7 +26,7 @@ export default function MyAccountPage() {
   return (
     <div>
         <div className="mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground font-headline">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-headline">
                 Welcome, {user?.user_metadata.full_name || user?.email?.split('@')[0]}!
             </h1>
             <p className="mt-2 text-muted-foreground">
@@ -37,13 +37,13 @@ export default function MyAccountPage() {
             {dashboardCards.map((card) => (
                 <Link href={card.href} key={card.title} className="group">
                     <Card className="h-full transition-all duration-300 hover:shadow-lg hover:border-primary/20 bg-gray-50/50">
-                        <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+                        <CardHeader className="flex flex-row items-center gap-4 space-y-0 p-4 sm:p-6">
                             <div className="p-3 bg-primary/10 rounded-lg">
                                 {card.icon}
                             </div>
                             <div className="flex-1">
-                                <CardTitle className="font-headline text-lg">{card.title}</CardTitle>
-                                <CardDescription>{card.description}</CardDescription>
+                                <CardTitle className="font-headline text-base sm:text-lg">{card.title}</CardTitle>
+                                <CardDescription className="text-xs sm:text-sm">{card.description}</CardDescription>
                             </div>
                             <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform duration-300 group-hover:translate-x-1" />
                         </CardHeader>

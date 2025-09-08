@@ -55,7 +55,7 @@ export default function ProductsPage() {
                                 Choose the Right Plan for You
                             </h1>
                         </div>
-                        <p className="mt-6 text-lg max-w-2xl mx-auto leading-8 text-muted-foreground">
+                        <p className="mt-6 text-base md:text-lg max-w-2xl mx-auto leading-8 text-muted-foreground">
                             Discover our range of premium digital services and keys. Select the plan that suits your needs best and get started instantly with secure and reliable solutions.
                         </p>
                         <div className="mt-10">
@@ -68,11 +68,11 @@ export default function ProductsPage() {
             </div>
         </section>
         
-        <section id="products-grid" className="container pb-16 md:pb-24 -mt-12">
+        <section id="products-grid" className="container pb-16 md:pb-24">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-y-10 md:gap-x-20 max-w-5xl mx-auto">
                 {categoryCards.map((card, i) => (
                     <PinContainer key={i} title={card.pinTitle} href={card.href}>
-                        <div className="flex basis-full flex-col p-4 tracking-tight text-card-foreground sm:basis-1/2 w-[20rem] h-[20rem] justify-between">
+                        <div className="flex basis-full flex-col p-4 tracking-tight text-card-foreground sm:basis-1/2 w-full sm:w-[20rem] h-[20rem] justify-between">
                            <div>
                              <div className="flex justify-center items-center h-24 text-primary">
                                  {React.cloneElement(card.icon, {className: "w-8 h-8"})}

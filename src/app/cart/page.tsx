@@ -123,7 +123,7 @@ export default function CartPage() {
                                 <Button 
                                     onClick={toggleExtraService}
                                     variant={hasExtraService ? "secondary" : "default"}
-                                    className="bg-white text-black hover:bg-gray-200 hover-shimmer-button shrink-0"
+                                    className="bg-white text-black hover:bg-gray-200 hover-shimmer-button shrink-0 w-full sm:w-auto"
                                 >
                                     {hasExtraService ? 'Service Added!' : `Add Service for ${formatPrice(EXTRA_SERVICE_FEE)}`}
                                 </Button>

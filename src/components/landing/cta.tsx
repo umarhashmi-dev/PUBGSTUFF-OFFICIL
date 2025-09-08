@@ -7,7 +7,7 @@ export default function Cta() {
   return (
     <section id="cta" className="py-8 md:py-12 bg-white text-black">
       <div className="container text-center">
-        <div className="bg-primary text-primary-foreground p-8 md:p-12 rounded-xl shadow-lg">
+        <div className="bg-primary text-primary-foreground p-6 sm:p-8 md:p-12 rounded-xl shadow-lg">
           <h2 className="font-headline text-2xl md:text-4xl font-bold">
             Witness The Magic With 50K+ People Like You!
           </h2>

@@ -28,22 +28,22 @@ export default function ContactPage() {
                     <div className="absolute inset-0 bg-gradient-to-br from-blue-50 via-purple-50 to-white opacity-60"></div>
                     <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/dot-grid.png')] bg-repeat opacity-20"></div>
 
-                    <div className="relative z-10 p-8 md:p-12 lg:p-16">
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div className="relative z-10 p-6 md:p-12 lg:p-16">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                             <div className="text-center lg:text-left">
-                                <h1 className="text-4xl lg:text-5xl font-extrabold text-gray-900 font-headline leading-tight">
+                                <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-gray-900 font-headline leading-tight">
                                     Get in Touch With Our Team
                                 </h1>
-                                <p className="mt-6 text-lg text-gray-600 max-w-lg mx-auto lg:mx-0">
+                                <p className="mt-4 md:mt-6 text-base md:text-lg text-gray-600 max-w-lg mx-auto lg:mx-0">
                                    We have the team and know-how to help you scale 10x faster. We're here to help, so reach out with any questions.
                                 </p>
-                                <div className="mt-8">
+                                <div className="mt-6 md:mt-8">
                                     <Button asChild size="lg" className="bg-primary text-primary-foreground hover-shimmer-button rounded-full text-base">
                                         <Link href="/about">
                                             About Us <ArrowRight className="ml-2 h-5 w-5" />
                                         </Link>
                                     </Button>
-                                    <p className="mt-4 text-sm text-gray-500">Learn more about our mission</p>
+                                    <p className="mt-3 text-xs md:text-sm text-gray-500">Learn more about our mission</p>
                                 </div>
                             </div>
 
