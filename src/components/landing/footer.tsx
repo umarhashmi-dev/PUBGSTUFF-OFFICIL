@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GlowingInput } from "@/components/ui/glowing-input";
 import { Github, Twitter, Linkedin, Facebook, Instagram, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -58,16 +58,6 @@ export default function Footer() {
           throw insertError;
         }
       } else {
-        // Trigger the magic link email which we've customized as a welcome email
-        const { error: emailError } = await supabase.auth.signInWithOtp({
-          email,
-          options: {
-            shouldCreateUser: false,
-          },
-        });
-
-        if (emailError) throw emailError;
-
         toast({
           title: "Subscription Successful!",
           description: "Thank you for subscribing. Please check your email.",
@@ -134,7 +124,7 @@ export default function Footer() {
               Subscribe to our newsletter for the latest updates.
             </p>
             <form onSubmit={handleSubscription} className="mt-4 flex flex-col sm:flex-row gap-2">
-              <Input 
+              <GlowingInput 
                 type="email" 
                 placeholder="Your Email Address" 
                 className="flex-1"

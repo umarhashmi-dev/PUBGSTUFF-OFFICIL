@@ -2,9 +2,9 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { GlowingInput } from "@/components/ui/glowing-input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { GlowingTextarea } from "@/components/ui/glowing-textarea";
 import { useAuth } from '@/hooks/use-auth';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
@@ -79,7 +79,7 @@ export default function SuggestionsPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
                             <Label htmlFor="full-name">Full Name</Label>
-                            <Input 
+                            <GlowingInput 
                                 id="full-name" 
                                 className="mt-2" 
                                 value={fullName}
@@ -89,7 +89,7 @@ export default function SuggestionsPage() {
                         </div>
                         <div>
                             <Label htmlFor="email">Email Address</Label>
-                            <Input 
+                            <GlowingInput 
                                 id="email" 
                                 type="email"
                                 className="mt-2" 
@@ -101,7 +101,7 @@ export default function SuggestionsPage() {
                     </div>
                      <div>
                         <Label htmlFor="suggestion-title">Suggestion Title</Label>
-                        <Input 
+                        <GlowingInput 
                             id="suggestion-title" 
                             placeholder="e.g., Add a new product category" 
                             className="mt-2" 
@@ -112,7 +112,7 @@ export default function SuggestionsPage() {
                     </div>
                      <div>
                         <Label htmlFor="suggestion-details">Details</Label>
-                        <Textarea 
+                        <GlowingTextarea 
                             id="suggestion-details" 
                             placeholder="Please describe your suggestion in detail..." 
                             className="mt-2 min-h-32" 
