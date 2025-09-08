@@ -32,9 +32,7 @@ export default function AccountDetailsPage() {
       setLastName(lNameParts.join(' ') || '');
       setEmail(user.email || '');
       setAvatarUrl(user.user_metadata?.avatar_url || '');
-      // In a real app, you would fetch and set the saved country for the user
-      // For now, we'll leave it empty or set a default.
-      setCountry(''); 
+      setCountry(user.user_metadata?.country || ''); 
       setLoading(false);
     }
   }, [user]);
@@ -90,7 +88,7 @@ export default function AccountDetailsPage() {
       data: {
         full_name: `${firstName} ${lastName}`,
         avatar_url: avatarUrl,
-        // Add other metadata fields like country here if needed
+        country: country
       }
     });
 
