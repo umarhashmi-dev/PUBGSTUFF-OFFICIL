@@ -14,6 +14,7 @@ import Header from "@/components/landing/header";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function LoginPage() {
   const [email, setEmail] = React.useState("");
@@ -89,7 +90,7 @@ export default function LoginPage() {
                       required 
                     />
                   </LabelInputContainer>
-                  <LabelInputContainer className="mb-8">
+                  <LabelInputContainer className="mb-4">
                     <div className="flex justify-between items-end">
                         <Label htmlFor="password">Password</Label>
                         <Link
@@ -107,6 +108,13 @@ export default function LoginPage() {
                       required 
                     />
                   </LabelInputContainer>
+
+                  <div className="flex items-center space-x-2 mb-8">
+                    <Checkbox id="remember-me" />
+                    <Label htmlFor="remember-me" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
+                      Remember me
+                    </Label>
+                  </div>
 
                   {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
                   
@@ -188,3 +196,5 @@ const LabelInputContainer = ({
     </div>
   );
 };
+
+    
