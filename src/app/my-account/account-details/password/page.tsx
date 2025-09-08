@@ -1,7 +1,7 @@
 
 'use client';
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 
 export default function PasswordPage() {
@@ -21,19 +21,19 @@ export default function PasswordPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                     <Label htmlFor="current-password" className="md:text-right">Current password</Label>
                     <div className="md:col-span-2">
-                        <Input id="current-password" type="password" />
+                        <PasswordInput id="current-password" />
                     </div>
                 </div>
                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                     <Label htmlFor="new-password" className="md:text-right">New password</Label>
                     <div className="md:col-span-2">
-                        <Input id="new-password" type="password" />
+                        <PasswordInput id="new-password" />
                     </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                     <Label htmlFor="confirm-password" className="md:text-right">Confirm new password</Label>
                     <div className="md:col-span-2">
-                        <Input id="confirm-password" type="password" />
+                        <PasswordInput id="confirm-password" />
                     </div>
                 </div>
             </div>

@@ -13,6 +13,7 @@ import { Logo } from "@/components/logo";
 import Header from "@/components/landing/header";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export default function LoginPage() {
   const [email, setEmail] = React.useState("");
@@ -98,10 +99,9 @@ export default function LoginPage() {
                           Forgot password?
                         </Link>
                     </div>
-                    <Input 
+                    <PasswordInput 
                       id="password" 
                       placeholder="••••••••" 
-                      type="password" 
                       value={password} 
                       onChange={(e) => setPassword(e.target.value)} 
                       required 

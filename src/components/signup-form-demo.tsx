@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
+import { PasswordInput } from "./ui/password-input";
 
 export default function SignupFormDemo() {
   const [fullName, setFullName] = React.useState("");
@@ -86,7 +87,7 @@ export default function SignupFormDemo() {
 
         <LabelInputContainer className="mb-4">
           <Label htmlFor="password">Password</Label>
-          <Input id="password" placeholder="••••••••" type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput id="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
         </LabelInputContainer>
 
         {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
@@ -166,5 +167,3 @@ const LabelInputContainer = ({
     </div>
   );
 };
-
-    

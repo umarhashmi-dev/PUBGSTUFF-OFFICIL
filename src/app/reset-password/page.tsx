@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export default function ResetPasswordPage() {
   const [password, setPassword] = React.useState("");
@@ -70,10 +71,9 @@ export default function ResetPasswordPage() {
               <form className="my-8" onSubmit={handlePasswordReset}>
                   <LabelInputContainer className="mb-4">
                       <Label htmlFor="password">New Password</Label>
-                      <Input 
+                      <PasswordInput 
                         id="password" 
                         placeholder="••••••••" 
-                        type="password" 
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         required 
@@ -82,10 +82,9 @@ export default function ResetPasswordPage() {
 
                    <LabelInputContainer className="mb-8">
                       <Label htmlFor="confirm-password">Confirm New Password</Label>
-                      <Input 
+                      <PasswordInput 
                         id="confirm-password" 
                         placeholder="••••••••" 
-                        type="password" 
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required 

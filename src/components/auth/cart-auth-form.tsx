@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { PasswordInput } from '../ui/password-input';
 
 interface CartAuthFormProps {
     total: number;
@@ -119,7 +120,7 @@ export function CartAuthForm({ total }: CartAuthFormProps) {
                         </div>
                         <div>
                             <Label htmlFor="signup-password">Password</Label>
-                            <Input id="signup-password" type="password" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} required />
+                            <PasswordInput id="signup-password" value={signupPassword} onChange={(e) => setSignupPassword(e.target.value)} required />
                         </div>
                         <Button type="submit" size="lg" className="w-full bg-black text-white hover:bg-gray-800 text-base" disabled={signupLoading}>
                             {signupLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -175,7 +176,7 @@ export function CartAuthForm({ total }: CartAuthFormProps) {
                                     Forgot password?
                                 </Link>
                             </div>
-                            <Input id="login-password" type="password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required />
+                            <PasswordInput id="login-password" value={loginPassword} onChange={(e) => setLoginPassword(e.target.value)} required />
                         </div>
                         <Button type="submit" size="lg" className="w-full bg-black text-white hover:bg-gray-800 text-base" disabled={loginLoading}>
                             {loginLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
