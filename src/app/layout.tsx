@@ -8,6 +8,7 @@ import { ChatFabLoader } from '@/components/chat-fab-loader';
 import Script from 'next/script';
 import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
+import { ExitIntentPopupLoader } from '@/components/exit-intent-popup-loader';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -193,6 +194,7 @@ export default function RootLayout({
                 {children}
                 <Toaster />
                 <ChatFabLoader />
+                <ExitIntentPopupLoader />
               </FavoritesProvider>
             </CartProvider>
           </CurrencyProvider>
