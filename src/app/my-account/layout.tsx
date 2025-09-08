@@ -1,6 +1,6 @@
 
 'use client';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Footer from "@/components/landing/footer";
 import Header from "@/components/landing/header";
 import RequireAuth from "@/components/require-auth";
@@ -21,7 +21,8 @@ import {
     MessageSquareWarning,
     Lightbulb,
     Search,
-    Heart
+    Heart,
+    Gift
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
@@ -30,7 +31,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo } from "@/components/logo";
 import { Input } from '@/components/ui/input';
 
-const navItems = [
+const baseNavItems = [
   { href: "/my-account", label: "Dashboard", icon: <LayoutDashboard /> },
   { href: "/my-account/orders", label: "Orders", icon: <ShoppingCart /> },
   { href: "/my-account/downloads", label: "Downloads", icon: <Download /> },
@@ -40,7 +41,7 @@ const navItems = [
   { href: "/my-account/account-details", label: "Settings", icon: <Settings /> },
 ];
 
-function SidebarNav() {
+function SidebarNav({ hasSurprise }: { hasSurprise: boolean }) {
     const pathname = usePathname();
     const { user } = useAuth();
     const { toast } = useToast();
@@ -63,6 +64,11 @@ function SidebarNav() {
         }
     };
     
+    const navItems = [
+        ...baseNavItems,
+        ...(hasSurprise ? [{ href: "/my-account/surprise", label: "Surprise", icon: <Gift /> }] : []),
+    ];
+
     const isSettingsActive = pathname.startsWith('/my-account/account-details') || pathname.startsWith('/my-account/billing');
 
     return (
@@ -101,7 +107,8 @@ function SidebarNav() {
                                 "flex items-center gap-3 px-3 py-2 rounded-md font-medium text-gray-600 transition-colors text-sm",
                                  isActive
                                     ? "bg-primary/10 text-primary"
-                                    : "hover:bg-gray-100 hover:text-gray-900"
+                                    : "hover:bg-gray-100 hover:text-gray-900",
+                                item.label === "Surprise" && "glowing-card text-purple-600"
                             )}
                         >
                             {React.cloneElement(item.icon, { className: "h-5 w-5" })}
@@ -137,6 +144,30 @@ export default function AccountLayout({
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const [hasSurprise, setHasSurprise] = useState(false);
+
+  useEffect(() => {
+    const checkSurprise = async () => {
+        if (user) {
+            const { data, error } = await supabase
+                .from('surprises')
+                .select('id')
+                .eq('user_id', user.id)
+                .eq('claimed', false)
+                .limit(1);
+
+            if (error) {
+                console.error("Error checking for surprises:", error);
+            } else if (data && data.length > 0) {
+                setHasSurprise(true);
+            } else {
+                setHasSurprise(false);
+            }
+        }
+    };
+    checkSurprise();
+  }, [user, pathname]); // Re-check on user change or navigation
+
 
   const handleLogout = async () => {
     try {
@@ -154,6 +185,11 @@ export default function AccountLayout({
       });
     }
   };
+  
+  const navItems = [
+    ...baseNavItems,
+    ...(hasSurprise ? [{ href: "/my-account/surprise", label: "Surprise", icon: <Gift /> }] : []),
+  ];
 
   const isSettingsPage = pathname.startsWith('/my-account/account-details') || pathname.startsWith('/my-account/billing');
 
@@ -191,7 +227,8 @@ export default function AccountLayout({
                                     "flex items-center gap-3 px-3 py-2 rounded-md transition-colors text-base",
                                     pathname === item.href
                                     ? "bg-primary/10 text-primary font-semibold"
-                                    : "text-muted-foreground hover:bg-gray-200 hover:text-foreground"
+                                    : "text-muted-foreground hover:bg-gray-200 hover:text-foreground",
+                                    item.label === "Surprise" && "glowing-card text-purple-600"
                                 )}
                                 >
                                 {React.cloneElement(item.icon, { className: "h-5 w-5" })}
@@ -212,7 +249,7 @@ export default function AccountLayout({
                 )}
             </div>
             <div className="bg-white rounded-xl border flex">
-                <SidebarNav />
+                <SidebarNav hasSurprise={hasSurprise} />
                 <div className="flex-1 p-6 md:p-8 min-w-0">
                     {isSettingsPage && (
                         <>

@@ -5,7 +5,7 @@ import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { X, Minus, Plus, ShoppingCart } from 'lucide-react';
+import { X, Minus, Plus, ShoppingCart, Gift } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCurrency } from '@/hooks/use-currency';
@@ -160,7 +160,11 @@ export default function CartPage() {
                                                 <span>{formatPrice(total)}</span>
                                             </div>
                                         </div>
-                                        <Button size="lg" className="w-full mt-6 bg-black text-white hover:bg-gray-800 text-base">
+                                         <div className="mt-6 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
+                                            <Gift className="h-5 w-5 mt-0.5 shrink-0" />
+                                            <p>Complete your purchase to unlock a special surprise in your account!</p>
+                                        </div>
+                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base">
                                             Continue to checkout
                                         </Button>
                                     </>
