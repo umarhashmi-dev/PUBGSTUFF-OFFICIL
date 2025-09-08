@@ -4,8 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CountrySelect } from "@/components/ui/country-select";
+import { useState } from "react";
 
 export default function BillingPage() {
+  const [country, setCountry] = useState('');
+  
   return (
       <div>
         <div className="mb-8">
@@ -22,7 +25,7 @@ export default function BillingPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
                     <Label htmlFor="country" className="md:text-right">Country / Region</Label>
                     <div className="md:col-span-2">
-                        <CountrySelect />
+                        <CountrySelect value={country} onValueChange={setCountry} />
                     </div>
                 </div>
 
