@@ -70,11 +70,11 @@ export default function BuildBalancePage() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-yellow-50 border-yellow-200">
+                <Card className="bg-green-50 border-green-200">
                     <CardContent className="p-4">
                        <div className="flex items-start gap-3">
-                           <AlertTriangle className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
-                           <p className="text-xs text-yellow-800">This item is one of the free files of the week. You are able to download this item for free for a limited time. Updates and support are only available if you purchase this item.</p>
+                           <AlertTriangle className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                           <p className="text-xs text-green-800">This item is one of the free files of the week. You are able to download this item for free for a limited time. Updates and support are only available if you purchase this item.</p>
                        </div>
                     </CardContent>
                 </Card>
