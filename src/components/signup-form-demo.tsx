@@ -9,9 +9,10 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { PasswordInput } from "./ui/password-input";
-import { Eye, EyeOff, Loader2, Check, X } from "lucide-react";
+import { Loader2, Check, X, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-// Password strength logic from user's request
+// Password strength logic
 const PASSWORD_REQUIREMENTS = [
   { regex: /.{8,}/, text: 'At least 8 characters' },
   { regex: /[0-9]/, text: 'At least 1 number' },
@@ -21,26 +22,6 @@ const PASSWORD_REQUIREMENTS = [
 ] as const;
 
 type StrengthScore = 0 | 1 | 2 | 3 | 4 | 5;
-
-const STRENGTH_CONFIG = {
-  colors: {
-    0: 'bg-border',
-    1: 'bg-red-500',
-    2: 'bg-orange-500',
-    3: 'bg-amber-500',
-    4: 'bg-green-500',
-    5: 'bg-green-700',
-  } satisfies Record<StrengthScore, string>,
-  texts: {
-    0: 'Enter a password',
-    1: 'Weak',
-    2: 'Medium',
-    3: 'Strong',
-    4: 'Very Strong',
-    5: 'Excellent',
-  } satisfies Record<StrengthScore, string>,
-} as const;
-
 
 export default function SignupFormDemo() {
   const [fullName, setFullName] = React.useState("");
@@ -53,12 +34,9 @@ export default function SignupFormDemo() {
   const { toast } = useToast();
 
   const passwordStrength = React.useMemo(() => {
-    const requirements = PASSWORD_REQUIREMENTS.map((req) => ({
-      met: req.regex.test(password),
-      text: req.text,
-    }));
-    const score = requirements.filter((req) => req.met).length as StrengthScore;
-    return { score, requirements };
+    return PASSWORD_REQUIREMENTS.reduce((score, req) => {
+      return score + (req.regex.test(password) ? 1 : 0);
+    }, 0) as StrengthScore;
   }, [password]);
 
   const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -75,7 +53,7 @@ export default function SignupFormDemo() {
       return;
     }
 
-    if (passwordStrength.score < 4) {
+    if (passwordStrength < 5) {
       setError("Password is not strong enough.");
        toast({
         title: "Weak Password",
@@ -112,7 +90,7 @@ export default function SignupFormDemo() {
       router.push("/my-account");
     }
   };
-
+  
   const handleSocialSignIn = async (provider: "google" | "facebook") => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
@@ -144,64 +122,61 @@ export default function SignupFormDemo() {
       <form className="my-8" onSubmit={handleSignup}>
         <LabelInputContainer className="mb-4">
           <Label htmlFor="fullname">Full name</Label>
-          <Input id="fullname" placeholder="John Doe" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+          <Input id="fullname" placeholder="John Doe" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
         </LabelInputContainer>
         <LabelInputContainer className="mb-4">
           <Label htmlFor="email">Email Address</Label>
-          <Input id="email" placeholder="you@example.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Input id="email" placeholder="you@example.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </LabelInputContainer>
 
         <LabelInputContainer className="mb-4">
-          <Label htmlFor="password">Password</Label>
-          <PasswordInput id="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
-        </LabelInputContainer>
-        
-        {password && (
-            <div className="mb-4">
-                 <div
-                    className='mt-3 mb-2 h-1 rounded-full bg-border overflow-hidden'
-                    role='progressbar'
-                    aria-valuenow={passwordStrength.score}
-                    aria-valuemin={0}
-                    aria-valuemax={5}
-                >
-                    <div
-                    className={`h-full ${
-                        STRENGTH_CONFIG.colors[passwordStrength.score]
-                    } transition-all duration-300`}
-                    style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
-                    />
-                </div>
-                 <p className='text-xs font-medium flex justify-between text-muted-foreground'>
-                    <span>Must contain:</span>
-                    <span>{STRENGTH_CONFIG.texts[passwordStrength.score]}</span>
-                </p>
-                <ul className='mt-2 space-y-1.5' aria-label='Password requirements'>
-                    {passwordStrength.requirements.map((req, index) => (
-                    <li key={index} className='flex items-center space-x-2'>
-                        {req.met ? (
-                        <Check size={14} className='text-emerald-500' />
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Password</Label>
+             <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Info className="h-4 w-4 text-muted-foreground cursor-help" />
+                </TooltipTrigger>
+                <TooltipContent className="max-w-xs">
+                  <p className="font-semibold mb-2">Password must contain:</p>
+                  <ul className="space-y-1">
+                    {PASSWORD_REQUIREMENTS.map((req, index) => (
+                      <li key={index} className="flex items-center gap-2">
+                        {req.regex.test(password) ? (
+                          <Check className="h-4 w-4 text-green-500" />
                         ) : (
-                        <X size={14} className='text-muted-foreground/80' />
+                          <X className="h-4 w-4 text-red-500" />
                         )}
-                        <span
-                        className={`text-xs ${
-                            req.met ? 'text-emerald-600' : 'text-muted-foreground'
-                        }`}
-                        >
-                        {req.text}
-                        </span>
-                    </li>
+                        <span className="text-xs">{req.text}</span>
+                      </li>
                     ))}
-                </ul>
-            </div>
+                  </ul>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
+          <PasswordInput id="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </LabelInputContainer>
+
+        {password.length > 0 && (
+          <div className="flex gap-2 mb-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full",
+                  i < passwordStrength ? "bg-green-500" : "bg-gray-200"
+                )}
+              />
+            ))}
+          </div>
         )}
 
-        <LabelInputContainer className="mb-4">
+        <LabelInputContainer className="mb-8">
           <Label htmlFor="confirm-password">Confirm Password</Label>
-          <PasswordInput id="confirm-password" placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+          <PasswordInput id="confirm-password" placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
         </LabelInputContainer>
-
+        
         {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
         <button
