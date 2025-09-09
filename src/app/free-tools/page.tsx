@@ -19,11 +19,11 @@ const freeTools = [
     href: '/free-tools/build-balance',
   },
   {
-    title: 'SEO Keyword Rank Checker',
-    category: 'SEO Tool',
+    title: 'CRM - Lead Management App React Native',
+    category: 'React Native App',
     imageUrl: 'https://picsum.photos/600/400',
-    aiHint: 'data analytics chart',
-    href: '#',
+    aiHint: 'mobile app crm',
+    href: '/free-tools/crm-lead-management',
   },
   {
     title: 'Image Background Remover',
