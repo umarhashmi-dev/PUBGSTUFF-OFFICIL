@@ -12,11 +12,11 @@ import Link from 'next/link';
 
 const freeTools = [
   {
-    title: 'AI Content Idea Generator',
-    category: 'AI Tool',
+    title: 'Build Balance - Unity App Template',
+    category: 'App Template',
     imageUrl: 'https://picsum.photos/600/400',
-    aiHint: 'abstract brain AI',
-    href: '/ai-tools',
+    aiHint: 'game development unity',
+    href: '/free-tools/build-balance',
   },
   {
     title: 'SEO Keyword Rank Checker',
@@ -50,7 +50,7 @@ export default function FreeToolsPage() {
       <Header />
       <main className="flex-1 pt-28 md:pt-32">
         <div className="container">
-            <section className="relative py-12 md:py-16 text-center">
+            <section className="py-12 md:py-16 text-center">
                 <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -97,11 +97,11 @@ export default function FreeToolsPage() {
                                         <Tag className="h-4 w-4" />
                                         <span>{tool.category}</span>
                                     </div>
-                                     <div className="flex items-center gap-0.5 text-gray-400">
-                                        <Star className="w-4 h-4" />
-                                        <Star className="w-4 h-4" />
-                                        <Star className="w-4 h-4" />
-                                        <Star className="w-4 h-4" />
+                                     <div className="flex items-center gap-0.5 text-yellow-400">
+                                        <Star className="w-4 h-4 fill-current" />
+                                        <Star className="w-4 h-4 fill-current" />
+                                        <Star className="w-4 h-4 fill-current" />
+                                        <Star className="w-4 h-4 fill-current" />
                                         <Star className="w-4 h-4" />
                                     </div>
                                 </div>
