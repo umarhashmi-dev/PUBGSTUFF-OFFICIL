@@ -28,11 +28,11 @@ const freeTools = [
     reviews: '980 reviews'
   },
   {
-    title: 'Image Background Remover',
-    category: 'Image Editor',
-    imageUrl: 'https://picsum.photos/600/400',
-    aiHint: 'photo editing interface',
-    href: '#',
+    title: 'Mountain Logo Template Design',
+    category: 'Graphics',
+    imageUrl: 'https://i.postimg.cc/wMqSN7k8/preview-xl-2.jpg',
+    aiHint: 'mountain logo vector',
+    href: '/free-tools/mountain-logo-template',
     reviews: '2.5k reviews'
   },
   {
