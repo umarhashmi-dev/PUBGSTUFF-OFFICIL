@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize } from 'lucide-react';
+import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize, HeartHandshake } from 'lucide-react';
 import Image from 'next/image';
 import { useCurrency } from '@/hooks/use-currency';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -265,6 +265,13 @@ export default function SingleProductPage() {
                                                         <Star className="w-4 h-4 fill-current" />
                                                     </div>
                                                     <span className="text-xs text-gray-600">(13k+)</span>
+                                                </div>
+                                            </div>
+                                            <div className="mt-4 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
+                                                <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
+                                                <div>
+                                                    <p className="font-semibold">Donation Included!</p>
+                                                    <p className="mt-1">This price includes the product cost, transaction fees, and a small donation to support orphan children and needy people. You pay nothing extra.</p>
                                                 </div>
                                             </div>
                                         </div>

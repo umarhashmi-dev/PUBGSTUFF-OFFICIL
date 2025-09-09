@@ -5,7 +5,7 @@ import React from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { Star, Check, Minus, Plus, Share, Heart, Maximize } from 'lucide-react';
+import { Star, Check, Minus, Plus, Share, Heart, Maximize, HeartHandshake } from 'lucide-react';
 import Image from 'next/image';
 import { useCurrency } from '@/hooks/use-currency';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -251,6 +251,13 @@ export default function SingleProductPage() {
                                                     <span className="text-xs text-gray-600">(13k+)</span>
                                                 </div>
                                             </div>
+                                            <div className="mt-4 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
+                                                <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
+                                                <div>
+                                                    <p className="font-semibold">Donation Included!</p>
+                                                    <p className="mt-1">This price includes the product cost, transaction fees, and a small donation to support orphan children and needy people. You pay nothing extra.</p>
+                                                </div>
+                                            </div>
                                         </div>
                                         
                                         <div className="border border-gray-200 rounded-lg p-4 mt-4">
@@ -318,7 +325,7 @@ export default function SingleProductPage() {
                                 <TabsContent value="description" className="mt-6 bg-white p-6 md:p-8 rounded-xl border border-gray-200">
                                     <div className="prose prose-gray max-w-none space-y-4">
                                         <div className="bg-[#F5EFFF] p-4 rounded-lg">
-                                            <p>Anubis – Bypass is a professional PUBG Mobile enhancement tool built for players who want complete control, safety, and performance in every match. With its advanced bypass technology, Anubis ensures a seamless and secure experience while unlocking powerful in-game advantages.</p>
+                                            <p>Anubis – Bypass is a professional PUBG Mobile enhancement tool built for players who want to gain a sharp advantage in every match. With its advanced bypass technology, Anubis ensures a seamless and secure experience while unlocking powerful in-game advantages.</p>
                                             <p>Designed with precision and Antiban protection, Anubis allows you to dominate battles using its unique mix of aiming assistance, ESP visuals, and secure bypass functionality. Whether you play casually or aim for higher ranks, Anubis makes sure your gameplay remains smooth, smart, and reliable.</p>
                                         </div>
                                         
