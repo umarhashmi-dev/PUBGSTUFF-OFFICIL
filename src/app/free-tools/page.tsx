@@ -1,3 +1,4 @@
+
 'use client';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
@@ -47,30 +48,29 @@ export default function FreeToolsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-gray-50">
       <Header />
-      <main className="flex-1">
-        <section className="relative pt-28 md:pt-32 pb-12 md:pb-16 bg-primary text-primary-foreground">
-          <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/dot-grid.png')] bg-repeat opacity-10"></div>
-          <div className="container relative z-10 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight font-headline">
-                Free Tools of the Week
-              </h1>
-              <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto leading-8 text-primary-foreground/80">
-                Download these exclusive tools before they are gone. New tools every week!
-              </p>
-              <div className="mt-8 flex justify-center">
-                <CountdownTimer targetDate={nextWeek.toISOString()} />
-              </div>
-            </motion.div>
-          </div>
-        </section>
+      <main className="flex-1 pt-28 md:pt-32">
+        <div className="container">
+            <section className="relative py-12 md:py-16 text-center">
+                <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                >
+                <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight font-headline text-gray-900">
+                    Free Tools of the Week
+                </h1>
+                <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto leading-8 text-gray-600">
+                    Download these exclusive tools before they are gone. New tools every week!
+                </p>
+                <div className="mt-8 flex justify-center">
+                    <div className="inline-block rounded-lg p-4 bg-white border shadow-sm">
+                        <CountdownTimer targetDate={nextWeek.toISOString()} />
+                    </div>
+                </div>
+                </motion.div>
+            </section>
 
-        <section className="py-16 md:py-24">
-            <div className="container">
+            <section className="py-16 md:py-24">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {freeTools.map((tool, index) => (
                          <Card key={index} className="group overflow-hidden rounded-xl border shadow-sm hover:shadow-lg transition-all duration-300 bg-white">
@@ -115,8 +115,8 @@ export default function FreeToolsPage() {
                         </Card>
                     ))}
                 </div>
-            </div>
-        </section>
+            </section>
+        </div>
       </main>
       <Footer />
     </div>
