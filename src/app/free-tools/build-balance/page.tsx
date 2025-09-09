@@ -25,7 +25,7 @@ export default function BuildBalancePage() {
                 </CardHeader>
                 <CardContent>
                     <div className="aspect-video relative rounded-lg overflow-hidden border">
-                         <Image src="https://picsum.photos/800/400" alt="Build Balance Game" fill className="object-cover" data-ai-hint="unity game balance" />
+                         <Image src="https://i.postimg.cc/Ls48RvP8/preview-xl.jpg" alt="Build Balance Game" fill className="object-cover" data-ai-hint="unity game balance" />
                     </div>
                     <div className="mt-6 prose prose-gray max-w-none">
                         <h3 className="font-semibold font-headline">Overview</h3>
