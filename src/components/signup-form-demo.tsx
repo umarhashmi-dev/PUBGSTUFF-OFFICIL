@@ -9,20 +9,82 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { PasswordInput } from "./ui/password-input";
-import { Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Check, X } from "lucide-react";
+
+// Password strength logic from user's request
+const PASSWORD_REQUIREMENTS = [
+  { regex: /.{8,}/, text: 'At least 8 characters' },
+  { regex: /[0-9]/, text: 'At least 1 number' },
+  { regex: /[a-z]/, text: 'At least 1 lowercase letter' },
+  { regex: /[A-Z]/, text: 'At least 1 uppercase letter' },
+  { regex: /[^A-Za-z0-9]/, text: 'At least 1 special character' },
+] as const;
+
+type StrengthScore = 0 | 1 | 2 | 3 | 4 | 5;
+
+const STRENGTH_CONFIG = {
+  colors: {
+    0: 'bg-border',
+    1: 'bg-red-500',
+    2: 'bg-orange-500',
+    3: 'bg-amber-500',
+    4: 'bg-green-500',
+    5: 'bg-green-700',
+  } satisfies Record<StrengthScore, string>,
+  texts: {
+    0: 'Enter a password',
+    1: 'Weak',
+    2: 'Medium',
+    3: 'Strong',
+    4: 'Very Strong',
+    5: 'Excellent',
+  } satisfies Record<StrengthScore, string>,
+} as const;
+
 
 export default function SignupFormDemo() {
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
   const router = useRouter();
   const { toast } = useToast();
 
+  const passwordStrength = React.useMemo(() => {
+    const requirements = PASSWORD_REQUIREMENTS.map((req) => ({
+      met: req.regex.test(password),
+      text: req.text,
+    }));
+    const score = requirements.filter((req) => req.met).length as StrengthScore;
+    return { score, requirements };
+  }, [password]);
+
   const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      toast({
+        title: "Error",
+        description: "Passwords do not match.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (passwordStrength.score < 4) {
+      setError("Password is not strong enough.");
+       toast({
+        title: "Weak Password",
+        description: "Please choose a stronger password that meets all requirements.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -92,6 +154,52 @@ export default function SignupFormDemo() {
         <LabelInputContainer className="mb-4">
           <Label htmlFor="password">Password</Label>
           <PasswordInput id="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
+        </LabelInputContainer>
+        
+        {password && (
+            <div className="mb-4">
+                 <div
+                    className='mt-3 mb-2 h-1 rounded-full bg-border overflow-hidden'
+                    role='progressbar'
+                    aria-valuenow={passwordStrength.score}
+                    aria-valuemin={0}
+                    aria-valuemax={5}
+                >
+                    <div
+                    className={`h-full ${
+                        STRENGTH_CONFIG.colors[passwordStrength.score]
+                    } transition-all duration-300`}
+                    style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
+                    />
+                </div>
+                 <p className='text-xs font-medium flex justify-between text-muted-foreground'>
+                    <span>Must contain:</span>
+                    <span>{STRENGTH_CONFIG.texts[passwordStrength.score]}</span>
+                </p>
+                <ul className='mt-2 space-y-1.5' aria-label='Password requirements'>
+                    {passwordStrength.requirements.map((req, index) => (
+                    <li key={index} className='flex items-center space-x-2'>
+                        {req.met ? (
+                        <Check size={14} className='text-emerald-500' />
+                        ) : (
+                        <X size={14} className='text-muted-foreground/80' />
+                        )}
+                        <span
+                        className={`text-xs ${
+                            req.met ? 'text-emerald-600' : 'text-muted-foreground'
+                        }`}
+                        >
+                        {req.text}
+                        </span>
+                    </li>
+                    ))}
+                </ul>
+            </div>
+        )}
+
+        <LabelInputContainer className="mb-4">
+          <Label htmlFor="confirm-password">Confirm Password</Label>
+          <PasswordInput id="confirm-password" placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
         </LabelInputContainer>
 
         {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
