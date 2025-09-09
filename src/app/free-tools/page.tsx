@@ -36,12 +36,12 @@ const freeTools = [
     reviews: '2.5k reviews'
   },
   {
-    title: 'Text-to-Speech Converter',
-    category: 'Audio Tool',
-    imageUrl: 'https://picsum.photos/600/400',
-    aiHint: 'sound waves audio',
-    href: '#',
-    reviews: '1.8k reviews'
+    title: 'Creative Cat Crafting Sewing Machine Logo',
+    category: 'Graphics',
+    imageUrl: 'https://i.postimg.cc/4NtS3vG7/preview-xl-3.jpg',
+    aiHint: 'sewing logo cat',
+    href: '/free-tools/creative-cat-logo',
+    reviews: '1.5k reviews'
   },
 ];
 
