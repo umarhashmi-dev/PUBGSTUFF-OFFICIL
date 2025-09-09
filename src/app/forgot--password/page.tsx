@@ -53,11 +53,13 @@ export default function ForgotPasswordPage() {
                   Check your inbox
                 </h2>
                 <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
-                  We've sent a password reset link to <span className="font-semibold">{email}</span>. Please note that it may take a few minutes for the email to arrive.
+                  We've sent a password reset link to <span className="font-semibold">{email}</span>.
                 </p>
-                <p className="mt-4 text-xs text-neutral-500">
-                  If you don't see it, please check your spam folder.
-                </p>
+                <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
+                  <p className="text-sm text-yellow-800">
+                    Please note that it may take a few minutes for the email to arrive. If you don't see it, be sure to check your spam folder.
+                  </p>
+                </div>
               </div>
             ) : (
               <>
@@ -131,4 +133,3 @@ const LabelInputContainer = ({
     </div>
   );
 };
-
