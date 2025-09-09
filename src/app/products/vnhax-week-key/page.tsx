@@ -235,7 +235,7 @@ export default function SingleProductPage() {
                                                 <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
                                                 <div>
                                                     <p className="font-semibold">Donation Included!</p>
-                                                    <p className="mt-1">This price includes the product cost, transaction fees, and a small donation to support orphan children and needy people. You pay nothing extra.</p>
+                                                    <p className="mt-1">Price includes a small donation for orphans & the needy. You pay nothing extra.</p>
                                                 </div>
                                             </div>
                                         </div>

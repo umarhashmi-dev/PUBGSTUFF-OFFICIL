@@ -251,26 +251,11 @@ export default function SingleProductPage() {
                             <div className="bg-white p-6 rounded-xl border border-gray-200 flex-1 flex flex-col justify-between">
                                     <div>
                                         <div className="border border-gray-200 rounded-lg p-4">
-                                            <div className="flex justify-between items-center">
-                                                <div>
-                                                    <h2 className="text-lg font-bold text-gray-900">Zolo Android Day Key</h2>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <div className="flex text-yellow-500">
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                    </div>
-                                                    <span className="text-xs text-gray-600">(13k+)</span>
-                                                </div>
-                                            </div>
                                              <div className="mt-4 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
                                                 <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
                                                 <div>
                                                     <p className="font-semibold">Donation Included!</p>
-                                                    <p className="mt-1">This price includes the product cost, transaction fees, and a small donation to support orphan children and needy people. You pay nothing extra.</p>
+                                                    <p className="mt-1">Price includes a small donation for orphans & the needy. You pay nothing extra.</p>
                                                 </div>
                                             </div>
                                         </div>
