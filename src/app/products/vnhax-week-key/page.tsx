@@ -22,6 +22,7 @@ import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { HeartHandshake } from 'lucide-react';
 
 const images = [
     { id: 1, src: 'https://i.postimg.cc/26Mvsmyz/Vnhax-week-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },
@@ -193,6 +194,7 @@ export default function SingleProductPage() {
                                         fill
                                         className="object-contain transition-transform duration-300"
                                         data-ai-hint={selectedImage.aiHint}
+                                        priority
                                     />
                                     <Button variant="ghost" size="icon" className="absolute top-3 left-3 bg-white/50 backdrop-blur-sm hover:bg-white/80 text-gray-700">
                                         <Maximize className="w-5 h-5"/>
@@ -222,6 +224,13 @@ export default function SingleProductPage() {
                                         </div>
                                         <ScrollBar orientation="horizontal" />
                                     </ScrollArea>
+                                </div>
+                                <div className="mt-4 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-4 flex items-start gap-3">
+                                    <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
+                                    <div>
+                                        <p className="font-semibold">Your Purchase Makes a Difference!</p>
+                                        <p className="mt-1">This price includes the product cost, transaction fees, and a small donation to support orphan children and needy people. You pay nothing extra.</p>
+                                    </div>
                                 </div>
                             </div>
 
