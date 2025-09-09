@@ -63,7 +63,7 @@ export default function BuildBalancePage() {
                 <Card className="bg-white">
                     <CardContent className="p-6">
                         <Button asChild size="lg" className="w-full hover-shimmer-button">
-                            <Link href="https://www.codester.com/download/52946" target="_blank" rel="noopener noreferrer">
+                            <Link href="https://drive.google.com/file/d/1_IkqMaiGy8t7bbAVa3o8--3z7O_rU2wx/view" target="_blank" rel="noopener noreferrer">
                                 <Download className="mr-2 h-5 w-5" />
                                 Download Now
                             </Link>
