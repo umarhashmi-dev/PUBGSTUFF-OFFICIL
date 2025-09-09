@@ -249,25 +249,6 @@ export default function SingleProductPage() {
                             <div className="flex flex-col">
                             <div className="bg-white p-6 rounded-xl border border-gray-200 flex-1 flex flex-col justify-between">
                                     <div>
-                                        <div className="border border-gray-200 rounded-lg p-4">
-                                            <div className="flex justify-between items-center">
-                                                <div>
-                                                    <p className="text-xs text-gray-500">Product Name</p>
-                                                    <h2 className="text-lg font-bold text-gray-900">Redeye Month Key</h2>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <div className="flex text-yellow-500">
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                    </div>
-                                                    <span className="text-xs text-gray-600">(13k+)</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        
                                         <div className="border border-gray-200 rounded-lg p-4 mt-4">
                                             <p className="text-2xl font-bold">{formatPrice(totalPrice)}</p>
                                             <p className="text-green-600 font-semibold">{currency === 'PKR' ? 'Rs (Pakistani Rupees)' : '$ (United States Dollar)'}</p>
