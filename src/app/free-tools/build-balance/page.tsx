@@ -46,7 +46,7 @@ export default function BuildBalancePage() {
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                     {["Easy to add new features", "Compatible with mobile & desktop", "Easy to reskin, ready to publish", "Unity Ads integrated", "Admob / FAN / Iron Source (Gley)", "Easy to add new levels", "Easy customization", "Responsive UI", "Support for 64-bit build", "Increasing difficulty", "Commented, clean C# scripts"].map(feature => (
                         <li key={feature} className="flex items-start gap-3">
-                            <Check className="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
+                            <Check className="h-5 w-5 text-white rounded-full bg-black p-1 shrink-0 mt-0.5" />
                             <span>{feature}</span>
                         </li>
                     ))}
