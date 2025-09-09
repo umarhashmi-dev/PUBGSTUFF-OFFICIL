@@ -14,7 +14,7 @@ const freeTools = [
   {
     title: 'Build Balance - Unity App Template',
     category: 'App Template',
-    imageUrl: 'https://picsum.photos/600/400',
+    imageUrl: 'https://i.postimg.cc/Ls48RvP8/preview-xl.jpg',
     aiHint: 'game development unity',
     href: '/free-tools/build-balance',
   },
