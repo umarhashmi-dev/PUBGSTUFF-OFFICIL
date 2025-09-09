@@ -11,6 +11,12 @@ import Link from 'next/link';
 import { Separator } from '@/components/ui/separator';
 
 export default function BuildBalancePage() {
+  const currentDate = new Date().toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+
   return (
     <div className="flex min-h-screen flex-col bg-gray-50">
       <Header />
@@ -109,12 +115,12 @@ export default function BuildBalancePage() {
                          <Separator />
                         <div className="flex justify-between">
                             <span className="font-semibold">First release:</span>
-                            <span>30 Dec 2024</span>
+                            <span>{currentDate}</span>
                         </div>
                          <Separator />
                         <div className="flex justify-between">
                             <span className="font-semibold">Last update:</span>
-                            <span>30 Dec 2024</span>
+                            <span>{currentDate}</span>
                         </div>
                     </CardContent>
                 </Card>
