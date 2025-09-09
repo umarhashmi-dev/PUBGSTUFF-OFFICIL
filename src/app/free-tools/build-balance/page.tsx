@@ -5,7 +5,7 @@ import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Download, Check, Settings, Info, FileText } from 'lucide-react';
+import { Download, Check, Settings, Info, FileText, AlertTriangle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Separator } from '@/components/ui/separator';
@@ -31,9 +31,6 @@ export default function BuildBalancePage() {
                         <h3 className="font-semibold font-headline">Overview</h3>
                         <p>Build Balance is a fully developed Unity 3D casual mobile game, designed for quick deployment on the Google Play Store (Android) or the Apple App Store (iOS).</p>
                         <p>Customization is simple: update UI elements, adjust sounds, and replace fonts. To integrate ads, simply update the ad keys using GLEY Tools. The project is compatible with multiple ad networks.</p>
-                        <blockquote className="border-l-4 border-primary pl-4 italic">
-                            This item is one of the free files of the week. You are able to download this item for free for a limited time. Updates and support are only available if you purchase this item.
-                        </blockquote>
                     </div>
                 </CardContent>
               </Card>
@@ -70,6 +67,15 @@ export default function BuildBalancePage() {
                                 Try APK
                             </Link>
                         </Button>
+                    </CardContent>
+                </Card>
+
+                <Card className="bg-yellow-50 border-yellow-200">
+                    <CardContent className="p-4">
+                       <div className="flex items-start gap-3">
+                           <AlertTriangle className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />
+                           <p className="text-xs text-yellow-800">This item is one of the free files of the week. You are able to download this item for free for a limited time. Updates and support are only available if you purchase this item.</p>
+                       </div>
                     </CardContent>
                 </Card>
                 
