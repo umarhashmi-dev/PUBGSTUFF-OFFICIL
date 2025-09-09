@@ -190,8 +190,8 @@ export default function Header() {
             <NavigationMenuList>
                <NavigationMenuItem>
                   <NavigationMenuLink asChild>
-                    <Link href="/" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black")}>
-                      Home
+                    <Link href="/free-tools" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black")}>
+                      Free Tools
                     </Link>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
@@ -394,12 +394,12 @@ export default function Header() {
         <nav className="bg-white/80 backdrop-blur-sm rounded-2xl mt-2 p-4 border">
           <div className="grid gap-y-2">
             <Link
-                href="/"
+                href="/free-tools"
                 onClick={() => setExpanded(false)}
-                title="Home"
+                title="Free Tools"
                 className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
               >
-                Home
+                Free Tools
             </Link>
             <Link
                 href="/products"
@@ -504,3 +504,5 @@ const ListItem = React.forwardRef<
   );
 });
 ListItem.displayName = "ListItem"
+
+    
