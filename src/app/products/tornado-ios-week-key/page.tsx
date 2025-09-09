@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize } from 'lucide-react';
+import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize, HeartHandshake } from 'lucide-react';
 import Image from 'next/image';
 import { useCurrency } from '@/hooks/use-currency';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -24,7 +24,7 @@ import { useRouter } from 'next/navigation';
 const product = {
     id: 21,
     name: "Tornado iOS Week Key",
-    category: "iOS",
+    category: "iOS" as "iOS",
     price: 17,
     href: "/products/tornado-ios-week-key",
     imageUrl: 'https://i.postimg.cc/MpXs95F7/tornado-ios-week-key.jpg',
@@ -239,26 +239,13 @@ export default function SingleProductPage() {
                             <div className="flex flex-col">
                             <div className="bg-white p-6 rounded-xl border border-gray-200 flex-1 flex flex-col justify-between">
                                     <div>
-                                        <div className="border border-gray-200 rounded-lg p-4">
-                                            <div className="flex justify-between items-center">
-                                                <div>
-                                                    <p className="text-xs text-gray-500">Product Name</p>
-                                                    <h2 className="text-lg font-bold text-gray-900">Tornado iOS Week Key</h2>
-                                                </div>
-                                                <div className="flex items-center gap-2">
-                                                    <div className="flex text-yellow-500">
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                        <Star className="w-4 h-4 fill-current" />
-                                                    </div>
-                                                    <span className="text-xs text-gray-600">(13k+)</span>
-                                                </div>
-                                            </div>
+                                        <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3 mb-4">
+                                            <HeartHandshake className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                                            <p className="flex-1">
+                                                <b>Donation Included!</b> Price includes a small donation for orphans & the needy. You pay nothing extra.
+                                            </p>
                                         </div>
-                                        
-                                        <div className="border border-gray-200 rounded-lg p-4 mt-4">
+                                        <div className="border border-gray-200 rounded-lg p-4">
                                             <p className="text-2xl font-bold">{formatPrice(totalPrice)}</p>
                                             <p className="text-green-600 font-semibold">{currency === 'PKR' ? 'Rs (Pakistani Rupees)' : '$ (United States Dollar)'}</p>
                                             <div className="mt-4">
@@ -326,7 +313,7 @@ export default function SingleProductPage() {
                                         <div className="bg-[#E5D9F2] p-4 rounded-lg">
                                             <h3 className="font-headline font-bold text-xl mb-4">Key Features:</h3>
                                             <ul className="space-y-2 list-disc pl-5">
-                                                {features.map((feature, i) => (
+                                               {features.map((feature, i) => (
                                                     <li key={i}>{feature}</li>
                                                 ))}
                                             </ul>
