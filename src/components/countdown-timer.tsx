@@ -15,7 +15,16 @@ interface TimeLeft {
 }
 
 export function CountdownTimer({ targetDate }: CountdownTimerProps) {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const calculateTimeLeft = (): TimeLeft => {
+    if (!isClient) {
+      return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+    }
     const difference = +new Date(targetDate) - +new Date();
     let timeLeft: TimeLeft = { days: 0, hours: 0, minutes: 0, seconds: 0 };
 
@@ -34,6 +43,8 @@ export function CountdownTimer({ targetDate }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(calculateTimeLeft());
 
   useEffect(() => {
+    if (!isClient) return;
+
     const timer = setTimeout(() => {
       setTimeLeft(calculateTimeLeft());
     }, 1000);
@@ -42,6 +53,10 @@ export function CountdownTimer({ targetDate }: CountdownTimerProps) {
   });
 
   const formatNumber = (num: number) => num.toString().padStart(2, '0');
+
+  if (!isClient) {
+    return null; // Don't render on the server
+  }
 
   return (
     <div className="flex items-center justify-center gap-2 sm:gap-4 text-center">
