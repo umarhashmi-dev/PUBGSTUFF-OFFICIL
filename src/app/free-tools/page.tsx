@@ -21,7 +21,7 @@ const freeTools = [
   {
     title: 'CRM - Lead Management App React Native',
     category: 'React Native App',
-    imageUrl: 'https://picsum.photos/600/400',
+    imageUrl: 'https://i.postimg.cc/J7Fxk27S/preview-xl-1.jpg',
     aiHint: 'mobile app crm',
     href: '/free-tools/crm-lead-management',
   },

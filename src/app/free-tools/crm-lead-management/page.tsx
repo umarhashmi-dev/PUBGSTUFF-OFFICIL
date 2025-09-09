@@ -31,7 +31,7 @@ export default function CrmLeadManagementPage() {
                 </CardHeader>
                 <CardContent>
                     <div className="aspect-video relative rounded-lg overflow-hidden border">
-                         <Image src="https://picsum.photos/1200/675" alt="CRM App" fill className="object-cover" data-ai-hint="mobile app crm" />
+                         <Image src="https://i.postimg.cc/J7Fxk27S/preview-xl-1.jpg" alt="CRM App" fill className="object-cover" data-ai-hint="mobile app crm" />
                     </div>
                     <div className="mt-6 prose prose-gray max-w-none">
                         <h3 className="font-semibold font-headline">Overview</h3>
