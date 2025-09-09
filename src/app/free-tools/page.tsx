@@ -46,8 +46,17 @@ const freeTools = [
 ];
 
 export default function FreeToolsPage() {
-  const nextWeek = new Date();
-  nextWeek.setDate(nextWeek.getDate() + 7);
+  const getNextMonday = () => {
+    const today = new Date();
+    const dayOfWeek = today.getDay(); // Sunday is 0, Monday is 1
+    const daysUntilMonday = (1 - dayOfWeek + 7) % 7;
+    const nextMonday = new Date(today);
+    nextMonday.setDate(today.getDate() + (daysUntilMonday === 0 ? 7 : daysUntilMonday));
+    nextMonday.setHours(0, 0, 0, 0); // Set to midnight
+    return nextMonday;
+  };
+  
+  const targetDate = getNextMonday();
 
   return (
     <div className="flex min-h-screen flex-col bg-gray-50">
@@ -68,7 +77,7 @@ export default function FreeToolsPage() {
               </p>
               <div className="mt-8 flex justify-center">
                 <div className="inline-block rounded-lg p-4 bg-white border shadow-sm">
-                  <CountdownTimer targetDate={nextWeek.toISOString()} />
+                  <CountdownTimer targetDate={targetDate.toISOString()} />
                 </div>
               </div>
             </motion.div>
