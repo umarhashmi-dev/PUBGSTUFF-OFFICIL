@@ -251,11 +251,10 @@ export default function SingleProductPage() {
                             <div className="bg-white p-6 rounded-xl border border-gray-200 flex-1 flex flex-col justify-between">
                                     <div>
                                          <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
-                                            <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
-                                            <div>
-                                                <p className="font-semibold">Donation Included!</p>
-                                                <p className="mt-1">Price includes a small donation for orphans & the needy. You pay nothing extra.</p>
-                                            </div>
+                                            <HeartHandshake className="h-5 w-5 text-blue-600 shrink-0 mt-0.5" />
+                                            <p className="flex-1">
+                                                <b>Donation Included!</b> Price includes a small donation for orphans & the needy. You pay nothing extra.
+                                            </p>
                                         </div>
                                         
                                         <div className="border border-gray-200 rounded-lg p-4 mt-4">
