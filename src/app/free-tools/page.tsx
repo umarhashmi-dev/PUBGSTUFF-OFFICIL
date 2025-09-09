@@ -2,7 +2,6 @@
 'use client';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
-import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -64,11 +63,7 @@ export default function FreeToolsPage() {
       <main className="flex-1 pt-28 md:pt-32">
         <div className="container">
           <section className="py-12 md:py-16 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
+            <div>
               <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight font-headline text-gray-900">
                 Free Tools of the Week
               </h1>
@@ -80,7 +75,7 @@ export default function FreeToolsPage() {
                   <CountdownTimer targetDate={targetDate.toISOString()} />
                 </div>
               </div>
-            </motion.div>
+            </div>
           </section>
 
           <section className="py-12 md:py-16">
