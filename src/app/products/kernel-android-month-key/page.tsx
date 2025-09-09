@@ -5,7 +5,7 @@ import React, { useState, useEffect } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
-import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize } from 'lucide-react';
+import { Star, Check, Minus, Plus, RefreshCw, ChevronLeft, ChevronRight, Share, Heart, Maximize, HeartHandshake } from 'lucide-react';
 import Image from 'next/image';
 import { useCurrency } from '@/hooks/use-currency';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -250,6 +250,13 @@ export default function SingleProductPage() {
                             <div className="flex flex-col">
                             <div className="bg-white p-6 rounded-xl border border-gray-200 flex-1 flex flex-col justify-between">
                                     <div>
+                                        <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
+                                            <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
+                                            <div>
+                                                <p className="font-semibold">Donation Included!</p>
+                                                <p className="mt-1">Price includes a small donation for orphans & the needy. You pay nothing extra.</p>
+                                            </div>
+                                        </div>
                                         <div className="border border-gray-200 rounded-lg p-4 mt-4">
                                             <p className="text-2xl font-bold">{formatPrice(totalPrice)}</p>
                                             <p className="text-green-600 font-semibold">{currency === 'PKR' ? 'Rs (Pakistani Rupees)' : '$ (United States Dollar)'}</p>
