@@ -233,7 +233,6 @@ export default function SingleProductPage() {
                                         <div className="border border-gray-200 rounded-lg p-4">
                                             <div className="flex justify-between items-center">
                                                 <div>
-                                                    <p className="text-xs text-gray-500">Product Name</p>
                                                     <h2 className="text-lg font-bold text-gray-900">Vnhax Week Key</h2>
                                                 </div>
                                                 <div className="flex items-center gap-2">
@@ -462,3 +461,4 @@ export default function SingleProductPage() {
         </ProductLayout>
     );
 }
+
