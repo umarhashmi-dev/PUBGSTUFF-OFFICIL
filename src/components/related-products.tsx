@@ -1,7 +1,7 @@
 // src/components/related-products.tsx
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Card } from '@/components/ui/card';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { useCurrency } from '@/hooks/use-currency';
 import type { Product } from '@/lib/products';
 import { pcProducts, iosProducts, androidProducts } from '@/lib/products';
+import { useCart } from '@/hooks/use-cart';
 
 interface RelatedProductsProps {
   category: 'pc' | 'ios' | 'android';
@@ -21,14 +22,10 @@ interface RelatedProductsProps {
 
 export function RelatedProducts({ category, currentProduct }: RelatedProductsProps) {
   const { formatPrice } = useCurrency();
-  const [addedProducts, setAddedProducts] = useState<string[]>([]);
+  const { addToCart, cartItems } = useCart();
   
-  const handleAddProduct = (productName: string) => {
-    setAddedProducts(prev => 
-        prev.includes(productName) 
-            ? prev.filter(name => name !== productName)
-            : [...prev, productName]
-    );
+  const handleAddProduct = (product: Product) => {
+    addToCart(product);
   }
 
   let products: Product[] = [];
@@ -67,7 +64,9 @@ export function RelatedProducts({ category, currentProduct }: RelatedProductsPro
           className="w-full"
       >
           <CarouselContent>
-              {relatedProducts.map((product, index) => (
+              {relatedProducts.map((product, index) => {
+                  const isAdded = cartItems.some(item => item.id === product.id);
+                  return (
                   <CarouselItem key={index} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4">
                       <div className="p-1">
                           <Card className="group overflow-hidden rounded-xl border shadow-sm hover:shadow-lg transition-all duration-300 bg-white">
@@ -87,20 +86,20 @@ export function RelatedProducts({ category, currentProduct }: RelatedProductsPro
                                   <p className="mt-1 font-bold text-base text-gray-900">{formatPrice(product.price)}</p>
                                   <Button 
                                       size="icon" 
-                                      variant={addedProducts.includes(product.name) ? 'default' : 'outline'}
+                                      variant={isAdded ? 'default' : 'outline'}
                                       className={cn(
                                           "absolute bottom-2 right-2 h-8 w-8 rounded-full transition-all duration-300",
-                                          !addedProducts.includes(product.name) && "opacity-0 group-hover:opacity-100"
+                                          !isAdded && "opacity-0 group-hover:opacity-100"
                                       )}
-                                      onClick={() => handleAddProduct(product.name)}
+                                      onClick={() => handleAddProduct(product)}
                                   >
-                                      {addedProducts.includes(product.name) ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                                      {isAdded ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                                   </Button>
                               </div>
                           </Card>
                       </div>
                   </CarouselItem>
-              ))}
+              )})}
           </CarouselContent>
       </Carousel>
     </div>
