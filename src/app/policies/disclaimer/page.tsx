@@ -80,7 +80,7 @@ export default function DisclaimerPage() {
                 <h2 className="text-xl font-bold md:text-2xl">Contact Us</h2>
                 <p className="mt-2 text-gray-700">If you have any questions about this Disclaimer, You can contact Us:</p>
                 <ul className="mt-2 space-y-2 text-gray-700 md:mt-4">
-                  <li><strong>By email:</strong> <a href="mailto:contact@pubgstuff.store" className="text-black underline">contact@pubgstuff.store</a></li>
+                  <li><strong>By email:</strong> <a href="mailto:info@pubgstuff.store" className="text-black underline">info@pubgstuff.store</a></li>
                   <li><strong>By visiting our website:</strong> <Link href="/contact" className="text-black underline">Contact Us</Link></li>
                   <li><strong>By phone:</strong> +92 335 5448505 | +92 302 1550385</li>
                   <li><strong>Address:</strong> Shams Colony H-13, Islamabad, Pakistan, 46000</li>

@@ -76,7 +76,7 @@ export default function RootLayout({
         "@type": "ContactPoint",
         "telephone": "+92 335 5448505",
         "contactType": "sales",
-        "email": "contact@pubgstuff.store",
+        "email": "info@pubgstuff.store",
         "areaServed": "Worldwide",
         "availableLanguage": ["English", "Urdu"]
       },

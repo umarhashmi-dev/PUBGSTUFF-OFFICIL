@@ -74,9 +74,9 @@ export default function ContactPage() {
 
                                     <div className="mt-6 space-y-4">
                                         <Button asChild variant="outline" size="lg" className="w-full justify-start hover-shimmer-button bg-white/50 text-sm sm:text-base">
-                                            <a href="mailto:contact@pubgstuff.store">
+                                            <a href="mailto:info@pubgstuff.store">
                                                 <Mail className="mr-3 h-5 w-5" />
-                                                contact@pubgstuff.store
+                                                info@pubgstuff.store
                                             </a>
                                         </Button>
                                          <Button asChild variant="outline" size="lg" className="w-full justify-start hover-shimmer-button bg-white/50 text-sm sm:text-base">
@@ -110,7 +110,7 @@ export default function ContactPage() {
                         <h3 className="text-lg font-bold font-headline">Chat to sales</h3>
                         <p className="text-muted-foreground mt-1 mb-4 text-sm flex-1">Speak to our friendly team.</p>
                         <Button asChild variant="outline" className="w-full justify-start mt-auto hover-shimmer-button text-sm bg-white">
-                            <a href="mailto:contact@pubgstuff.store">contact@pubgstuff.store</a>
+                            <a href="mailto:info@pubgstuff.store">info@pubgstuff.store</a>
                         </Button>
                     </Card>
                     <Card className="text-left p-6 flex flex-col items-start transform hover:-translate-y-2 transition-transform duration-300 bg-white border-gray-200 shadow-lg hover:shadow-xl">

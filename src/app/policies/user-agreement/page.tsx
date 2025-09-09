@@ -73,7 +73,7 @@ export default function UserAgreementPage() {
                   If you have any questions regarding our Cookies Policy, please contact us:
                 </p>
                 <ul className="mt-2 space-y-2 text-gray-700 md:mt-4">
-                  <li><strong>By email:</strong> <a href="mailto:contact@pubgstuff.store" className="text-black underline">contact@pubgstuff.store</a></li>
+                  <li><strong>By email:</strong> <a href="mailto:info@pubgstuff.store" className="text-black underline">info@pubgstuff.store</a></li>
                   <li><strong>By visiting our website:</strong> <a href="/contact" className="text-black underline">Contact Us</a></li>
                   <li><strong>By phone:</strong> +92 335 5448505 | +92 302 1550385</li>
                   <li><strong>Address:</strong> Shams Colony H-13, Islamabad, Pakistan, 46000</li>

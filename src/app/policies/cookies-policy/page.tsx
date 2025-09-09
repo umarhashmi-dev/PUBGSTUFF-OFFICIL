@@ -55,7 +55,7 @@ export default function CookiesPolicyPage() {
                   If you have any questions regarding our Cookies Policy, please contact us:
                 </p>
                 <ul>
-                  <li><strong>By email:</strong> <a href="mailto:contact@pubgstuff.store" className="text-black underline">contact@pubgstuff.store</a></li>
+                  <li><strong>By email:</strong> <a href="mailto:info@pubgstuff.store" className="text-black underline">info@pubgstuff.store</a></li>
                   <li><strong>By visiting our website:</strong> <Link href="/contact" className="text-black underline">Contact Us</Link></li>
                   <li><strong>By phone:</strong> +92 335 5448505 | +92 302 1550385</li>
                   <li><strong>Address:</strong> Shams Colony H-13, Islamabad, Pakistan, 46000</li>
