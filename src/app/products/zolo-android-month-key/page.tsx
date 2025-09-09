@@ -252,9 +252,7 @@ export default function SingleProductPage() {
                                     <div>
                                         <div className="border border-gray-200 rounded-lg p-4">
                                             <div className="flex justify-between items-center">
-                                                <div>
-                                                    <h2 className="text-lg font-bold text-gray-900">Zolo Android Month Key</h2>
-                                                </div>
+                                                <h2 className="text-lg font-bold text-gray-900">Zolo Android Month Key</h2>
                                                 <div className="flex items-center gap-2">
                                                     <div className="flex text-yellow-500">
                                                         <Star className="w-4 h-4 fill-current" />
