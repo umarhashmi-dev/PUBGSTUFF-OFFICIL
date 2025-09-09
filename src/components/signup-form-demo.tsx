@@ -23,6 +23,16 @@ const PASSWORD_REQUIREMENTS = [
 
 type StrengthScore = 0 | 1 | 2 | 3 | 4 | 5;
 
+const strengthColors = {
+  0: "bg-gray-200",
+  1: "bg-red-500",
+  2: "bg-orange-500",
+  3: "bg-yellow-500",
+  4: "bg-lime-500",
+  5: "bg-green-500",
+};
+
+
 export default function SignupFormDemo() {
   const [fullName, setFullName] = React.useState("");
   const [email, setEmail] = React.useState("");
@@ -165,7 +175,7 @@ export default function SignupFormDemo() {
                 key={i}
                 className={cn(
                   "h-1.5 flex-1 rounded-full",
-                  i < passwordStrength ? "bg-green-500" : "bg-gray-200"
+                  i < passwordStrength ? strengthColors[passwordStrength] : "bg-gray-200"
                 )}
               />
             ))}
