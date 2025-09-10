@@ -22,6 +22,7 @@ import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import type { Product } from '@/lib/products';
 
 const RelatedProducts = dynamic(() => import('@/components/related-products').then(mod => mod.RelatedProducts), { ssr: false });
 
@@ -82,11 +83,12 @@ export default function SingleProductPage() {
     const [totalPrice, setTotalPrice] = React.useState(BASE_PRICE);
     const { user } = useAuth();
     const { toast } = useToast();
-    const { addToCart } = useCart();
+    const { addToCart, cartItems } = useCart();
     const router = useRouter();
     const { addToFavorites, removeFromFavorites, isFavorited } = useFavorites();
+    const [relatedTotal, setRelatedTotal] = React.useState(0);
 
-    const product = {
+    const product: Product = {
         id: 10,
         name: "Anubis Month Key",
         category: "PC" as "PC",
@@ -152,9 +154,9 @@ export default function SingleProductPage() {
 
     React.useEffect(() => {
         const extrasCount = Object.values(extras).filter(Boolean).length;
-        const newTotal = (BASE_PRICE * quantity) + (extrasCount * EXTRA_PRICE);
+        const newTotal = (BASE_PRICE * quantity) + (extrasCount * EXTRA_PRICE) + relatedTotal;
         setTotalPrice(newTotal);
-    }, [quantity, extras]);
+    }, [quantity, extras, relatedTotal]);
 
     const handleExtraChange = (extra: keyof typeof extras) => {
         setExtras(prev => ({...prev, [extra]: !prev[extra]}));
@@ -429,7 +431,11 @@ export default function SingleProductPage() {
                             </Tabs>
                         </div>
 
-                        <RelatedProducts category="pc" currentProduct="Anubis Month Key" />
+                        <RelatedProducts 
+                            category="pc" 
+                            currentProduct="Anubis Month Key" 
+                            onPriceChange={setRelatedTotal}
+                        />
                         
                     </div>
                 </main>

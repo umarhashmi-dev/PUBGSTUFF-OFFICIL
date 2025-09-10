@@ -19,19 +19,31 @@ import { useToast } from '@/hooks/use-toast';
 interface RelatedProductsProps {
   category: 'pc' | 'ios' | 'android';
   currentProduct: string;
+  onPriceChange: (price: number) => void;
 }
 
-export function RelatedProducts({ category, currentProduct }: RelatedProductsProps) {
+export function RelatedProducts({ category, currentProduct, onPriceChange }: RelatedProductsProps) {
   const { formatPrice } = useCurrency();
-  const { addToCart, cartItems } = useCart();
+  const { addToCart, removeFromCart, cartItems } = useCart();
   const { toast } = useToast();
   
-  const handleAddProduct = (product: Product) => {
-    addToCart(product);
-    toast({
-      title: "Added to Cart",
-      description: `${product.name} has been added to your cart.`,
-    });
+  const handleToggleCart = (product: Product) => {
+    const isAdded = cartItems.some(item => item.id === product.id);
+    if (isAdded) {
+      removeFromCart(product.id);
+      onPriceChange(-product.price);
+      toast({
+        title: "Removed from Cart",
+        description: `${product.name} has been removed from your cart.`,
+      });
+    } else {
+      addToCart(product);
+      onPriceChange(product.price);
+      toast({
+        title: "Added to Cart",
+        description: `${product.name} has been added to your cart.`,
+      });
+    }
   }
 
   let products: Product[] = [];
@@ -97,8 +109,7 @@ export function RelatedProducts({ category, currentProduct }: RelatedProductsPro
                                           "absolute bottom-2 right-2 h-8 w-8 rounded-full transition-all duration-300",
                                           !isAdded && "opacity-0 group-hover:opacity-100"
                                       )}
-                                      onClick={() => handleAddProduct(product)}
-                                      disabled={isAdded}
+                                      onClick={() => handleToggleCart(product)}
                                   >
                                       {isAdded ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                                   </Button>
