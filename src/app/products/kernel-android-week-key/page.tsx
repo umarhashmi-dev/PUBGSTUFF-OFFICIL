@@ -98,7 +98,11 @@ export default function SingleProductPage() {
     const isProductFavorited = isFavorited(product.id);
 
     const handleBuyNow = () => {
-        addToCart(product);
+        addToCart(product, quantity);
+        toast({
+            title: "Added to Cart",
+            description: `${product.name} (x${quantity}) has been added to your cart.`,
+        });
         router.push('/cart');
     };
 
