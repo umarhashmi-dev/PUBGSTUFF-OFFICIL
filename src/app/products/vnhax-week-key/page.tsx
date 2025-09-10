@@ -84,6 +84,7 @@ export default function SingleProductPage() {
     const { addToCart } = useCart();
     const router = useRouter();
     const { addToFavorites, removeFromFavorites, isFavorited } = useFavorites();
+    const [relatedTotal, setRelatedTotal] = React.useState(0);
 
     const product = {
         id: 4,
@@ -147,9 +148,9 @@ export default function SingleProductPage() {
 
     useEffect(() => {
         const extrasCount = Object.values(extras).filter(Boolean).length;
-        const newTotal = (BASE_PRICE * quantity) + (extrasCount * EXTRA_PRICE);
+        const newTotal = (BASE_PRICE * quantity) + (extrasCount * EXTRA_PRICE) + relatedTotal;
         setTotalPrice(newTotal);
-    }, [quantity, extras]);
+    }, [quantity, extras, relatedTotal]);
 
     const handleExtraChange = (extra: keyof typeof extras) => {
         setExtras(prev => ({...prev, [extra]: !prev[extra]}));
@@ -435,7 +436,7 @@ export default function SingleProductPage() {
                             </Tabs>
                         </div>
 
-                        <RelatedProducts category="pc" currentProduct="Vnhax Week Key" />
+                        <RelatedProducts category="pc" currentProduct="Vnhax Week Key" onPriceChange={setRelatedTotal} />
                         
                     </div>
                 </main>
