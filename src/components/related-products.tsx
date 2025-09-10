@@ -14,6 +14,7 @@ import { useCurrency } from '@/hooks/use-currency';
 import type { Product } from '@/lib/products';
 import { pcProducts, iosProducts, androidProducts } from '@/lib/products';
 import { useCart } from '@/hooks/use-cart';
+import { useToast } from '@/hooks/use-toast';
 
 interface RelatedProductsProps {
   category: 'pc' | 'ios' | 'android';
@@ -23,9 +24,14 @@ interface RelatedProductsProps {
 export function RelatedProducts({ category, currentProduct }: RelatedProductsProps) {
   const { formatPrice } = useCurrency();
   const { addToCart, cartItems } = useCart();
+  const { toast } = useToast();
   
   const handleAddProduct = (product: Product) => {
     addToCart(product);
+    toast({
+      title: "Added to Cart",
+      description: `${product.name} has been added to your cart.`,
+    });
   }
 
   let products: Product[] = [];
@@ -92,6 +98,7 @@ export function RelatedProducts({ category, currentProduct }: RelatedProductsPro
                                           !isAdded && "opacity-0 group-hover:opacity-100"
                                       )}
                                       onClick={() => handleAddProduct(product)}
+                                      disabled={isAdded}
                                   >
                                       {isAdded ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                                   </Button>
