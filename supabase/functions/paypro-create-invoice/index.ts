@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { corsHeaders } from '../_shared/cors.ts';
 
 serve(async (req) => {
+  // This is needed if you're planning to invoke your function from a browser.
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -14,19 +15,27 @@ serve(async (req) => {
     if (!amount || !customer || !items) {
       throw new Error("Missing required order details.");
     }
-
-    const supabaseAdmin = createClient(
-      Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-    );
     
+    // It's better to get the user from the request headers
+    // to ensure they are authenticated.
+    const authHeader = req.headers.get('Authorization')!;
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } }
+    );
     const {
       data: { user },
-    } = await supabaseAdmin.auth.getUser();
+    } = await supabaseClient.auth.getUser();
 
     if (!user) {
       throw new Error("User not authenticated.");
     }
+    
+    const supabaseAdmin = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    );
 
     // 1. Get PayPro Auth Token
     const authResponse = await fetch(`${Deno.env.get('PAYPRO_BASE_URL')}/v2/merchants/auth`, {
