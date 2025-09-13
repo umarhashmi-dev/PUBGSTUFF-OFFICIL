@@ -1,17 +1,19 @@
 
 'use client';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { X, Minus, Plus, ShoppingCart, Gift } from 'lucide-react';
+import { X, Minus, Plus, ShoppingCart, Gift, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCurrency } from '@/hooks/use-currency';
 import { useCart } from '@/hooks/use-cart';
 import { useAuth } from '@/hooks/use-auth';
 import { CartAuthForm } from '@/components/auth/cart-auth-form';
+import { supabase } from '@/lib/supabase';
+import { useToast } from '@/hooks/use-toast';
 
 const EXTRA_SERVICE_FEE = 5;
 
@@ -20,6 +22,27 @@ export default function CartPage() {
     const { cartItems, updateQuantity, removeFromCart, clearCart } = useCart();
     const [hasExtraService, setHasExtraService] = useState(false);
     const { formatPrice } = useCurrency();
+    const { toast } = useToast();
+    const [isProcessing, setIsProcessing] = useState(false);
+
+    const [billingAddress, setBillingAddress] = useState({
+        name: '',
+        mobile: '',
+        email: '',
+        address: ''
+    });
+
+    useEffect(() => {
+        if (user) {
+            const metadata = user.user_metadata;
+            setBillingAddress({
+                name: metadata?.full_name || '',
+                mobile: metadata?.billing_phone || '',
+                email: user.email || '',
+                address: metadata?.billing_address || ''
+            });
+        }
+    }, [user]);
 
     const handleQuantityChange = (id: number, delta: number) => {
         const item = cartItems.find(item => item.id === id);
@@ -54,6 +77,57 @@ export default function CartPage() {
         subtotal + (hasExtraService ? EXTRA_SERVICE_FEE : 0),
         [subtotal, hasExtraService]
     );
+    
+    const handleCheckout = async () => {
+        if (cartItems.length === 0) {
+            toast({ title: "Your cart is empty", variant: "destructive" });
+            return;
+        }
+
+        setIsProcessing(true);
+
+        try {
+            const { data, error } = await supabase.functions.invoke('paypro-create-invoice', {
+                body: {
+                    orderDetails: {
+                        amount: total,
+                        customer: {
+                            name: billingAddress.name,
+                            email: billingAddress.email,
+                            mobile: billingAddress.mobile,
+                            address: billingAddress.address,
+                        },
+                        items: cartItems.map(item => ({
+                            id: item.id,
+                            name: item.name,
+                            quantity: item.quantity,
+                            price: item.price
+                        }))
+                    }
+                }
+            });
+
+            if (error) {
+                throw error;
+            }
+
+            if (data.click2pay_url) {
+                clearCart();
+                window.location.href = data.click2pay_url;
+            } else {
+                throw new Error("Could not retrieve payment link.");
+            }
+
+        } catch (error: any) {
+            toast({
+                title: "Checkout Error",
+                description: error.message || "Failed to create payment invoice. Please try again.",
+                variant: "destructive"
+            });
+        } finally {
+            setIsProcessing(false);
+        }
+    };
 
     return (
         <div className="flex min-h-screen flex-col bg-gray-50">
@@ -164,8 +238,9 @@ export default function CartPage() {
                                             <Gift className="h-5 w-5 mt-0.5 shrink-0" />
                                             <p>Complete your purchase to unlock a special surprise in your account!</p>
                                         </div>
-                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base">
-                                            Continue to checkout
+                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base" onClick={handleCheckout} disabled={isProcessing}>
+                                            {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                            {isProcessing ? 'Processing...' : 'Continue to checkout'}
                                         </Button>
                                     </>
                                 ) : (
