@@ -149,7 +149,7 @@ export default function CartPage() {
                             <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border">
                                 <div className="flex justify-between items-center mb-6">
                                     <h1 className="text-xl sm:text-2xl font-bold font-headline text-gray-800">
-                                        Cart <span className="text-gray-500 font-normal">({cartItems.length} products)</span>
+                                        Shopping Cart
                                     </h1>
                                     <Button variant="ghost" size="sm" onClick={handleClearCart} className="text-red-500 hover:text-red-600 hover:bg-red-50 text-xs sm:text-sm">
                                         <X className="mr-1 h-4 w-4" /> Clear cart

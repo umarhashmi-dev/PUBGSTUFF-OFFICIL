@@ -23,7 +23,11 @@ serve(async (req) => {
     
     // It's better to get the user from the request headers
     // to ensure they are authenticated.
-    const authHeader = req.headers.get('Authorization')!;
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+        throw new Error("User not authenticated: Missing Authorization header.");
+    }
+
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
