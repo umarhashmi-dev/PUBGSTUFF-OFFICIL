@@ -87,7 +87,16 @@ export default function CartPage() {
         setIsProcessing(true);
 
         try {
+            // Get the session which contains the access token
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                throw new Error("User not authenticated.");
+            }
+
             const { data, error } = await supabase.functions.invoke('paypro-create-invoice', {
+                headers: {
+                    Authorization: `Bearer ${session.access_token}`,
+                },
                 body: {
                     orderDetails: {
                         amount: total,
