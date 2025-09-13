@@ -60,10 +60,10 @@ serve(async (req) => {
       throw new Error(`PayPro Auth Failed: ${authResponse.status} ${errorBody}`);
     }
 
-    const { 'X-AUTH-TOKEN': authToken } = Object.fromEntries(authResponse.headers.entries());
+    const authToken = authResponse.headers.get('X-AUTH-TOKEN');
 
     if (!authToken) {
-      throw new Error("Auth token not found in PayPro response.");
+      throw new Error("Auth token not found in PayPro response headers.");
     }
     
     // 2. Create PayPro Single Order
@@ -115,7 +115,7 @@ serve(async (req) => {
         status: 'PENDING',
         click2pay_url: payproResult.Click2Pay,
         due_date: dueDate.toISOString().split('T')[0],
-        user_id: user.id, // Correctly use the authenticated user's ID
+        user_id: user.id,
         items: items,
       })
       .select()
