@@ -1,3 +1,4 @@
+
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -17,12 +18,10 @@ serve(async (req) => {
     const { orderDetails } = await req.json();
     const { amount, customer, items } = orderDetails;
 
-    if (!amount || !customer || !items) {
+    if (!amount || !customer || !items || !customer.name || !customer.email || !customer.mobile || !customer.address) {
       throw new Error("Missing required order details.");
     }
     
-    // It's better to get the user from the request headers
-    // to ensure they are authenticated.
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
         throw new Error("User not authenticated: Missing Authorization header.");
@@ -116,7 +115,7 @@ serve(async (req) => {
         status: 'PENDING',
         click2pay_url: payproResult.Click2Pay,
         due_date: dueDate.toISOString().split('T')[0],
-        user_id: user.id,
+        user_id: user.id, // Correctly use the authenticated user's ID
         items: items,
       })
       .select()

@@ -14,6 +14,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { CartAuthForm } from '@/components/auth/cart-auth-form';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const EXTRA_SERVICE_FEE = 5;
 
@@ -84,10 +86,14 @@ export default function CartPage() {
             return;
         }
 
+        if (!billingAddress.name || !billingAddress.mobile || !billingAddress.email || !billingAddress.address) {
+            toast({ title: "Billing details required", description: "Please fill out all billing fields.", variant: "destructive" });
+            return;
+        }
+
         setIsProcessing(true);
 
         try {
-            // Get the session which contains the access token
             const { data: { session } } = await supabase.auth.getSession();
             if (!session) {
                 throw new Error("User not authenticated.");
@@ -137,6 +143,11 @@ export default function CartPage() {
             setIsProcessing(false);
         }
     };
+
+    const handleBillingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const { id, value } = e.target;
+        setBillingAddress(prev => ({ ...prev, [id]: value }));
+    }
 
     return (
         <div className="flex min-h-screen flex-col bg-gray-50">
@@ -220,9 +231,28 @@ export default function CartPage() {
                                     <div className="text-center p-8">Loading...</div>
                                 ) : user ? (
                                     <>
-                                        <h2 className="text-lg font-semibold font-headline text-gray-800">Order Summary</h2>
+                                        <h2 className="text-lg font-semibold font-headline text-gray-800">Billing Details</h2>
+                                        <div className="space-y-4 mt-4">
+                                            <div>
+                                                <Label htmlFor="name">Full Name</Label>
+                                                <Input id="name" value={billingAddress.name} onChange={handleBillingChange} required />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="mobile">Mobile Number</Label>
+                                                <Input id="mobile" type="tel" value={billingAddress.mobile} onChange={handleBillingChange} required />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="email">Email</Label>
+                                                <Input id="email" type="email" value={billingAddress.email} onChange={handleBillingChange} required />
+                                            </div>
+                                            <div>
+                                                <Label htmlFor="address">Address</Label>
+                                                <Input id="address" value={billingAddress.address} onChange={handleBillingChange} required />
+                                            </div>
+                                        </div>
                                         <Separator className="my-6" />
-                                        <div className="space-y-4">
+                                        <h2 className="text-lg font-semibold font-headline text-gray-800">Order Summary</h2>
+                                        <div className="space-y-4 mt-4">
                                             <div className="flex justify-between text-gray-600">
                                                 <span>Subtotal</span>
                                                 <span className="font-medium text-gray-900">{formatPrice(subtotal)}</span>
