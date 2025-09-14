@@ -21,24 +21,10 @@ serve(async (req) => {
     if (!amount || !customer || !items || !customer.name || !customer.email || !customer.mobile || !customer.address) {
       throw new Error("Missing required order details.");
     }
-    
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-        throw new Error("User not authenticated: Missing Authorization header.");
-    }
 
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: authHeader } } }
-    );
-    const {
-      data: { user },
-    } = await supabaseClient.auth.getUser();
-
-    if (!user) {
-      throw new Error("User not authenticated.");
-    }
+    // --- TEMPORARY AUTHENTICATION BYPASS ---
+    // Using a static user ID for testing purposes as requested.
+    const testUserId = "test-user-id"; 
     
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -82,7 +68,7 @@ serve(async (req) => {
     }
 
     const payproOrderPayload = [
-        { MerchantId: "Pubg_Stuff" }, // Corrected MerchantId as per user's instruction
+        { MerchantId: "Pubg_Stuff" }, // Hardcoded MerchantId as per PayPro requirements
         {
             OrderNumber: orderNumber,
             OrderAmount: amount.toString(),
@@ -91,7 +77,7 @@ serve(async (req) => {
             IssueDate: formatDate(now),
             OrderExpireAfterSeconds: "0",
             CustomerName: customer.name,
-            CustomerMobile: customer.mobile, // Ensure this is in "03XXXXXXXXX" format from frontend
+            CustomerMobile: customer.mobile,
             CustomerEmail: customer.email,
             CustomerAddress: customer.address
         }
@@ -108,7 +94,7 @@ serve(async (req) => {
 
     if (!createOrderResponse.ok) {
         const errorBody = await createOrderResponse.text();
-        console.error("PayPro Order Creation Error:", errorBody); // Enhanced logging
+        console.error("PayPro Order Creation Error:", errorBody);
         throw new Error(`PayPro Order Creation Failed: ${createOrderResponse.status} ${errorBody}`);
     }
 
@@ -129,7 +115,7 @@ serve(async (req) => {
         throw new Error("Invalid response from PayPro order creation.");
     }
 
-    // 4. Save Order to Supabase
+    // 4. Save Order to Supabase with static user ID
     const { data: newOrder, error: dbError } = await supabaseAdmin
       .from('orders')
       .insert({
@@ -143,7 +129,7 @@ serve(async (req) => {
         status: 'PENDING',
         click2pay_url: click2payUrl,
         due_date: dueDate.toISOString(),
-        user_id: user.id,
+        user_id: testUserId, // Using static ID
         items: items,
       })
       .select()
