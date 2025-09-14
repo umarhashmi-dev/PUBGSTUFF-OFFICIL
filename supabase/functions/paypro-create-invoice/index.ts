@@ -45,14 +45,14 @@ serve(async (req) => {
       Deno.env.get('SERVICE_ROLE_KEY')!
     );
 
-    // 1. Get PayPro Auth Token
-    const authResponse = await fetch(`${Deno.env.get('PAYPRO_BASE_URL')}/v2/merchants/auth`, {
+    // 1. Get PayPro Auth Token (Corrected Endpoint and Body)
+    const authResponse = await fetch(`${Deno.env.get('PAYPRO_BASE_URL')}/v2/ppro/auth`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CLIENT-ID': Deno.env.get('PAYPRO_CLIENT_ID')!,
-        'X-CLIENT-SECRET': Deno.env.get('PAYPRO_CLIENT_SECRET')!,
-      },
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        clientid: Deno.env.get('PAYPRO_CLIENT_ID'),
+        clientsecret: Deno.env.get('PAYPRO_CLIENT_SECRET'),
+      }),
     });
 
     if (!authResponse.ok) {
@@ -60,32 +60,47 @@ serve(async (req) => {
       throw new Error(`PayPro Auth Failed: ${authResponse.status} ${errorBody}`);
     }
 
-    const authToken = authResponse.headers.get('X-AUTH-TOKEN');
+    const authToken = authResponse.headers.get('token');
 
     if (!authToken) {
       throw new Error("Auth token not found in PayPro response headers.");
     }
     
-    // 2. Create PayPro Single Order
+    // 2. Create PayPro Single Order (Corrected Endpoint, Payload, and Headers)
     const orderNumber = `ORD-${Date.now()}`;
-    const dueDate = new Date();
+    const now = new Date();
+    const dueDate = new Date(now);
     dueDate.setDate(dueDate.getDate() + 1); // 24 hours from now
 
-    const payproOrderPayload = {
-      orderAmount: amount,
-      customerName: customer.name,
-      customerMobile: customer.mobile,
-      customerEmail: customer.email,
-      customerAddress: customer.address,
-      orderMerchantId: orderNumber,
-      dueDate: dueDate.toISOString().split('T')[0],
-    };
+    const formatDate = (date: Date) => {
+        const d = new Date(date);
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const year = d.getFullYear();
+        return `${day}/${month}/${year}`;
+    }
 
-    const createOrderResponse = await fetch(`${Deno.env.get('PAYPRO_BASE_URL')}/v2/single-order`, {
+    const payproOrderPayload = [
+        { MerchantId: Deno.env.get('PAYPRO_CLIENT_ID') },
+        {
+            OrderNumber: orderNumber,
+            OrderAmount: amount.toString(),
+            OrderDueDate: formatDate(dueDate),
+            OrderType: "Service",
+            IssueDate: formatDate(now),
+            OrderExpireAfterSeconds: "0",
+            CustomerName: customer.name,
+            CustomerMobile: customer.mobile,
+            CustomerEmail: customer.email,
+            CustomerAddress: customer.address
+        }
+    ];
+
+    const createOrderResponse = await fetch(`${Deno.env.get('PAYPRO_BASE_URL')}/v2/ppro/co`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-AUTH-TOKEN': authToken,
+        'token': authToken,
       },
       body: JSON.stringify(payproOrderPayload),
     });
@@ -96,12 +111,23 @@ serve(async (req) => {
     }
 
     const payproResult = await createOrderResponse.json();
+    
+    // 3. Handle PayPro Response (Corrected Logic)
+    const statusObj = payproResult[0];
+    const dataObj = payproResult[1];
 
-    if (!payproResult.PayProId || !payproResult.Click2Pay) {
+    if (statusObj.Status !== "00") {
+        throw new Error(`PayPro rejected the order: ${statusObj.Status} - ${JSON.stringify(dataObj)}`);
+    }
+
+    const payproId = dataObj.PayProId;
+    const click2payUrl = dataObj.Click2Pay;
+    
+    if (!payproId || !click2payUrl) {
         throw new Error("Invalid response from PayPro order creation.");
     }
 
-    // 3. Save Order to Supabase
+    // 4. Save Order to Supabase
     const { data: newOrder, error: dbError } = await supabaseAdmin
       .from('orders')
       .insert({
@@ -111,10 +137,10 @@ serve(async (req) => {
         customer_mobile: customer.mobile,
         customer_email: customer.email,
         customer_address: customer.address || 'N/A',
-        paypro_id: payproResult.PayProId,
+        paypro_id: payproId,
         status: 'PENDING',
-        click2pay_url: payproResult.Click2Pay,
-        due_date: dueDate.toISOString().split('T')[0],
+        click2pay_url: click2payUrl,
+        due_date: dueDate.toISOString(),
         user_id: user.id,
         items: items,
       })
