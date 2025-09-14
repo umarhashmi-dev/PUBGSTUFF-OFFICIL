@@ -81,8 +81,8 @@ export default function CartPage() {
     );
     
     const handleCheckout = async () => {
-        if (cartItems.length === 0) {
-            toast({ title: "Your cart is empty", variant: "destructive" });
+        if (total <= 0) {
+            toast({ title: "Cannot checkout", description: "Your cart total must be greater than zero.", variant: "destructive" });
             return;
         }
 
@@ -277,7 +277,7 @@ export default function CartPage() {
                                             <Gift className="h-5 w-5 mt-0.5 shrink-0" />
                                             <p>Complete your purchase to unlock a special surprise in your account!</p>
                                         </div>
-                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base" onClick={handleCheckout} disabled={isProcessing}>
+                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base" onClick={handleCheckout} disabled={isProcessing || total <= 0}>
                                             {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                             {isProcessing ? 'Processing...' : 'Continue to checkout'}
                                         </Button>

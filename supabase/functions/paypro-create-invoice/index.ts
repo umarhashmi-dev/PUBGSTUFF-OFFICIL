@@ -21,10 +21,29 @@ serve(async (req) => {
     if (!amount || !customer || !items || !customer.name || !customer.email || !customer.mobile || !customer.address) {
       throw new Error("Missing required order details.");
     }
+    
+    // Check for minimum order amount
+    if (amount < 1) {
+        throw new Error("Order amount must be at least 1.");
+    }
 
-    // --- TEMPORARY AUTHENTICATION BYPASS ---
-    // Using a static user ID for testing purposes as requested.
-    const testUserId = "test-user-id"; 
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+        throw new Error("User not authenticated: Missing Authorization header.");
+    }
+
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } }
+    );
+    const {
+      data: { user },
+    } = await supabaseClient.auth.getUser();
+
+    if (!user) {
+      throw new Error("User not authenticated.");
+    }
     
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
@@ -115,7 +134,7 @@ serve(async (req) => {
         throw new Error("Invalid response from PayPro order creation.");
     }
 
-    // 4. Save Order to Supabase with static user ID
+    // 4. Save Order to Supabase
     const { data: newOrder, error: dbError } = await supabaseAdmin
       .from('orders')
       .insert({
@@ -129,7 +148,7 @@ serve(async (req) => {
         status: 'PENDING',
         click2pay_url: click2payUrl,
         due_date: dueDate.toISOString(),
-        user_id: testUserId, // Using static ID
+        user_id: user.id,
         items: items,
       })
       .select()
