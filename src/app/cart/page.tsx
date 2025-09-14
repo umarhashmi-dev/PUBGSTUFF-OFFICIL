@@ -238,7 +238,7 @@ export default function CartPage() {
                                                 <Input id="name" value={billingAddress.name} onChange={handleBillingChange} required />
                                             </div>
                                             <div>
-                                                <Label htmlFor="mobile">Mobile Number</Label>
+                                                <Label htmlFor="mobile">Mobile Number (e.g., 03001234567)</Label>
                                                 <Input id="mobile" type="tel" value={billingAddress.mobile} onChange={handleBillingChange} required />
                                             </div>
                                             <div>
@@ -294,5 +294,3 @@ export default function CartPage() {
         </div>
     );
 }
-
-    

@@ -45,7 +45,7 @@ serve(async (req) => {
       Deno.env.get('SERVICE_ROLE_KEY')!
     );
 
-    // 1. Get PayPro Auth Token (Corrected Endpoint and Body)
+    // 1. Get PayPro Auth Token
     const authResponse = await fetch(`${Deno.env.get('PAYPRO_BASE_URL')}/v2/ppro/auth`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -57,6 +57,7 @@ serve(async (req) => {
 
     if (!authResponse.ok) {
       const errorBody = await authResponse.text();
+      console.error("PayPro Auth Error:", errorBody);
       throw new Error(`PayPro Auth Failed: ${authResponse.status} ${errorBody}`);
     }
 
@@ -66,7 +67,7 @@ serve(async (req) => {
       throw new Error("Auth token not found in PayPro response headers.");
     }
     
-    // 2. Create PayPro Single Order (Corrected Endpoint, Payload, and Headers)
+    // 2. Create PayPro Single Order
     const orderNumber = `ORD-${Date.now()}`;
     const now = new Date();
     const dueDate = new Date(now);
@@ -81,7 +82,7 @@ serve(async (req) => {
     }
 
     const payproOrderPayload = [
-        { MerchantId: Deno.env.get('PAYPRO_CLIENT_ID') },
+        { MerchantId: "Pubg_Stuff" }, // Corrected MerchantId as per user's instruction
         {
             OrderNumber: orderNumber,
             OrderAmount: amount.toString(),
@@ -90,7 +91,7 @@ serve(async (req) => {
             IssueDate: formatDate(now),
             OrderExpireAfterSeconds: "0",
             CustomerName: customer.name,
-            CustomerMobile: customer.mobile,
+            CustomerMobile: customer.mobile, // Ensure this is in "03XXXXXXXXX" format from frontend
             CustomerEmail: customer.email,
             CustomerAddress: customer.address
         }
@@ -107,12 +108,13 @@ serve(async (req) => {
 
     if (!createOrderResponse.ok) {
         const errorBody = await createOrderResponse.text();
+        console.error("PayPro Order Creation Error:", errorBody); // Enhanced logging
         throw new Error(`PayPro Order Creation Failed: ${createOrderResponse.status} ${errorBody}`);
     }
 
     const payproResult = await createOrderResponse.json();
     
-    // 3. Handle PayPro Response (Corrected Logic)
+    // 3. Handle PayPro Response
     const statusObj = payproResult[0];
     const dataObj = payproResult[1];
 
@@ -157,6 +159,7 @@ serve(async (req) => {
     });
 
   } catch (error) {
+    console.error("Edge function error:", error.message);
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 400,
