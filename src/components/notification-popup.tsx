@@ -3,10 +3,10 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Phone, AlertTriangle } from 'lucide-react';
+import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Logo } from '@/components/logo';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 const WhatsAppIcon = () => (
     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 fill-current">
@@ -19,6 +19,7 @@ const DiscordIcon = () => (
         <path d="M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4464.8245-.6667 1.2675a18.1822 18.1822 0 0 0-5.2899 0c-.2203-.443-.4557-.8922-.6667-1.2675a.0741.0741 0 0 0-.0785-.0371 19.7913 19.7913 0 0 0-4.8851 1.5152.0629.0629 0 0 0-.0434.0628C.3274 11.4233 1.6387 15.637 4.1444 17.9252a.0741.0741 0 0 0 .0926.0076c.4221-.2587.8282-.5476 1.2081-.8651a.0741.0741 0 0 0-.0129-.1111c-.818-1.021-.9217-2.0366-.8675-3.0034a.0741.0741 0 0 1 .0228-.0628c.0228-.0126.0532-.0126.0759 0 .0228.0125.0456.0375.0684.0625.3283.4377.7275.8377 1.1963 1.2125a.0741.0741 0 0 0 .0926-.0075c.4221-.2587.8282-.5476 1.2081-.8651a.0741.0741 0 0 0 .0129-.1111c-.818-1.021-.9217-2.0366-.8675-3.0034a.0741.0741 0 0 1 .0228-.0628c.0228-.0126.0532-.0126.0759 0 .0228.0125.0456.0375.0684.0625.3283.4377.7275.8377 1.1963 1.2125a.0741.0741 0 0 0 .0926-.0075c.4221-.2587.8282-.5476 1.2081-.8651a.0741.0741 0 0 0 .0129-.1111c-.818-1.021-.9217-2.0366-.8675-3.0034a.0741.0741 0 0 1 .0228-.0628c.0228-.0126.0532-.0126.0759 0 .0228.0125.0456.0375.0684.0625.3283.4377.7275.8377 1.1963 1.2125a.0741.0741 0 0 0 .0926-.0075c.4221-.2587.8282-.5476 1.2081-.8651a.0741.0741 0 0 0 .0129-.1111c-.818-1.021-.9217-2.0366-.8675-3.0034a.0741.0741 0 0 1 .0228-.0628c.0228-.0125.0532-.0125.0759 0 .0228.0125.0456.0375.0684.0625a18.1822 18.1822 0 0 0 5.2899 0c-.2203.443-.4557.8922-.6667 1.2675a.0741.0741 0 0 0 .0785-.0371z"/>
     </svg>
 );
+
 
 export default function NotificationPopup() {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -48,9 +49,9 @@ export default function NotificationPopup() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-4xl"
         >
-          <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
-             <div className="absolute inset-0 bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 opacity-50"></div>
-             <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/dot-grid.png')] bg-repeat opacity-10"></div>
+          <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+             <div className="absolute inset-0 bg-gradient-to-r from-purple-50/20 via-blue-50/20 to-indigo-50/20"></div>
+             <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/dot-grid.png')] bg-repeat opacity-5"></div>
              
              <div className="relative p-4 sm:p-6">
                 <Button variant="ghost" size="icon" onClick={handleClose} className="absolute top-2 right-2 h-8 w-8 rounded-full bg-black/5 hover:bg-black/10">
@@ -66,19 +67,19 @@ export default function NotificationPopup() {
                     </div>
                     <div className="mt-4 md:mt-0 flex-shrink-0 w-full md:w-auto">
                         <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2">
-                             <Button asChild className="w-full justify-center bg-[#25D366] hover:bg-[#128C7E] text-white text-xs sm:text-sm">
+                             <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
                                 <Link href="http://wa.me/+923021550385" target="_blank" rel="noopener noreferrer">
                                     <WhatsAppIcon />
                                     <span className="flex-1">Chat with Developer</span>
                                 </Link>
                             </Button>
-                            <Button asChild className="w-full justify-center bg-[#25D366] hover:bg-[#128C7E] text-white text-xs sm:text-sm">
+                            <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
                                 <Link href="http://wa.me/+923355448505" target="_blank" rel="noopener noreferrer">
                                     <WhatsAppIcon />
                                     <span className="flex-1">Chat with Support</span>
                                 </Link>
                             </Button>
-                            <Button asChild className="w-full justify-center bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-sm">
+                            <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
                                 <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">
                                     <DiscordIcon />
                                     <span className="flex-1">Join our Discord</span>
