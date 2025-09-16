@@ -7,7 +7,6 @@ import { X, Phone, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
-import Image from 'next/image';
 
 const WhatsAppIcon = () => (
     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 fill-current">
@@ -43,66 +42,55 @@ export default function NotificationPopup() {
     <AnimatePresence>
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-          onClick={handleClose}
+          initial={{ opacity: 0, y: 100 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 100 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-4xl"
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="relative w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="p-6">
-              <div className="flex justify-between items-start mb-4">
-                <Logo />
-                <Button variant="ghost" size="icon" onClick={handleClose} className="-mr-2 -mt-2 h-8 w-8 rounded-full">
-                    <X className="h-4 w-4 text-gray-400" />
+          <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
+             <div className="absolute inset-0 bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 opacity-50"></div>
+             <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/dot-grid.png')] bg-repeat opacity-10"></div>
+             
+             <div className="relative p-4 sm:p-6">
+                <Button variant="ghost" size="icon" onClick={handleClose} className="absolute top-2 right-2 h-8 w-8 rounded-full bg-black/5 hover:bg-black/10">
+                    <X className="h-4 w-4 text-gray-500" />
                 </Button>
-              </div>
 
-              <div className="flex items-start bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-                  <div className="flex-shrink-0 pt-0.5">
-                      <AlertTriangle className="h-5 w-5 text-yellow-500" aria-hidden="true" />
-                  </div>
-                  <div className="ml-3">
-                      <h3 className="font-headline font-semibold text-yellow-800">Important Notice</h3>
-                      <p className="text-sm text-yellow-700 mt-1">
-                          These are our only official contact channels. We are not responsible for any communication or payments made to other numbers or platforms.
-                      </p>
-                  </div>
-              </div>
-
-              <div className="mt-4 space-y-2">
-                  <Button asChild className="w-full justify-start bg-[#25D366] hover:bg-[#128C7E] text-white">
-                      <Link href="http://wa.me/+923021550385" target="_blank" rel="noopener noreferrer">
-                          <WhatsAppIcon />
-                          <span className="flex-1 text-center">Chat with Developer</span>
-                      </Link>
-                  </Button>
-                  <Button asChild className="w-full justify-start bg-[#25D366] hover:bg-[#128C7E] text-white">
-                      <Link href="http://wa.me/+923355448505" target="_blank" rel="noopener noreferrer">
-                          <WhatsAppIcon />
-                          <span className="flex-1 text-center">Chat with Support</span>
-                      </Link>
-                  </Button>
-                   <Button asChild className="w-full justify-start bg-[#5865F2] hover:bg-[#4752C4] text-white">
-                      <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">
-                          <DiscordIcon />
-                          <span className="flex-1 text-center">Join our Discord</span>
-                      </Link>
-                  </Button>
-              </div>
-
-            </div>
-          </motion.div>
+                <div className="flex flex-col md:flex-row md:items-center md:gap-6">
+                    <div className="flex-1 text-center md:text-left">
+                        <h3 className="font-headline font-bold text-gray-900 text-lg sm:text-xl">Important Notice</h3>
+                        <p className="text-sm text-gray-600 mt-1">
+                            These are our only official contact channels. We are not responsible for any communication or payments made to other numbers or platforms.
+                        </p>
+                    </div>
+                    <div className="mt-4 md:mt-0 flex-shrink-0 w-full md:w-auto">
+                        <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2">
+                             <Button asChild className="w-full justify-center bg-[#25D366] hover:bg-[#128C7E] text-white text-xs sm:text-sm">
+                                <Link href="http://wa.me/+923021550385" target="_blank" rel="noopener noreferrer">
+                                    <WhatsAppIcon />
+                                    <span className="flex-1">Chat with Developer</span>
+                                </Link>
+                            </Button>
+                            <Button asChild className="w-full justify-center bg-[#25D366] hover:bg-[#128C7E] text-white text-xs sm:text-sm">
+                                <Link href="http://wa.me/+923355448505" target="_blank" rel="noopener noreferrer">
+                                    <WhatsAppIcon />
+                                    <span className="flex-1">Chat with Support</span>
+                                </Link>
+                            </Button>
+                            <Button asChild className="w-full justify-center bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs sm:text-sm">
+                                <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">
+                                    <DiscordIcon />
+                                    <span className="flex-1">Join our Discord</span>
+                                </Link>
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+             </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
   );
 }
-
