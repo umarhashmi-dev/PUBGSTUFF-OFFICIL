@@ -192,7 +192,12 @@ export default function Header() {
                   <NavigationMenuLink asChild>
                     <Link href="/free-tools" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black flex items-center gap-2")}>
                       Free Tools
-                      <span className="ml-1 text-xs font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">NEW</span>
+                      <span className="relative inline-flex overflow-hidden rounded-full p-[1px]">
+                        <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]"></span>
+                        <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-3xl">
+                          NEW
+                        </span>
+                      </span>
                     </Link>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
@@ -401,7 +406,12 @@ export default function Header() {
                 className="flex items-center justify-between p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
               >
                 Free Tools
-                <span className="ml-1 text-xs font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">NEW</span>
+                <span className="relative inline-flex overflow-hidden rounded-full p-[1px]">
+                  <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]"></span>
+                  <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-3xl">
+                    NEW
+                  </span>
+                </span>
             </Link>
             <Link
                 href="/products"
