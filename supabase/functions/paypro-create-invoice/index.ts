@@ -18,15 +18,16 @@ serve(async (req) => {
     const { orderDetails } = await req.json();
     const { amount, customer, items } = orderDetails;
 
+    // Validate incoming data
     if (!amount || !customer || !items || !customer.name || !customer.email || !customer.mobile || !customer.address) {
       throw new Error("Missing required order details.");
     }
     
-    // Check for minimum order amount
     if (amount < 1) {
-        throw new Error("Order amount must be at least 1.");
+        throw new Error("Order amount must be at least 1 PKR.");
     }
 
+    // Authenticate user
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
         throw new Error("User not authenticated: Missing Authorization header.");
@@ -90,7 +91,7 @@ serve(async (req) => {
         { MerchantId: "Pubg_Stuff" }, // Hardcoded MerchantId as per PayPro requirements
         {
             OrderNumber: orderNumber,
-            OrderAmount: amount.toString(),
+            OrderAmount: Math.round(amount).toString(), // Ensure amount is an integer string
             OrderDueDate: formatDate(dueDate),
             OrderType: "Service",
             IssueDate: formatDate(now),
@@ -148,7 +149,7 @@ serve(async (req) => {
         status: 'PENDING',
         click2pay_url: click2payUrl,
         due_date: dueDate.toISOString(),
-        user_id: user.id,
+        user_id: user.id, // Use authenticated user's ID
         items: items,
       })
       .select()
@@ -157,6 +158,22 @@ serve(async (req) => {
     if (dbError) {
       throw dbError;
     }
+
+    // 5. Create an unclaimed surprise for the user
+    const { error: surpriseError } = await supabaseAdmin
+      .from('surprises')
+      .insert({
+        user_id: user.id,
+        order_id: newOrder.id,
+        surprise_content: 'unlocked_n8n_templates',
+        claimed: false
+      });
+      
+    if (surpriseError) {
+        // Log the error but don't fail the transaction
+        console.error('Failed to create surprise for user:', user.id, 'Error:', surpriseError.message);
+    }
+
 
     return new Response(JSON.stringify({ click2pay_url: newOrder.click2pay_url }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -171,3 +188,5 @@ serve(async (req) => {
     });
   }
 });
+
+    

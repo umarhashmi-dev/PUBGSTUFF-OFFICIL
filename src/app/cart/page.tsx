@@ -17,13 +17,14 @@ import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-const EXTRA_SERVICE_FEE = 5;
+const EXTRA_SERVICE_FEE_USD = 5;
+const PKR_CONVERSION_RATE = 310;
 
 export default function CartPage() {
     const { user, loading: authLoading } = useAuth();
     const { cartItems, updateQuantity, removeFromCart, clearCart } = useCart();
     const [hasExtraService, setHasExtraService] = useState(false);
-    const { formatPrice } = useCurrency();
+    const { currency, formatPrice } = useCurrency();
     const { toast } = useToast();
     const [isProcessing, setIsProcessing] = useState(false);
 
@@ -70,18 +71,22 @@ export default function CartPage() {
         setHasExtraService(prev => !prev);
     }
 
-    const subtotal = useMemo(() =>
+    const subtotalUSD = useMemo(() =>
         cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0),
         [cartItems]
     );
 
-    const total = useMemo(() =>
-        subtotal + (hasExtraService ? EXTRA_SERVICE_FEE : 0),
-        [subtotal, hasExtraService]
+    const totalUSD = useMemo(() =>
+        subtotalUSD + (hasExtraService ? EXTRA_SERVICE_FEE_USD : 0),
+        [subtotalUSD, hasExtraService]
     );
+
+    const extraServiceFeeDisplay = currency === 'PKR' ? EXTRA_SERVICE_FEE_USD * PKR_CONVERSION_RATE : EXTRA_SERVICE_FEE_USD;
     
     const handleCheckout = async () => {
-        if (total <= 0) {
+        const totalInPKR = totalUSD * PKR_CONVERSION_RATE;
+
+        if (totalInPKR < 1) {
             toast({ title: "Cannot checkout", description: "Your cart total must be greater than zero.", variant: "destructive" });
             return;
         }
@@ -105,7 +110,7 @@ export default function CartPage() {
                 },
                 body: {
                     orderDetails: {
-                        amount: total,
+                        amount: totalInPKR,
                         customer: {
                             name: billingAddress.name,
                             email: billingAddress.email,
@@ -116,7 +121,7 @@ export default function CartPage() {
                             id: item.id,
                             name: item.name,
                             quantity: item.quantity,
-                            price: item.price
+                            price: item.price * PKR_CONVERSION_RATE // Also convert item price to PKR for records
                         }))
                     }
                 }
@@ -148,6 +153,11 @@ export default function CartPage() {
         const { id, value } = e.target;
         setBillingAddress(prev => ({ ...prev, [id]: value }));
     }
+
+    // For display purposes
+    const subtotalDisplay = currency === 'PKR' ? subtotalUSD * PKR_CONVERSION_RATE : subtotalUSD;
+    const totalDisplay = currency === 'PKR' ? totalUSD * PKR_CONVERSION_RATE : totalUSD;
+
 
     return (
         <div className="flex min-h-screen flex-col bg-gray-50">
@@ -219,7 +229,7 @@ export default function CartPage() {
                                     variant={hasExtraService ? "secondary" : "default"}
                                     className="bg-white text-black hover:bg-gray-200 hover-shimmer-button shrink-0 w-full sm:w-auto"
                                 >
-                                    {hasExtraService ? 'Service Added!' : `Add Service for ${formatPrice(EXTRA_SERVICE_FEE)}`}
+                                    {hasExtraService ? 'Service Added!' : `Add Service for ${formatPrice(EXTRA_SERVICE_FEE_USD)}`}
                                 </Button>
                             </div>
                         </div>
@@ -255,12 +265,12 @@ export default function CartPage() {
                                         <div className="space-y-4 mt-4">
                                             <div className="flex justify-between text-gray-600">
                                                 <span>Subtotal</span>
-                                                <span className="font-medium text-gray-900">{formatPrice(subtotal)}</span>
+                                                <span className="font-medium text-gray-900">{formatPrice(subtotalUSD)}</span>
                                             </div>
                                             {hasExtraService && (
                                                 <div className="flex justify-between text-gray-600">
                                                     <span>Extra Service</span>
-                                                    <span className="font-medium text-gray-900">{formatPrice(EXTRA_SERVICE_FEE)}</span>
+                                                    <span className="font-medium text-gray-900">{formatPrice(EXTRA_SERVICE_FEE_USD)}</span>
                                                 </div>
                                             )}
                                             <div className="flex justify-between text-gray-600">
@@ -270,20 +280,20 @@ export default function CartPage() {
                                             <Separator />
                                             <div className="flex justify-between text-xl font-bold text-gray-900">
                                                 <span>Total</span>
-                                                <span>{formatPrice(total)}</span>
+                                                <span>{formatPrice(totalUSD)}</span>
                                             </div>
                                         </div>
                                          <div className="mt-6 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
                                             <Gift className="h-5 w-5 mt-0.5 shrink-0" />
                                             <p>Complete your purchase to unlock a special surprise in your account!</p>
                                         </div>
-                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base" onClick={handleCheckout} disabled={isProcessing || total <= 0}>
+                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base" onClick={handleCheckout} disabled={isProcessing || totalUSD <= 0}>
                                             {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                             {isProcessing ? 'Processing...' : 'Continue to checkout'}
                                         </Button>
                                     </>
                                 ) : (
-                                    <CartAuthForm total={total} />
+                                    <CartAuthForm total={totalDisplay} />
                                 )}
                             </div>
                         </div>
@@ -294,3 +304,5 @@ export default function CartPage() {
         </div>
     );
 }
+
+    
