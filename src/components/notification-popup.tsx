@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
 
 const WhatsAppIcon = () => (
     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 fill-current">
@@ -47,46 +46,37 @@ export default function NotificationPopup() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 100 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-4xl"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-xl"
         >
-          <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-200 overflow-hidden">
-             <div className="absolute inset-0 bg-gradient-to-r from-purple-50/20 via-blue-50/20 to-indigo-50/20"></div>
-             <div className="absolute inset-0 bg-[url('https://www.toptal.com/designers/subtlepatterns/uploads/dot-grid.png')] bg-repeat opacity-5"></div>
+          <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-200 overflow-hidden p-6">
+             <div className="absolute inset-0 bg-gradient-to-r from-purple-50/10 via-blue-50/10 to-indigo-50/10"></div>
              
-             <div className="relative p-4 sm:p-6">
-                <Button variant="ghost" size="icon" onClick={handleClose} className="absolute top-2 right-2 h-8 w-8 rounded-full bg-black/5 hover:bg-black/10">
+             <div className="relative text-center">
+                <Button variant="ghost" size="icon" onClick={handleClose} className="absolute -top-2 -right-2 h-8 w-8 rounded-full bg-black/5 hover:bg-black/10">
                     <X className="h-4 w-4 text-gray-500" />
                 </Button>
 
-                <div className="flex flex-col md:flex-row md:items-center md:gap-6">
-                    <div className="flex-1 text-center md:text-left">
-                        <h3 className="font-headline font-bold text-gray-900 text-lg sm:text-xl">Important Notice</h3>
-                        <p className="text-sm text-gray-600 mt-1">
-                            These are our only official contact channels. We are not responsible for any communication or payments made to other numbers or platforms.
-                        </p>
-                    </div>
-                    <div className="mt-4 md:mt-0 flex-shrink-0 w-full md:w-auto">
-                        <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-2">
-                             <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
-                                <Link href="http://wa.me/+923021550385" target="_blank" rel="noopener noreferrer">
-                                    <WhatsAppIcon />
-                                    <span className="flex-1">Chat with Developer</span>
-                                </Link>
-                            </Button>
-                            <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
-                                <Link href="http://wa.me/+923355448505" target="_blank" rel="noopener noreferrer">
-                                    <WhatsAppIcon />
-                                    <span className="flex-1">Chat with Support</span>
-                                </Link>
-                            </Button>
-                            <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
-                                <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">
-                                    <DiscordIcon />
-                                    <span className="flex-1">Join our Discord</span>
-                                </Link>
-                            </Button>
-                        </div>
-                    </div>
+                <h3 className="font-headline font-bold text-gray-900 text-lg sm:text-xl">Important Notice</h3>
+                <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-md mx-auto">
+                    These are our only official contact channels. We are not responsible for any communication or payments made to other numbers or platforms.
+                </p>
+                
+                <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
+                    <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
+                        <Link href="http://wa.me/+923021550385" target="_blank" rel="noopener noreferrer">
+                            Chat with Developer
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
+                        <Link href="http://wa.me/+923355448505" target="_blank" rel="noopener noreferrer">
+                            Chat with Support
+                        </Link>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full justify-center bg-transparent text-black border-gray-900 hover:bg-black hover:text-white hover-shimmer-button text-xs sm:text-sm">
+                        <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">
+                            Join Discord
+                        </Link>
+                    </Button>
                 </div>
              </div>
           </div>
