@@ -33,9 +33,9 @@ export default function NotificationPopup() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 100 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-xl"
+          className="fixed bottom-4 inset-x-0 z-50 flex justify-center px-4"
         >
-          <div className="relative bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-200 overflow-hidden p-6">
+          <div className="relative w-full max-w-xl bg-white/80 backdrop-blur-sm rounded-2xl shadow-2xl border border-gray-200 overflow-hidden p-6">
              <div className="absolute inset-0 bg-gradient-to-r from-purple-50/10 via-blue-50/10 to-indigo-50/10"></div>
              
              <div className="relative text-center">
