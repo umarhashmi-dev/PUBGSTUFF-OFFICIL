@@ -92,45 +92,48 @@ export default function Hero() {
 
               <div className="mt-12 sm:mt-16 flex flex-col items-center lg:items-start space-y-8">
                 <div className="flex items-center justify-center lg:justify-start">
-                  <div className="flex items-center rounded-full p-0.5 gap-1.5 border border-border shadow-sm shadow-black/5">
-                      <div className="flex -space-x-1">
-                          <Avatar className="size-7 rounded-full">
-                          <AvatarImage
-                              src="https://i.pravatar.cc/40?img=1"
-                              alt="@user1"
-                              className="border-2 border-background hover:z-10 rounded-full"
-                          />
-                          <AvatarFallback className="rounded-full">U1</AvatarFallback>
-                          </Avatar>
-                          <Avatar className="size-7 rounded-full">
-                          <AvatarImage
-                              src="https://i.pravatar.cc/40?img=2"
-                              alt="@user2"
-                              className="border-2 border-background hover:z-10 rounded-full"
-                          />
-                          <AvatarFallback className="rounded-full">U2</AvatarFallback>
-                          </Avatar>
-                          <Avatar className="size-7 rounded-full">
-                          <AvatarImage
-                              src="https://i.pravatar.cc/40?img=3"
-                              alt="@user3"
-                              className="border-2 border-background hover:z-10 rounded-full"
-                          />
-                          <AvatarFallback className="rounded-full">U3</AvatarFallback>
-                          </Avatar>
-                          <Avatar className="size-7 rounded-full">
-                          <AvatarImage
-                              src="https://i.pravatar.cc/40?img=4"
-                              alt="@user4"
-                              className="border-2 border-background hover:z-10 rounded-full"
-                          />
-                          <AvatarFallback className="rounded-full">U4</AvatarFallback>
-                          </Avatar>
+                  <div className="relative inline-flex overflow-hidden rounded-full p-[1px] shadow-sm shadow-black/5">
+                      <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]"></span>
+                      <div className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-0.5 py-0.5 text-xs font-bold text-primary backdrop-blur-3xl gap-1.5">
+                          <div className="flex -space-x-1">
+                              <Avatar className="size-7 rounded-full">
+                              <AvatarImage
+                                  src="https://i.pravatar.cc/40?img=1"
+                                  alt="@user1"
+                                  className="border-2 border-background hover:z-10 rounded-full"
+                              />
+                              <AvatarFallback className="rounded-full">U1</AvatarFallback>
+                              </Avatar>
+                              <Avatar className="size-7 rounded-full">
+                              <AvatarImage
+                                  src="https://i.pravatar.cc/40?img=2"
+                                  alt="@user2"
+                                  className="border-2 border-background hover:z-10 rounded-full"
+                              />
+                              <AvatarFallback className="rounded-full">U2</AvatarFallback>
+                              </Avatar>
+                              <Avatar className="size-7 rounded-full">
+                              <AvatarImage
+                                  src="https://i.pravatar.cc/40?img=3"
+                                  alt="@user3"
+                                  className="border-2 border-background hover:z-10 rounded-full"
+                              />
+                              <AvatarFallback className="rounded-full">U3</AvatarFallback>
+                              </Avatar>
+                              <Avatar className="size-7 rounded-full">
+                              <AvatarImage
+                                  src="https://i.pravatar.cc/40?img=4"
+                                  alt="@user4"
+                                  className="border-2 border-background hover:z-10 rounded-full"
+                              />
+                              <AvatarFallback className="rounded-full">U4</AvatarFallback>
+                              </Avatar>
+                          </div>
+                          <p className="text-xs text-muted-foreground me-1.5">
+                              Trusted by <span className="font-semibold text-foreground">100K+</span>{" "}
+                              users.
+                          </p>
                       </div>
-                      <p className="text-xs text-muted-foreground me-1.5">
-                          Trusted by <span className="font-semibold text-foreground">100K+</span>{" "}
-                          users.
-                      </p>
                   </div>
                 </div>
 
