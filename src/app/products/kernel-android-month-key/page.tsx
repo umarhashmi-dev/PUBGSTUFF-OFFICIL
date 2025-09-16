@@ -17,10 +17,13 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
-import { RelatedProducts } from '@/components/related-products';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
+import dynamic from 'next/dynamic';
+
+const RelatedProducts = dynamic(() => import('@/components/related-products').then(mod => mod.RelatedProducts), { ssr: false });
+
 
 const images = [
     { id: 1, src: 'https://i.postimg.cc/C1Jz1LPC/Kernel-Android-month-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },

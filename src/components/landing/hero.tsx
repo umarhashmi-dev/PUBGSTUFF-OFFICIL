@@ -150,7 +150,7 @@ export default function Hero() {
                   <Image
                     className="flex-shrink-0 object-cover w-8 h-8 rounded-full"
                     src="https://cdn.rareblocks.xyz/collection/clarity/images/hero/1/avatar-female.png"
-                    alt=""
+                    alt="Satisfied female customer"
                     width={32}
                     height={32}
                     data-ai-hint="woman portrait"
@@ -166,7 +166,7 @@ export default function Hero() {
               <Image
                 className="w-full mx-auto"
                 src="https://cdn.rareblocks.xyz/collection/clarity/images/hero/1/illustration.png"
-                alt="Illustration"
+                alt="Illustration of digital goods and services"
                 width={600}
                 height={450}
                 data-ai-hint="gaming items abstract"
