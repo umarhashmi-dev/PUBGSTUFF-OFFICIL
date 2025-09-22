@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Logo } from "../logo";
 
 const mainNav = [
     { href: "/admin", label: "Dashboard", icon: <Home className="h-6 w-6" /> },
@@ -47,8 +48,7 @@ export default function AdminSidebar() {
         <Sidebar collapsible="icon" className="hidden sm:flex bg-card text-card-foreground border-r">
             <div className="flex h-16 items-center px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b justify-between">
                 <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
-                     <span className="font-bold text-lg">PS</span>
-                     <span className="font-semibold text-muted-foreground text-sm">Admin Dashboard</span>
+                     <Logo />
                 </div>
                 <div className="hidden items-center gap-2 group-data-[collapsible=icon]:flex">
                     <span className="font-bold text-lg">PS</span>
