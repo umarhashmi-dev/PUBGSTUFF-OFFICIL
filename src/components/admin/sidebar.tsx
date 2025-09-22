@@ -21,8 +21,7 @@ import {
     SidebarFooter,
     SidebarTrigger
 } from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { useAuth } from "@/hooks/use-auth";
+import { Logo } from "../logo";
 
 const navLinks = [
     { href: "/admin", label: "Dashboard", icon: <Home /> },
@@ -35,20 +34,14 @@ const navLinks = [
 
 export default function AdminSidebar() {
     const pathname = usePathname();
-    const { user } = useAuth();
     
     return (
         <Sidebar collapsible="icon" className="hidden sm:flex bg-card text-card-foreground border-r">
             <div className="flex h-16 items-center p-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b justify-between">
-                <div className="flex items-center gap-2">
-                    <span className="font-bold text-xl group-data-[collapsible=icon]:hidden">
-                        PUBGSTUFF
-                    </span>
-                     <span className="font-bold text-xl hidden group-data-[collapsible=icon]:inline">
-                        PS
-                    </span>
+                <div className="group-data-[collapsible=icon]:hidden">
+                    <Logo />
                 </div>
-                <SidebarTrigger className="group-data-[collapsible=icon]:hidden" />
+                <SidebarTrigger />
             </div>
             
             <SidebarContent className="p-2">
@@ -87,16 +80,6 @@ export default function AdminSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-                 <div className="flex items-center gap-3 p-2 rounded-lg mt-2">
-                    <Avatar className="h-9 w-9">
-                        <AvatarImage src={user?.user_metadata.avatar_url ?? ""} alt={user?.user_metadata.full_name ?? ""} />
-                        <AvatarFallback>{user?.email?.charAt(0).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 truncate group-data-[collapsible=icon]:hidden">
-                        <p className="font-semibold text-sm truncate">{user?.user_metadata.full_name || user?.email}</p>
-                        <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
-                    </div>
-                </div>
             </SidebarFooter>
         </Sidebar>
     );

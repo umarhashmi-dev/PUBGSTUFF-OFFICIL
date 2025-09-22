@@ -21,9 +21,24 @@ import Link from "next/link";
 import Image from "next/image";
 import { SidebarTrigger } from "../ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminHeader() {
     const { user } = useAuth();
+    const router = useRouter();
+    const { toast } = useToast();
+
+    const handleLogout = async () => {
+        const { error } = await supabase.auth.signOut();
+        if (error) {
+            toast({ title: "Logout Error", description: error.message, variant: "destructive" });
+        } else {
+            toast({ title: "Logged Out", description: "You have been successfully logged out." });
+            router.push('/login');
+        }
+    };
     
     return (
         <>
@@ -57,7 +72,7 @@ export default function AdminHeader() {
                   width={36}
                   height={36}
                   alt="Avatar"
-                  className="overflow-hidden rounded-full"
+                  className="overflow-hidden rounded-full object-cover"
                   data-ai-hint="man portrait"
                 />
               </Button>
@@ -65,10 +80,14 @@ export default function AdminHeader() {
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Settings</DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/my-account/account-details">Settings</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                 <Link href="/contact">Support</Link>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Logout</DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}>Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </>
