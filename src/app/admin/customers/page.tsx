@@ -6,11 +6,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Eye, Edit, Trash2, File, Search } from 'lucide-react';
+import { MoreHorizontal, Eye, Edit, Trash2, File, Search, Calendar as CalendarIcon } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { useCurrency } from '@/hooks/use-currency';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { format, parseISO } from 'date-fns';
+import { cn } from '@/lib/utils';
+import type { DateRange } from 'react-day-picker';
+
 
 // Mock data representing customers with order history
 const customersData = [
@@ -76,20 +82,35 @@ type Customer = {
 export default function AdminCustomersPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const { formatPrice } = useCurrency();
+    const [dateRange, setDateRange] = React.useState<DateRange | undefined>();
 
     const filteredCustomers = useMemo(() => {
-        if (!searchQuery) {
-            return customersData;
+        let customers = customersData;
+
+        // Filter by date range
+        if (dateRange?.from) {
+            customers = customers.filter(customer => {
+                const registeredDate = parseISO(customer.registeredOn);
+                const fromDate = dateRange.from!;
+                const toDate = dateRange.to ?? fromDate; // If no 'to' date, use 'from' date for single day selection
+                return registeredDate >= fromDate && registeredDate <= toDate;
+            });
         }
-        return customersData.filter(customer =>
-            customer.email.toLowerCase().includes(searchQuery.toLowerCase())
-        );
-    }, [searchQuery]);
+        
+        // Filter by search query
+        if (searchQuery) {
+            customers = customers.filter(customer =>
+                customer.email.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+        }
+
+        return customers;
+    }, [searchQuery, dateRange]);
 
     const handleExport = () => {
         const csvContent = [
             "Name,Email,Registered On", // CSV header
-            ...customersData.map(c => `${c.name},${c.email},${c.registeredOn}`)
+            ...filteredCustomers.map(c => `${c.name},${c.email},${c.registeredOn}`)
         ].join("\n");
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -116,8 +137,44 @@ export default function AdminCustomersPage() {
                     <h2 className="text-2xl font-bold tracking-tight">Customers</h2>
                     <p className="text-muted-foreground">Manage your customers and view their purchase history.</p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                    <div className="relative">
+                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto items-center">
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                id="date"
+                                variant={"outline"}
+                                className={cn(
+                                    "w-full sm:w-64 justify-start text-left font-normal",
+                                    !dateRange && "text-muted-foreground"
+                                )}
+                            >
+                                <CalendarIcon className="mr-2 h-4 w-4" />
+                                {dateRange?.from ? (
+                                    dateRange.to ? (
+                                        <>
+                                            {format(dateRange.from, "LLL dd, y")} -{" "}
+                                            {format(dateRange.to, "LLL dd, y")}
+                                        </>
+                                    ) : (
+                                        format(dateRange.from, "LLL dd, y")
+                                    )
+                                ) : (
+                                    <span>Pick a date range</span>
+                                )}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="end">
+                            <Calendar
+                                initialFocus
+                                mode="range"
+                                defaultMonth={dateRange?.from}
+                                selected={dateRange}
+                                onSelect={setDateRange}
+                                numberOfMonths={2}
+                            />
+                        </PopoverContent>
+                    </Popover>
+                    <div className="relative w-full sm:w-auto">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input
                             type="search"
@@ -129,7 +186,7 @@ export default function AdminCustomersPage() {
                     </div>
                     <Button onClick={handleExport} variant="outline" className="w-full sm:w-auto">
                         <File className="mr-2 h-4 w-4" />
-                        Export Emails
+                        Export
                     </Button>
                 </div>
             </div>
