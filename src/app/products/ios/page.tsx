@@ -160,30 +160,19 @@ export default function IosProductsPage() {
             <section className="relative pt-28 md:pt-40 pb-12 md:pb-24 bg-gradient-to-b from-secondary/30 to-background">
                 <div className="container px-4">
                     <div className="max-w-4xl mx-auto text-center">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                        >
+                        <div>
                             <div className="flex flex-col items-center text-center">
                                 <span className="inline-block px-3 py-1 text-sm font-semibold rounded-full bg-primary/10 text-primary mb-4">
                                     IOS PRODUCTS
                                 </span>
-                                <TextAnimate
-                                    as="h1"
-                                    animation={{
-                                    hidden: { opacity: 0, filter: "blur(4px)" },
-                                    show: { opacity: 1, filter: "blur(0px)" },
-                                    }}
-                                    className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl font-headline"
-                                >
+                                <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl font-headline">
                                     iOS Gaming Products
-                                </TextAnimate>
+                                </h1>
                             </div>
                             <p className="mt-6 text-base md:text-lg max-w-2xl mx-auto leading-8 text-muted-foreground">
                                 Explore our exclusive range of iOS keys designed to deliver smooth, secure, and enhanced PUBG gameplay. Choose the plan that fits your needs and unlock premium features with ease.
                             </p>
-                        </motion.div>
+                        </div>
                     </div>
                 </div>
             </section>
