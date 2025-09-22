@@ -180,14 +180,12 @@ const ActiveBanners = () => {
 
     const currentBanner = activeBanners[currentIndex];
     
-    const bannerClasses = {
-        info: 'bg-blue-600 text-white',
-        discount: 'bg-green-600 text-white',
-        warning: 'bg-yellow-500 text-black',
+     const bannerClasses = {
+        info: 'border-blue-500 text-blue-500',
+        discount: 'border-green-500 text-green-500',
+        warning: 'border-yellow-500 text-yellow-500',
     };
     
-    const bannerClass = bannerClasses[currentBanner.type as keyof typeof bannerClasses] || 'bg-black text-white';
-
     return (
         <AnimatePresence>
         {isVisible && (
@@ -197,7 +195,7 @@ const ActiveBanners = () => {
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
             >
-                <div className={cn("relative text-center py-2 px-12 overflow-hidden", bannerClass)}>
+                <div className={cn("relative text-center py-2 px-12 overflow-hidden bg-black text-white")}>
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={currentBanner.id}
