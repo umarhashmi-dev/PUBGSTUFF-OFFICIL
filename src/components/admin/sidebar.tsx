@@ -27,6 +27,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Logo } from "../logo";
+import { cn } from "@/lib/utils";
 
 const mainNav = [
     { href: "/admin", label: "Dashboard", icon: <Home className="h-6 w-6" /> },
