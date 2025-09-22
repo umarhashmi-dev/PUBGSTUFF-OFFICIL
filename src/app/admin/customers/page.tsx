@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Eye, Edit, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Eye, Edit, Trash2, File } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 // Mock data representing customers
@@ -50,11 +50,38 @@ const customers = [
 ];
 
 export default function AdminCustomersPage() {
+
+    const handleExport = () => {
+        const csvContent = [
+            "Name,Email,Registered On", // CSV header
+            ...customers.map(c => `${c.name},${c.email},${c.registeredOn}`)
+        ].join("\n");
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        if (link.download !== undefined) {
+            const url = URL.createObjectURL(blob);
+            link.setAttribute("href", url);
+            link.setAttribute("download", "customers.csv");
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    };
+
+
     return (
         <div>
-            <div className="mb-4">
-                <h2 className="text-2xl font-bold tracking-tight">Customers</h2>
-                <p className="text-muted-foreground">Manage your customers and view their purchase history.</p>
+            <div className="flex justify-between items-center mb-4">
+                <div>
+                    <h2 className="text-2xl font-bold tracking-tight">Customers</h2>
+                    <p className="text-muted-foreground">Manage your customers and view their purchase history.</p>
+                </div>
+                <Button onClick={handleExport} variant="outline">
+                    <File className="mr-2 h-4 w-4" />
+                    Export Emails
+                </Button>
             </div>
             <Card>
                 <CardHeader>
