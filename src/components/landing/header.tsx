@@ -184,6 +184,14 @@ const ActiveBanners = () => {
     }
 
     const currentBanner = activeBanners[currentIndex];
+    
+    const bannerClasses = {
+        info: 'bg-blue-600 text-white',
+        discount: 'bg-green-600 text-white',
+        warning: 'bg-yellow-500 text-black',
+    };
+    
+    const bannerClass = bannerClasses[currentBanner.type as keyof typeof bannerClasses] || 'bg-black text-white';
 
     return (
         <AnimatePresence>
@@ -194,7 +202,7 @@ const ActiveBanners = () => {
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3, ease: "easeInOut" }}
             >
-                <div className="relative text-center py-2 px-12 bg-black text-white overflow-hidden">
+                <div className={cn("relative text-center py-2 px-12 overflow-hidden", bannerClass)}>
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={currentBanner.id}
@@ -210,7 +218,7 @@ const ActiveBanners = () => {
                     </AnimatePresence>
                      <button
                         onClick={handleClose}
-                        className="absolute top-1/2 -translate-y-1/2 right-4 p-1 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                        className="absolute top-1/2 -translate-y-1/2 right-4 p-1 rounded-full text-current/70 hover:text-current hover:bg-white/10 transition-colors"
                         aria-label="Close banner"
                     >
                         <X className="h-4 w-4" />
