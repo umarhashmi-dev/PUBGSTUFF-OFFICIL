@@ -1,16 +1,11 @@
 // src/app/admin/layout.tsx
+'use client';
 import AdminHeader from '@/components/admin/header';
 import AdminSidebar from '@/components/admin/sidebar';
-import type { Metadata } from 'next';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useSidebar } from '@/components/ui/sidebar';
-
-export const metadata: Metadata = {
-    title: 'Admin Dashboard',
-    description: 'Admin dashboard for managing the website.',
-};
 
 function MobileSidebar() {
     const { openMobile, setOpenMobile } = useSidebar();
