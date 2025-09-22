@@ -13,6 +13,7 @@ import {
     Bell,
     HelpCircle,
     FileText,
+    Megaphone,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { 
@@ -40,6 +41,7 @@ const mainNav = [
 const secondaryNav = [
     { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-6 w-6" />, notificationCount: 1 },
     { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-6 w-6" />, notificationCount: 1 },
+    { href: "/admin/banner", label: "Banner", icon: <Megaphone className="h-6 w-6" /> },
 ];
 
 export default function AdminSidebar() {
@@ -82,7 +84,7 @@ export default function AdminSidebar() {
                     ))}
                     <hr className="my-2 border-border" />
                     {secondaryNav.map((link) => {
-                        const count = link.label === 'Reports' ? newReportsCount : newSuggestionsCount;
+                        const count = link.label === 'Reports' ? newReportsCount : link.label === 'Suggestions' ? newSuggestionsCount : 0;
                         return (
                             <SidebarMenuItem key={link.href}>
                                 <SidebarMenuButton

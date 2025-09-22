@@ -7,7 +7,7 @@ import { Logo } from "../logo";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { LogOut, Monitor, Smartphone, Bot, Menu, X, User, ShoppingCart, Download, Settings } from 'lucide-react';
+import { LogOut, Monitor, Smartphone, Bot, Menu, X, User, ShoppingCart, Download, Settings, Megaphone } from 'lucide-react';
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
@@ -152,6 +152,13 @@ const productLinks = [
     }
 ]
 
+// Mock data for the announcement banner. In a real app, this would be fetched from a CMS or database.
+const announcementBanner = {
+    text: "🎉 Special 20% discount on all PC products this week!",
+    type: "discount",
+    active: true,
+};
+
 export default function Header() {
   const [expanded, setExpanded] = React.useState(false);
   const { user, loading: authLoading } = useAuth();
@@ -178,307 +185,322 @@ export default function Header() {
 
 
   return (
-    <header className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-6xl">
-      <div className="relative flex items-center justify-between h-16 bg-white/80 backdrop-blur-sm rounded-2xl px-4 sm:px-6 border">
-        
-        <div className="flex items-center">
-            <Logo />
+    <header className="fixed top-0 left-0 right-0 z-50 w-full">
+      {announcementBanner.active && (
+        <div className={cn(
+            "text-center py-2 px-4 text-sm text-white",
+            announcementBanner.type === 'discount' && "bg-green-600",
+            announcementBanner.type === 'warning' && "bg-yellow-600",
+            announcementBanner.type === 'info' && "bg-blue-600",
+        )}>
+            <div className="container flex items-center justify-center gap-2">
+                <Megaphone className="h-4 w-4" />
+                <p>{announcementBanner.text}</p>
+            </div>
         </div>
+      )}
+      <div className="relative top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-6xl">
+        <div className="relative flex items-center justify-between h-16 bg-white/80 backdrop-blur-sm rounded-2xl px-4 sm:px-6 border">
+          
+          <div className="flex items-center">
+              <Logo />
+          </div>
 
-        <div className="hidden md:flex items-center justify-center">
-          <NavigationMenu>
-            <NavigationMenuList>
-               <NavigationMenuItem>
-                  <NavigationMenuLink asChild>
-                    <Link href="/free-tools" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black flex items-center gap-2")}>
-                      Free Tools
-                      <span className="relative inline-flex overflow-hidden rounded-full p-[1px]">
-                        <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]"></span>
-                        <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-3xl">
-                          NEW
+          <div className="hidden md:flex items-center justify-center">
+            <NavigationMenu>
+              <NavigationMenuList>
+                <NavigationMenuItem>
+                    <NavigationMenuLink asChild>
+                      <Link href="/free-tools" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black flex items-center gap-2")}>
+                        Free Tools
+                        <span className="relative inline-flex overflow-hidden rounded-full p-[1px]">
+                          <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]"></span>
+                          <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-3xl">
+                            NEW
+                          </span>
                         </span>
-                      </span>
-                    </Link>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuTrigger className="bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black data-[state=open]:bg-gray-100 data-[state=open]:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black">Products</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <div className="grid grid-cols-[1fr_2fr] w-[600px] lg:w-[700px] p-4">
-                        <div className="relative h-full">
-                            <NavigationMenuLink asChild>
-                                <Link
-                                    href="/products"
-                                    className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted no-underline outline-none focus:shadow-md"
-                                >
-                                    <Image
-                                        src="https://i.postimg.cc/dVWzSn8J/steptodown-com648422.jpg"
-                                        alt="Products promotion"
-                                        fill
-                                        className="object-cover rounded-md"
-                                        data-ai-hint="gaming abstract"
-                                    />
-                                    <div className="absolute inset-0 bg-black/40 rounded-md" />
-                                    <div className="relative p-4 text-white">
-                                        <h3 className="text-lg font-bold font-headline">All Products</h3>
-                                        <p className="text-sm mt-1">Explore our full range of digital keys and services.</p>
-                                    </div>
-                                </Link>
-                            </NavigationMenuLink>
-                        </div>
-                        <ul className="grid grid-cols-2 gap-3 p-2">
-                          {productLinks.map((product) => (
-                             <ListItem
-                              key={product.title}
-                              title={product.title}
-                              href={product.href}
-                              icon={product.icon}
-                              className={cn("text-gray-700", product.disabled && "opacity-50 cursor-not-allowed")}
-                            >
-                              {product.description}
-                            </ListItem>
-                          ))}
-                        </ul>
-                    </div>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-                <NavigationMenuItem>
-                  <NavigationMenuLink href="/ai-tools" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black")}>
-                    AI Tools
-                  </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                  <NavigationMenuTrigger className="bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black data-[state=open]:bg-gray-100 data-[state=open]:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black">Courses</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <ul className="grid w-[600px] gap-3 p-4 md:grid-cols-2 lg:w-[800px] lg:grid-cols-2 bg-white">
-                      {courseLinks.map((course) => (
-                         <ListItem
-                          key={course.title}
-                          title={course.title}
-                          href={course.href}
-                          className="text-gray-700"
-                        >
-                          {course.description}
-                        </ListItem>
-                      ))}
-                    </ul>
-                  </NavigationMenuContent>
-              </NavigationMenuItem>
-               <NavigationMenuItem>
-                  <NavigationMenuTrigger className="bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black data-[state=open]:bg-gray-100 data-[state=open]:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black">Pages</NavigationMenuTrigger>
-                  <NavigationMenuContent>
-                    <div className="grid w-[600px] grid-cols-[1fr_2fr] gap-4 p-4 bg-white">
-                      <div className="relative">
-                        <NavigationMenuLink asChild>
-                            <Link
-                                className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted no-underline outline-none focus:shadow-md"
-                                href="https://chat.whatsapp.com/BpPeom8JaHvKak8aVx51Vv?mode=ems_copy_t"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                              <Image 
-                                src="https://i.postimg.cc/2ymc5B4H/White-and-Black-Modern-New-Graduate-Professional-Resume-2.jpg" 
-                                alt="Header promotion" 
-                                fill
-                                className="object-cover w-full h-full rounded-md"
-                                data-ai-hint="gaming items abstract" 
-                              />
-                            </Link>
-                        </NavigationMenuLink>
-                      </div>
-                      <div className="flex flex-col">
-                        <ul className="flex flex-col gap-3">
-                            {pageLinks.map((component) => (
-                                <ListItem
-                                key={component.title}
-                                title={component.title}
-                                href={component.href}
-                                className="text-gray-700"
-                                >
-                                {component.description}
-                                </ListItem>
+                      </Link>
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
+                    <NavigationMenuTrigger className="bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black data-[state=open]:bg-gray-100 data-[state=open]:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black">Products</NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="grid grid-cols-[1fr_2fr] w-[600px] lg:w-[700px] p-4">
+                          <div className="relative h-full">
+                              <NavigationMenuLink asChild>
+                                  <Link
+                                      href="/products"
+                                      className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted no-underline outline-none focus:shadow-md"
+                                  >
+                                      <Image
+                                          src="https://i.postimg.cc/dVWzSn8J/steptodown-com648422.jpg"
+                                          alt="Products promotion"
+                                          fill
+                                          className="object-cover rounded-md"
+                                          data-ai-hint="gaming abstract"
+                                      />
+                                      <div className="absolute inset-0 bg-black/40 rounded-md" />
+                                      <div className="relative p-4 text-white">
+                                          <h3 className="text-lg font-bold font-headline">All Products</h3>
+                                          <p className="text-sm mt-1">Explore our full range of digital keys and services.</p>
+                                      </div>
+                                  </Link>
+                              </NavigationMenuLink>
+                          </div>
+                          <ul className="grid grid-cols-2 gap-3 p-2">
+                            {productLinks.map((product) => (
+                              <ListItem
+                                key={product.title}
+                                title={product.title}
+                                href={product.href}
+                                icon={product.icon}
+                                className={cn("text-gray-700", product.disabled && "opacity-50 cursor-not-allowed")}
+                              >
+                                {product.description}
+                              </ListItem>
                             ))}
+                          </ul>
+                      </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+                  <NavigationMenuItem>
+                    <NavigationMenuLink href="/ai-tools" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black")}>
+                      AI Tools
+                    </NavigationMenuLink>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                    <NavigationMenuTrigger className="bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black data-[state=open]:bg-gray-100 data-[state=open]:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black">Courses</NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <ul className="grid w-[600px] gap-3 p-4 md:grid-cols-2 lg:w-[800px] lg:grid-cols-2 bg-white">
+                        {courseLinks.map((course) => (
+                          <ListItem
+                            key={course.title}
+                            title={course.title}
+                            href={course.href}
+                            className="text-gray-700"
+                          >
+                            {course.description}
+                          </ListItem>
+                        ))}
+                      </ul>
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem>
+                    <NavigationMenuTrigger className="bg-transparent text-gray-700 hover:bg-gray-100 hover:text-black data-[state=open]:bg-gray-100 data-[state=open]:text-black focus:bg-gray-100 focus:text-black data-[active]:text-black">Pages</NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                      <div className="grid w-[600px] grid-cols-[1fr_2fr] gap-4 p-4 bg-white">
+                        <div className="relative">
+                          <NavigationMenuLink asChild>
+                              <Link
+                                  className="flex h-full w-full select-none flex-col justify-end rounded-md bg-gradient-to-b from-muted/50 to-muted no-underline outline-none focus:shadow-md"
+                                  href="https://chat.whatsapp.com/BpPeom8JaHvKak8aVx51Vv?mode=ems_copy_t"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                              >
+                                <Image 
+                                  src="https://i.postimg.cc/2ymc5B4H/White-and-Black-Modern-New-Graduate-Professional-Resume-2.jpg" 
+                                  alt="Header promotion" 
+                                  fill
+                                  className="object-cover w-full h-full rounded-md"
+                                  data-ai-hint="gaming items abstract" 
+                                />
+                              </Link>
+                          </NavigationMenuLink>
+                        </div>
+                        <div className="flex flex-col">
+                          <ul className="flex flex-col gap-3">
+                              {pageLinks.map((component) => (
+                                  <ListItem
+                                  key={component.title}
+                                  title={component.title}
+                                  href={component.href}
+                                  className="text-gray-700"
+                                  >
+                                  {component.description}
+                                  </ListItem>
+                              ))}
 
-                        </ul>
-                        <div className="mt-4">
-                            <h3 className="font-medium text-sm text-gray-900 px-3">Policies</h3>
-                            <ul className="grid grid-cols-2 gap-2 mt-2">
-                               {policyLinks.slice(0, 4).map((component) => (
-                                    <ListItem key={component.title} title={component.title} href={component.href} className="text-xs text-gray-700" />
-                                ))}
-                            </ul>
+                          </ul>
+                          <div className="mt-4">
+                              <h3 className="font-medium text-sm text-gray-900 px-3">Policies</h3>
+                              <ul className="grid grid-cols-2 gap-2 mt-2">
+                                {policyLinks.slice(0, 4).map((component) => (
+                                      <ListItem key={component.title} title={component.title} href={component.href} className="text-xs text-gray-700" />
+                                  ))}
+                              </ul>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </NavigationMenuContent>
-                </NavigationMenuItem>
-            </NavigationMenuList>
-          </NavigationMenu>
-        </div>
+                    </NavigationMenuContent>
+                  </NavigationMenuItem>
+              </NavigationMenuList>
+            </NavigationMenu>
+          </div>
 
-        <div className="flex md:hidden">
-          <button type="button" className="text-gray-700" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-            {!expanded ? (
-              <Menu className="w-7 h-7" />
-            ) : (
-              <X className="w-7 h-7" />
-            )}
-          </button>
-        </div>
+          <div className="flex md:hidden">
+            <button type="button" className="text-gray-700" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+              {!expanded ? (
+                <Menu className="w-7 h-7" />
+              ) : (
+                <X className="w-7 h-7" />
+              )}
+            </button>
+          </div>
 
-        <div className="hidden md:flex items-center justify-end gap-2">
-          {!authLoading && (
-            <Link href="/cart">
-              <Button variant="ghost" size="icon" className="relative text-gray-700 hover:bg-gray-100 hover:text-black">
-                <ShoppingCart className="h-5 w-5" />
-                <span className="sr-only">Cart</span>
-              </Button>
-            </Link>
-          )}
-
-          {!authLoading && !user && (
-            <>
-              <Button asChild variant="ghost" className="text-gray-700 hover:bg-gray-100 hover:text-black hover-shimmer-button">
-                <Link href="/login" prefetch={false}>Login</Link>
-              </Button>
-              <Button asChild className="bg-black text-white hover:bg-gray-800 rounded-lg hover-shimmer-button">
-                <Link href="/signup" prefetch={false}>Sign up</Link>
-              </Button>
-            </>
-          )}
-          {!authLoading && user && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button 
-                  variant="ghost" 
-                  className="relative h-10 w-10 rounded-full"
-                >
-                  <Avatar className="h-10 w-10">
-                    <AvatarImage src={user.user_metadata.avatar_url ?? ""} alt={user.user_metadata.full_name ?? ""} />
-                    <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
-                  </Avatar>
+          <div className="hidden md:flex items-center justify-end gap-2">
+            {!authLoading && (
+              <Link href="/cart">
+                <Button variant="ghost" size="icon" className="relative text-gray-700 hover:bg-gray-100 hover:text-black">
+                  <ShoppingCart className="h-5 w-5" />
+                  <span className="sr-only">Cart</span>
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent 
-                className="w-56" 
-                align="end" 
-                forceMount
-              >
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">{user.user_metadata.full_name}</p>
-                    <p className="text-xs leading-none text-muted-foreground">
-                      {user.email}
-                    </p>
-                  </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/my-account"><User className="mr-2 h-4 w-4" />My Account</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/my-account/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/my-account/downloads"><Download className="mr-2 h-4 w-4" />Downloads</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/my-account/account-details"><Settings className="mr-2 h-4 w-4" />Account Details</Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout}>
-                  <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-        </div>
+              </Link>
+            )}
 
-      </div>
-      {expanded && (
-        <nav className="bg-white/80 backdrop-blur-sm rounded-2xl mt-2 p-4 border">
-          <div className="grid gap-y-2">
-            <Link
-                href="/free-tools"
-                onClick={() => setExpanded(false)}
-                title="Free Tools"
-                className="flex items-center justify-between p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
-              >
-                Free Tools
-                <span className="relative inline-flex overflow-hidden rounded-full p-[1px]">
-                  <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]"></span>
-                  <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-3xl">
-                    NEW
-                  </span>
-                </span>
-            </Link>
-            <Link
-                href="/products"
-                onClick={() => setExpanded(false)}
-                title="Products"
-                className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
-              >
-                Products
-            </Link>
-             <Link
-                href="/ai-tools"
-                onClick={() => setExpanded(false)}
-                title="AI Tools"
-                className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
-              >
-                AI Tools
-            </Link>
-            <Link
-                href="/courses"
-                onClick={() => setExpanded(false)}
-                title="Courses"
-                className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
-              >
-                Courses
-            </Link>
-             <Link
-                href="/about"
-                onClick={() => setExpanded(false)}
-                title="About Us"
-                className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
-              >
-                About Us
-            </Link>
-             <Link
-                href="/contact"
-                onClick={() => setExpanded(false)}
-                title="Contact Us"
-                className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
-              >
-                Contact Us
-            </Link>
-            {!authLoading && user ? (
+            {!authLoading && !user && (
               <>
-                <Link
-                  href="/my-account"
+                <Button asChild variant="ghost" className="text-gray-700 hover:bg-gray-100 hover:text-black hover-shimmer-button">
+                  <Link href="/login" prefetch={false}>Login</Link>
+                </Button>
+                <Button asChild className="bg-black text-white hover:bg-gray-800 rounded-lg hover-shimmer-button">
+                  <Link href="/signup" prefetch={false}>Sign up</Link>
+                </Button>
+              </>
+            )}
+            {!authLoading && user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button 
+                    variant="ghost" 
+                    className="relative h-10 w-10 rounded-full"
+                  >
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={user.user_metadata.avatar_url ?? ""} alt={user.user_metadata.full_name ?? ""} />
+                      <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent 
+                  className="w-56" 
+                  align="end" 
+                  forceMount
+                >
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.user_metadata.full_name}</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-account"><User className="mr-2 h-4 w-4" />My Account</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-account/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-account/downloads"><Download className="mr-2 h-4 w-4" />Downloads</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/my-account/account-details"><Settings className="mr-2 h-4 w-4" />Account Details</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </div>
+
+        </div>
+        {expanded && (
+          <nav className="bg-white/80 backdrop-blur-sm rounded-2xl mt-2 p-4 border">
+            <div className="grid gap-y-2">
+              <Link
+                  href="/free-tools"
                   onClick={() => setExpanded(false)}
-                  title="My Account"
+                  title="Free Tools"
+                  className="flex items-center justify-between p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
+                >
+                  Free Tools
+                  <span className="relative inline-flex overflow-hidden rounded-full p-[1px]">
+                    <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]"></span>
+                    <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-background px-2 py-0.5 text-xs font-bold text-primary backdrop-blur-3xl">
+                      NEW
+                    </span>
+                  </span>
+              </Link>
+              <Link
+                  href="/products"
+                  onClick={() => setExpanded(false)}
+                  title="Products"
                   className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
                 >
-                  My Account
-                </Link>
-                <Button onClick={() => { handleLogout(); setExpanded(false); }} className="bg-black text-white hover:bg-gray-800 w-full mt-2 hover-shimmer-button">Logout</Button>
-              </>
-            ) : (
-              <div className="mt-4 pt-4 border-t border-gray-200 space-y-2">
-                 <Button asChild variant="ghost" className="w-full text-gray-700 hover:bg-gray-100 hover:text-black hover-shimmer-button">
-                    <Link href="/login" onClick={() => setExpanded(false)} prefetch={false}>Login</Link>
-                 </Button>
-                 <Button asChild className="w-full bg-black text-white hover:bg-gray-800 hover-shimmer-button">
-                  <Link href="/signup" onClick={() => setExpanded(false)} prefetch={false}>Sign up</Link>
-                </Button>
-              </div>
-            )}
+                  Products
+              </Link>
+              <Link
+                  href="/ai-tools"
+                  onClick={() => setExpanded(false)}
+                  title="AI Tools"
+                  className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
+                >
+                  AI Tools
+              </Link>
+              <Link
+                  href="/courses"
+                  onClick={() => setExpanded(false)}
+                  title="Courses"
+                  className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
+                >
+                  Courses
+              </Link>
+              <Link
+                  href="/about"
+                  onClick={() => setExpanded(false)}
+                  title="About Us"
+                  className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
+                >
+                  About Us
+              </Link>
+              <Link
+                  href="/contact"
+                  onClick={() => setExpanded(false)}
+                  title="Contact Us"
+                  className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
+                >
+                  Contact Us
+              </Link>
+              {!authLoading && user ? (
+                <>
+                  <Link
+                    href="/my-account"
+                    onClick={() => setExpanded(false)}
+                    title="My Account"
+                    className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
+                  >
+                    My Account
+                  </Link>
+                  <Button onClick={() => { handleLogout(); setExpanded(false); }} className="bg-black text-white hover:bg-gray-800 w-full mt-2 hover-shimmer-button">Logout</Button>
+                </>
+              ) : (
+                <div className="mt-4 pt-4 border-t border-gray-200 space-y-2">
+                  <Button asChild variant="ghost" className="w-full text-gray-700 hover:bg-gray-100 hover:text-black hover-shimmer-button">
+                      <Link href="/login" onClick={() => setExpanded(false)} prefetch={false}>Login</Link>
+                  </Button>
+                  <Button asChild className="w-full bg-black text-white hover:bg-gray-800 hover-shimmer-button">
+                    <Link href="/signup" onClick={() => setExpanded(false)} prefetch={false}>Sign up</Link>
+                  </Button>
+                </div>
+              )}
 
-          </div>
-        </nav>
-      )}
+            </div>
+          </nav>
+        )}
+      </div>
     </header>
   );
 }
@@ -516,5 +538,3 @@ const ListItem = React.forwardRef<
   );
 });
 ListItem.displayName = "ListItem"
-
-    
