@@ -5,9 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Eye, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 
@@ -54,19 +53,6 @@ const reportsData = [
 type Report = typeof reportsData[0];
 
 export default function AdminReportsPage() {
-    const [selectedReports, setSelectedReports] = useState<Set<string>>(new Set());
-
-    const handleSelectReport = (reportId: string) => {
-        setSelectedReports(prev => {
-            const newSelection = new Set(prev);
-            if (newSelection.has(reportId)) {
-                newSelection.delete(reportId);
-            } else {
-                newSelection.add(reportId);
-            }
-            return newSelection;
-        });
-    };
     
     return (
         <div>
@@ -83,7 +69,6 @@ export default function AdminReportsPage() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="w-12">Mark</TableHead>
                                 <TableHead>User</TableHead>
                                 <TableHead>Subject</TableHead>
                                 <TableHead className="hidden md:table-cell">Date</TableHead>
@@ -96,14 +81,7 @@ export default function AdminReportsPage() {
                         <TableBody>
                             {reportsData.length > 0 ? (
                                 reportsData.map((report) => (
-                                    <TableRow key={report.id} data-state={selectedReports.has(report.id) ? 'selected' : ''}>
-                                        <TableCell>
-                                            <Checkbox
-                                                checked={selectedReports.has(report.id)}
-                                                onCheckedChange={() => handleSelectReport(report.id)}
-                                                aria-label={`Select report ${report.id}`}
-                                            />
-                                        </TableCell>
+                                    <TableRow key={report.id}>
                                         <TableCell>
                                             <div className="flex items-center gap-3">
                                                 <Avatar className="hidden h-9 w-9 sm:flex">
@@ -145,6 +123,15 @@ export default function AdminReportsPage() {
                                                             </DropdownMenuItem>
                                                         </DialogTrigger>
                                                         <DropdownMenuSeparator />
+                                                        <DropdownMenuItem>
+                                                            <Pencil className="mr-2 h-4 w-4" />
+                                                            Mark as In Progress
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem>
+                                                            <CheckCircle className="mr-2 h-4 w-4" />
+                                                            Mark as Resolved
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuSeparator />
                                                         <DropdownMenuItem className="text-red-600">
                                                             <Trash2 className="mr-2 h-4 w-4" />
                                                             Delete
@@ -185,7 +172,7 @@ export default function AdminReportsPage() {
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="text-center">No reports found.</TableCell>
+                                    <TableCell colSpan={5} className="text-center">No reports found.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
