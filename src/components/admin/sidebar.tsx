@@ -113,7 +113,7 @@ export default function AdminSidebar() {
                             tooltip={"Notifications"}
                             className="justify-start gap-4 px-4"
                         >
-                            <Link href="#">
+                            <Link href="/admin/notifications">
                                 <Bell className="h-6 w-6" />
                                 <span className="group-data-[collapsible=icon]:hidden">Notifications</span>
                                 <span className="ml-auto group-data-[collapsible=icon]:hidden h-2 w-2 rounded-full bg-green-500"></span>
