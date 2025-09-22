@@ -18,9 +18,9 @@ interface BannerContextType {
 export const BannerContext = createContext<BannerContextType | undefined>(undefined);
 
 const initialBanners: Banner[] = [
-    { id: 1, text: '🎉 Special 20% discount on all PC products this week!', type: 'discount', active: true },
+    { id: 1, text: '🎉 Special 20% discount on all PC products this week!', type: 'discount', active: false },
     { id: 2, text: '📢 We will be undergoing scheduled maintenance this Sunday.', type: 'warning', active: false },
-    { id: 3, text: '✨ New iOS products have just been added to our store!', type: 'info', active: true },
+    { id: 3, text: '✨ New iOS products have just been added to our store!', type: 'info', active: false },
 ];
 
 export const BannerProvider = ({ children }: { children: ReactNode }) => {
