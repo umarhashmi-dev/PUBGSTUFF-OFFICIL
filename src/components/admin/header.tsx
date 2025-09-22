@@ -24,6 +24,7 @@ import Image from "next/image";
 import { Logo } from "../logo";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { SidebarTrigger } from "../ui/sidebar";
 
 const navLinks = [
     { href: "/admin", label: "Dashboard", icon: <Home className="h-5 w-5" /> },
@@ -78,6 +79,7 @@ export default function AdminHeader() {
               </nav>
             </SheetContent>
           </Sheet>
+          <SidebarTrigger className="hidden sm:flex" />
           <Breadcrumb className="hidden md:flex">
             <BreadcrumbList>
               <BreadcrumbItem>
