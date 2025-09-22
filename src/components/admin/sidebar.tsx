@@ -39,7 +39,7 @@ const mainNav = [
 
 const secondaryNav = [
     { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-6 w-6" />, notificationCount: 1 },
-    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-6 w-6" /> },
+    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-6 w-6" />, notificationCount: 1 },
 ];
 
 export default function AdminSidebar() {
@@ -49,6 +49,8 @@ export default function AdminSidebar() {
     
     // In a real app, this would come from a global state or an API call
     const [newReportsCount, setNewReportsCount] = React.useState(1);
+    const [newSuggestionsCount, setNewSuggestionsCount] = React.useState(1);
+
 
     return (
         <Sidebar collapsible="icon" className={cn(isMobile ? "flex" : "hidden sm:flex", "bg-card text-card-foreground border-r")}>
@@ -79,26 +81,29 @@ export default function AdminSidebar() {
                         </SidebarMenuItem>
                     ))}
                     <hr className="my-2 border-border" />
-                    {secondaryNav.map((link) => (
-                        <SidebarMenuItem key={link.href}>
-                            <SidebarMenuButton
-                                asChild
-                                isActive={pathname === link.href}
-                                tooltip={link.label}
-                                className="justify-start gap-4 px-4"
-                            >
-                                <Link href={link.href}>
-                                    {link.icon}
-                                    <span className="group-data-[collapsible=icon]:hidden">{link.label}</span>
-                                    {link.notificationCount && newReportsCount > 0 && (
-                                        <span className="ml-auto group-data-[collapsible=icon]:hidden h-5 w-5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs">
-                                            {newReportsCount}
-                                        </span>
-                                    )}
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    ))}
+                    {secondaryNav.map((link) => {
+                        const count = link.label === 'Reports' ? newReportsCount : newSuggestionsCount;
+                        return (
+                            <SidebarMenuItem key={link.href}>
+                                <SidebarMenuButton
+                                    asChild
+                                    isActive={pathname === link.href}
+                                    tooltip={link.label}
+                                    className="justify-start gap-4 px-4"
+                                >
+                                    <Link href={link.href}>
+                                        {link.icon}
+                                        <span className="group-data-[collapsible=icon]:hidden">{link.label}</span>
+                                        {link.notificationCount && count > 0 && (
+                                            <span className="ml-auto group-data-[collapsible=icon]:hidden h-5 w-5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs">
+                                                {count}
+                                            </span>
+                                        )}
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+                        )
+                    })}
                      <SidebarMenuItem>
                         <SidebarMenuButton
                             asChild
