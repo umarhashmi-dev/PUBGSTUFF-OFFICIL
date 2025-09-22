@@ -92,7 +92,7 @@ export default function AdminCustomersPage() {
                                         </TableCell>
                                         <TableCell className="hidden sm:table-cell text-center">{customer.totalOrders}</TableCell>
                                         <TableCell className="hidden sm:table-cell">${customer.totalSpent.toFixed(2)}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{new Date(customer.registeredOn).toLocaleDateString()}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{customer.registeredOn}</TableCell>
                                         <TableCell>
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
