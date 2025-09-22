@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle } from 'lucide-react';
+import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle, Star } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
@@ -124,12 +124,16 @@ export default function AdminReportsPage() {
                                                         </DialogTrigger>
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem>
+                                                            <Star className="mr-2 h-4 w-4" />
+                                                            Important
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem>
                                                             <Pencil className="mr-2 h-4 w-4" />
-                                                            Mark as In Progress
+                                                            Process
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem>
                                                             <CheckCircle className="mr-2 h-4 w-4" />
-                                                            Mark as Resolved
+                                                            Complete
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem className="text-red-600">
