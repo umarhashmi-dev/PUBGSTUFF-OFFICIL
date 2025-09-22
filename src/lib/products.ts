@@ -1,4 +1,3 @@
-
 // src/lib/products.ts
 
 export type Product = {

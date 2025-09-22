@@ -3,23 +3,33 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { allProducts } from "@/lib/products";
+import { allProducts, Product } from "@/lib/products";
 import { Edit, MoreHorizontal, PlusCircle, Trash, Eye, EyeOff, ListFilter, File } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuCheckboxItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { useCurrency } from "@/hooks/use-currency";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import React from "react";
 
-// Mock data for status and stock
-const productsWithStatus = allProducts.map(product => ({
-    ...product,
-    status: Math.random() > 0.3 ? 'Active' : 'Draft',
-    stock: Math.floor(Math.random() * 100),
-}));
+type ProductWithStatus = Product & {
+    status: 'Active' | 'Draft';
+    stock: number;
+};
 
 export default function AdminProductsPage() {
     const { formatPrice } = useCurrency();
+    const [productsWithStatus, setProductsWithStatus] = React.useState<ProductWithStatus[]>([]);
+
+    React.useEffect(() => {
+        // Generate status and stock on the client-side to avoid hydration errors
+        const products = allProducts.map(product => ({
+            ...product,
+            status: Math.random() > 0.3 ? 'Active' : 'Draft',
+            stock: Math.floor(Math.random() * 100),
+        }));
+        setProductsWithStatus(products);
+    }, []);
 
     return (
         <Tabs defaultValue="all">
@@ -150,7 +160,7 @@ export default function AdminProductsPage() {
                                     </TableRow>
                                 )) : (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="text-center">No products found.</TableCell>
+                                        <TableCell colSpan={7} className="text-center">Loading products...</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
