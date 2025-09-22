@@ -28,15 +28,15 @@ import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 const mainNav = [
-    { href: "/admin", label: "Dashboard", icon: <Home /> },
-    { href: "/admin/products", label: "Products", icon: <Package /> },
-    { href: "/admin/orders", label: "Orders", icon: <ShoppingCart /> },
-    { href: "/admin/customers", label: "Customers", icon: <Users2 /> },
+    { href: "/admin", label: "Dashboard", icon: <Home className="h-5 w-5" /> },
+    { href: "/admin/products", label: "Products", icon: <Package className="h-5 w-5" /> },
+    { href: "/admin/orders", label: "Orders", icon: <ShoppingCart className="h-5 w-5" /> },
+    { href: "/admin/customers", label: "Customers", icon: <Users2 className="h-5 w-5" /> },
 ];
 
 const secondaryNav = [
-    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning /> },
-    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb /> },
+    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-5 w-5" /> },
+    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-5 w-5" /> },
 ];
 
 export default function AdminSidebar() {
@@ -97,7 +97,7 @@ export default function AdminSidebar() {
                             className="justify-start gap-4 px-4"
                         >
                             <Link href="#">
-                                <Bell />
+                                <Bell className="h-5 w-5" />
                                 <span className="group-data-[collapsible=icon]:hidden">Notifications</span>
                                 <span className="ml-auto group-data-[collapsible=icon]:hidden h-2 w-2 rounded-full bg-green-500"></span>
                             </Link>
@@ -125,7 +125,7 @@ export default function AdminSidebar() {
                             className="justify-start gap-4 px-4"
                         >
                             <Link href="/admin/settings">
-                                <Settings />
+                                <Settings className="h-5 w-5" />
                                 <span className="group-data-[collapsible=icon]:hidden">Settings</span>
                             </Link>
                         </SidebarMenuButton>
