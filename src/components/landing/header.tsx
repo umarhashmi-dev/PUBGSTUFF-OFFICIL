@@ -14,6 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 
 const pageLinks = [
     {
@@ -152,12 +153,56 @@ const productLinks = [
     }
 ]
 
-// Mock data for the announcement banner. In a real app, this would be fetched from a CMS or database.
-const announcementBanner = {
-    text: "🎉 Special 20% discount on all PC products this week!",
-    type: "discount",
-    active: true,
-};
+// Mock data for announcement banners. In a real app, this would be fetched from a CMS or database.
+const announcementBanners = [
+    { id: 1, text: '🎉 Special 20% discount on all PC products this week!', type: 'discount', active: true },
+    { id: 2, text: '📢 We will be undergoing scheduled maintenance this Sunday.', type: 'warning', active: false },
+    { id: 3, text: '✨ New iOS products have just been added to our store!', type: 'info', active: true },
+];
+
+const ActiveBanners = () => {
+    const [currentIndex, setCurrentIndex] = React.useState(0);
+    const activeBanners = announcementBanners.filter(b => b.active);
+
+    React.useEffect(() => {
+        if (activeBanners.length > 1) {
+            const interval = setInterval(() => {
+                setCurrentIndex(prevIndex => (prevIndex + 1) % activeBanners.length);
+            }, 5000); // 5 seconds
+
+            return () => clearInterval(interval);
+        }
+    }, [activeBanners.length]);
+
+    if (activeBanners.length === 0) {
+        return null;
+    }
+
+    const currentBanner = activeBanners[currentIndex];
+
+    return (
+        <div className={cn(
+            "relative text-center py-2 px-4 text-sm text-white overflow-hidden",
+            currentBanner.type === 'discount' && "bg-green-600",
+            currentBanner.type === 'warning' && "bg-yellow-600",
+            currentBanner.type === 'info' && "bg-blue-600",
+        )}>
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={currentBanner.id}
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    exit={{ y: "-100%", opacity: 0 }}
+                    transition={{ duration: 0.5, ease: "easeInOut" }}
+                    className="flex items-center justify-center gap-2"
+                >
+                    <Megaphone className="h-4 w-4" />
+                    <p>{currentBanner.text}</p>
+                </motion.div>
+            </AnimatePresence>
+        </div>
+    )
+}
 
 export default function Header() {
   const [expanded, setExpanded] = React.useState(false);
@@ -186,19 +231,7 @@ export default function Header() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full">
-      {announcementBanner.active && (
-        <div className={cn(
-            "text-center py-2 px-4 text-sm text-white",
-            announcementBanner.type === 'discount' && "bg-green-600",
-            announcementBanner.type === 'warning' && "bg-yellow-600",
-            announcementBanner.type === 'info' && "bg-blue-600",
-        )}>
-            <div className="container flex items-center justify-center gap-2">
-                <Megaphone className="h-4 w-4" />
-                <p>{announcementBanner.text}</p>
-            </div>
-        </div>
-      )}
+      <ActiveBanners />
       <div className="relative top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-6xl">
         <div className="relative flex items-center justify-between h-16 bg-white/80 backdrop-blur-sm rounded-2xl px-4 sm:px-6 border">
           

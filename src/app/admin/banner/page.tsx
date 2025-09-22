@@ -8,8 +8,10 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Trash2, Edit, PlusCircle } from 'lucide-react';
+import { Trash2, Edit, PlusCircle, Megaphone } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 type Banner = {
     id: number;
@@ -21,6 +23,7 @@ type Banner = {
 const initialBanners: Banner[] = [
     { id: 1, text: '🎉 Special 20% discount on all PC products this week!', type: 'discount', active: true },
     { id: 2, text: '📢 We will be undergoing scheduled maintenance this Sunday.', type: 'warning', active: false },
+    { id: 3, text: '✨ New iOS products have just been added to our store!', type: 'info', active: true },
 ];
 
 export default function AdminBannerPage() {
@@ -66,6 +69,10 @@ export default function AdminBannerPage() {
                 banner.id === id ? { ...banner, active: !banner.active } : banner
             )
         );
+         toast({
+            title: "Status Updated",
+            description: `Banner status has been changed.`,
+        });
     };
 
     return (
@@ -113,7 +120,7 @@ export default function AdminBannerPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Current Banners</CardTitle>
-                    <CardDescription>Manage your existing banners here.</CardDescription>
+                    <CardDescription>Manage your existing banners here. Multiple active banners will rotate.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -129,15 +136,24 @@ export default function AdminBannerPage() {
                             {banners.map((banner) => (
                                 <TableRow key={banner.id}>
                                     <TableCell className="font-medium max-w-sm truncate">{banner.text}</TableCell>
-                                    <TableCell className="capitalize">{banner.type}</TableCell>
+                                    <TableCell>
+                                        <Badge variant="outline" className={cn(
+                                            banner.type === 'info' && 'border-blue-500 text-blue-500',
+                                            banner.type === 'discount' && 'border-green-500 text-green-500',
+                                            banner.type === 'warning' && 'border-yellow-500 text-yellow-500',
+                                        )}>
+                                            {banner.type}
+                                        </Badge>
+                                    </TableCell>
                                     <TableCell>
                                         <Switch
                                             checked={banner.active}
                                             onCheckedChange={() => handleToggleActive(banner.id)}
+                                            aria-label={`Activate banner: ${banner.text}`}
                                         />
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon">
+                                        <Button variant="ghost" size="icon" disabled>
                                             <Edit className="h-4 w-4" />
                                         </Button>
                                         <Button variant="ghost" size="icon" onClick={() => handleDeleteBanner(banner.id)} className="text-red-500 hover:text-red-600">
