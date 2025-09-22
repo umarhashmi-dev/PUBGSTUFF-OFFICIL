@@ -22,6 +22,7 @@ import {
     SidebarMenuButton,
     SidebarContent,
     SidebarFooter,
+    useSidebar
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -42,9 +43,10 @@ const secondaryNav = [
 export default function AdminSidebar() {
     const pathname = usePathname();
     const { user } = useAuth();
+    const { isMobile } = useSidebar();
     
     return (
-        <Sidebar collapsible="icon" className="hidden sm:flex bg-card text-card-foreground border-r">
+        <Sidebar collapsible="icon" className={cn(isMobile ? "flex" : "hidden sm:flex", "bg-card text-card-foreground border-r")}>
             <div className="flex h-14 items-center px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b">
                 <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
                      <Logo />
