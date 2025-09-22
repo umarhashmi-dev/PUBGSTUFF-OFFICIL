@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { allProducts } from "@/lib/products";
-import { Edit, MoreHorizontal, PlusCircle, Trash } from "lucide-react";
+import { Edit, MoreHorizontal, PlusCircle, Trash, Eye, EyeOff } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { useCurrency } from "@/hooks/use-currency";
 
 export default function AdminProductsPage() {
@@ -73,9 +73,18 @@ export default function AdminProductsPage() {
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent align="end">
                                                 <DropdownMenuItem>
+                                                    <Eye className="mr-2 h-4 w-4" />
+                                                    <span>View</span>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem>
                                                     <Edit className="mr-2 h-4 w-4" />
                                                     <span>Edit</span>
                                                 </DropdownMenuItem>
+                                                <DropdownMenuItem>
+                                                    <EyeOff className="mr-2 h-4 w-4" />
+                                                    <span>Hide</span>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
                                                 <DropdownMenuItem className="text-red-600">
                                                     <Trash className="mr-2 h-4 w-4" />
                                                     <span>Delete</span>
