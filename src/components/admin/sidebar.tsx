@@ -91,7 +91,7 @@ export default function AdminSidebar() {
                                     {link.icon}
                                     <span className="group-data-[collapsible=icon]:hidden">{link.label}</span>
                                     {link.notificationCount && newReportsCount > 0 && (
-                                        <span className="ml-auto group-data-[collapsible=icon]:hidden h-6 w-6 flex items-center justify-center rounded-full bg-red-500 text-white text-xs">
+                                        <span className="ml-auto group-data-[collapsible=icon]:hidden h-5 w-5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs">
                                             {newReportsCount}
                                         </span>
                                     )}
