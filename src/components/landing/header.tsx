@@ -162,6 +162,7 @@ const announcementBanners = [
 
 const ActiveBanners = () => {
     const [currentIndex, setCurrentIndex] = React.useState(0);
+    const [isVisible, setIsVisible] = React.useState(true);
     const activeBanners = announcementBanners.filter(b => b.active);
 
     React.useEffect(() => {
@@ -173,34 +174,51 @@ const ActiveBanners = () => {
             return () => clearInterval(interval);
         }
     }, [activeBanners.length]);
+    
+    const handleClose = () => {
+        setIsVisible(false);
+    }
 
-    if (activeBanners.length === 0) {
+    if (activeBanners.length === 0 || !isVisible) {
         return null;
     }
 
     const currentBanner = activeBanners[currentIndex];
 
     return (
-        <div className={cn(
-            "relative text-center py-2 px-4 text-sm text-white overflow-hidden",
-            currentBanner.type === 'discount' && "bg-green-600",
-            currentBanner.type === 'warning' && "bg-yellow-600",
-            currentBanner.type === 'info' && "bg-blue-600",
-        )}>
-            <AnimatePresence mode="wait">
-                <motion.div
-                    key={currentBanner.id}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.5, ease: "easeInOut" }}
-                    className="flex items-center justify-center gap-2"
-                >
-                    <Megaphone className="h-4 w-4" />
-                    <p>{currentBanner.text}</p>
-                </motion.div>
-            </AnimatePresence>
-        </div>
+        <AnimatePresence>
+        {isVisible && (
+            <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.3, ease: "easeInOut" }}
+            >
+                <div className="relative text-center py-2 px-12 bg-black text-white overflow-hidden">
+                    <AnimatePresence mode="wait">
+                        <motion.div
+                            key={currentBanner.id}
+                            initial={{ y: "100%", opacity: 0 }}
+                            animate={{ y: "0%", opacity: 1 }}
+                            exit={{ y: "-100%", opacity: 0 }}
+                            transition={{ duration: 0.5, ease: "easeInOut" }}
+                            className="flex items-center justify-center gap-2 text-sm"
+                        >
+                            <Megaphone className="h-4 w-4 shrink-0" />
+                            <p>{currentBanner.text}</p>
+                        </motion.div>
+                    </AnimatePresence>
+                     <button
+                        onClick={handleClose}
+                        className="absolute top-1/2 -translate-y-1/2 right-4 p-1 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                        aria-label="Close banner"
+                    >
+                        <X className="h-4 w-4" />
+                    </button>
+                </div>
+            </motion.div>
+        )}
+        </AnimatePresence>
     )
 }
 
