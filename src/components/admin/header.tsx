@@ -10,21 +10,33 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Home, Package, PanelLeft, Search, Settings, ShoppingCart, Users2 } from "lucide-react";
+import { Home, Package, PanelLeft, Search, Settings, ShoppingCart, Users2, MessageSquareWarning, Lightbulb } from "lucide-react";
 import { Input } from "../ui/input";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 import Image from "next/image";
 import { Logo } from "../logo";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+const navLinks = [
+    { href: "/admin", label: "Dashboard", icon: <Home className="h-5 w-5" /> },
+    { href: "/admin/products", label: "Products", icon: <Package className="h-5 w-5" /> },
+    { href: "/admin/orders", label: "Orders", icon: <ShoppingCart className="h-5 w-5" /> },
+    { href: "/admin/customers", label: "Customers", icon: <Users2 className="h-5 w-5" /> },
+    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-5 w-5" /> },
+    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-5 w-5" /> },
+];
 
 export default function AdminHeader() {
+    const pathname = usePathname();
+    const breadcrumbLabel = navLinks.find(link => link.href === pathname)?.label || 'Dashboard';
     return (
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
           <Sheet>
@@ -37,43 +49,28 @@ export default function AdminHeader() {
             <SheetContent side="left" className="sm:max-w-xs">
               <nav className="grid gap-6 text-lg font-medium">
                 <Link
-                  href="#"
+                  href="/admin"
                   className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:text-base"
                 >
                   <Logo />
                   <span className="sr-only">PUBGSTUFF</span>
                 </Link>
+                {navLinks.map((link) => (
+                    <Link
+                    key={link.href}
+                    href={link.href}
+                    className={cn(
+                        "flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground",
+                        pathname === link.href && "text-foreground"
+                    )}
+                    >
+                    {link.icon}
+                    {link.label}
+                    </Link>
+                ))}
                 <Link
-                  href="#"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <Home className="h-5 w-5" />
-                  Dashboard
-                </Link>
-                <Link
-                  href="#"
-                  className="flex items-center gap-4 px-2.5 text-foreground"
-                >
-                  <ShoppingCart className="h-5 w-5" />
-                  Orders
-                </Link>
-                <Link
-                  href="#"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <Package className="h-5 w-5" />
-                  Products
-                </Link>
-                <Link
-                  href="#"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
-                >
-                  <Users2 className="h-5 w-5" />
-                  Customers
-                </Link>
-                <Link
-                  href="#"
-                  className="flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                  href="/admin/settings"
+                  className={cn("flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground", pathname === "/admin/settings" && "text-foreground")}
                 >
                   <Settings className="h-5 w-5" />
                   Settings
@@ -85,9 +82,19 @@ export default function AdminHeader() {
             <BreadcrumbList>
               <BreadcrumbItem>
                 <BreadcrumbLink asChild>
-                  <Link href="#">Dashboard</Link>
+                  <Link href="/admin">Dashboard</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
+              {pathname !== '/admin' && (
+                <>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                        <Link href={pathname}>{breadcrumbLabel}</Link>
+                    </BreadcrumbLink>
+                </BreadcrumbItem>
+                </>
+              )}
             </BreadcrumbList>
           </Breadcrumb>
           <div className="relative ml-auto flex-1 md:grow-0">
