@@ -10,9 +10,7 @@ import {
     Users2, 
     MessageSquareWarning, 
     Lightbulb,
-    LogOut
 } from "lucide-react";
-import { Logo } from "../logo";
 import { usePathname } from "next/navigation";
 import { 
     Sidebar, 
@@ -25,8 +23,6 @@ import {
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { useAuth } from "@/hooks/use-auth";
-import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
 
 const navLinks = [
     { href: "/admin", label: "Dashboard", icon: <Home /> },
@@ -44,7 +40,14 @@ export default function AdminSidebar() {
     return (
         <Sidebar collapsible="icon" className="hidden sm:flex bg-card text-card-foreground border-r">
             <div className="flex h-16 items-center p-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b justify-between">
-                <Logo className="group-data-[collapsible=icon]:hidden" />
+                <div className="flex items-center gap-2">
+                    <span className="font-bold text-xl group-data-[collapsible=icon]:hidden">
+                        PUBGSTUFF
+                    </span>
+                     <span className="font-bold text-xl hidden group-data-[collapsible=icon]:inline">
+                        PS
+                    </span>
+                </div>
                 <SidebarTrigger className="group-data-[collapsible=icon]:hidden" />
             </div>
             

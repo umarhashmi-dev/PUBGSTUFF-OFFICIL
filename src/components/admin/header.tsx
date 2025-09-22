@@ -16,25 +16,14 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 import Image from "next/image";
 import { SidebarTrigger } from "../ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
 
-const navLinks = [
-    { href: "/admin", label: "Dashboard" },
-    { href: "/admin/products", label: "Products" },
-    { href: "/admin/orders", label: "Orders" },
-    { href: "/admin/customers", label: "Customers" },
-    { href: "/admin/reports", label: "Reports" },
-    { href: "/admin/suggestions", label: "Suggestions" },
-];
-
 export default function AdminHeader() {
     const { user } = useAuth();
-    const breadcrumbLabel = navLinks.find(link => link.href === '/admin')?.label || 'Dashboard';
     
     return (
         <>
