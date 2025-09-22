@@ -49,13 +49,12 @@ export default function AdminHeader() {
             </SheetTrigger>
             <SheetContent side="left" className="sm:max-w-xs">
               <nav className="grid gap-6 text-lg font-medium">
-                <Link
-                  href="/admin"
+                <div
                   className="group flex h-10 w-10 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:text-base"
                 >
                   <Logo />
                   <span className="sr-only">PUBGSTUFF</span>
-                </Link>
+                </div>
                 {navLinks.map((link) => (
                     <Link
                     key={link.href}
@@ -79,7 +78,7 @@ export default function AdminHeader() {
               </nav>
             </SheetContent>
           </Sheet>
-          <SidebarTrigger className="hidden sm:flex" />
+          <SidebarTrigger />
           <Breadcrumb className="hidden md:flex">
             <BreadcrumbList>
               <BreadcrumbItem>
