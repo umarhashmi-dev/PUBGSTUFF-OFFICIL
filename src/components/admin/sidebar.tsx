@@ -1,4 +1,3 @@
-
 // src/components/admin/sidebar.tsx
 'use client';
 
@@ -38,9 +37,6 @@ const mainNav = [
 const secondaryNav = [
     { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning /> },
     { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb /> },
-    { href: "/admin/notifications", label: "Notifications", icon: <Bell />, badge: 5 },
-    { href: "/admin/docs", label: "Documentation", icon: <FileText /> },
-    { href: "/admin/help", label: "Help Center", icon: <HelpCircle /> },
 ];
 
 export default function AdminSidebar() {
@@ -51,7 +47,8 @@ export default function AdminSidebar() {
         <Sidebar collapsible="icon" className="hidden sm:flex bg-card text-card-foreground border-r">
             <div className="flex h-16 items-center px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b justify-between">
                 <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
-                    <span className="font-bold text-lg">PUBGSTUFF</span>
+                     <span className="font-bold text-lg">PS</span>
+                     <span className="font-semibold text-muted-foreground text-sm">Admin Dashboard</span>
                 </div>
                 <div className="hidden items-center gap-2 group-data-[collapsible=icon]:flex">
                     <span className="font-bold text-lg">PS</span>
@@ -60,14 +57,14 @@ export default function AdminSidebar() {
             </div>
             
             <SidebarContent className="p-2 flex flex-col">
-                <SidebarMenu className="flex-1">
+                <SidebarMenu className="flex-1 gap-2">
                     {mainNav.map((link) => (
                         <SidebarMenuItem key={link.href}>
                             <SidebarMenuButton
                                 asChild
                                 isActive={pathname === link.href}
                                 tooltip={link.label}
-                                className="justify-start gap-3"
+                                className="justify-start gap-4 px-4"
                             >
                                 <Link href={link.href}>
                                     {link.icon}
@@ -76,25 +73,36 @@ export default function AdminSidebar() {
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ))}
-                    <hr className="my-4 border-border" />
+                    <hr className="my-2 border-border" />
                     {secondaryNav.map((link) => (
                         <SidebarMenuItem key={link.href}>
                             <SidebarMenuButton
                                 asChild
                                 isActive={pathname === link.href}
                                 tooltip={link.label}
-                                className="justify-start gap-3"
+                                className="justify-start gap-4 px-4"
                             >
                                 <Link href={link.href}>
                                     {link.icon}
                                     <span className="group-data-[collapsible=icon]:hidden">{link.label}</span>
-                                    {link.badge && (
-                                        <span className="ml-auto group-data-[collapsible=icon]:hidden bg-green-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">{link.badge}</span>
-                                    )}
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     ))}
+                     <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname === "/admin/notifications"}
+                            tooltip={"Notifications"}
+                            className="justify-start gap-4 px-4"
+                        >
+                            <Link href="#">
+                                <Bell />
+                                <span className="group-data-[collapsible=icon]:hidden">Notifications</span>
+                                <span className="ml-auto group-data-[collapsible=icon]:hidden h-2 w-2 rounded-full bg-green-500"></span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarContent>
 
@@ -114,7 +122,7 @@ export default function AdminSidebar() {
                             asChild
                             isActive={pathname.startsWith("/admin/settings")}
                             tooltip="Settings"
-                            className="justify-start gap-3"
+                            className="justify-start gap-4 px-4"
                         >
                             <Link href="/admin/settings">
                                 <Settings />
