@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 import Image from "next/image";
-import { SidebarTrigger } from "../ui/sidebar";
+import { SidebarTrigger, useSidebar } from "../ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
@@ -30,6 +30,7 @@ export default function AdminHeader() {
     const { user } = useAuth();
     const router = useRouter();
     const { toast } = useToast();
+    const { isMobile } = useSidebar();
 
     const handleLogout = async () => {
         const { error } = await supabase.auth.signOut();
@@ -43,7 +44,7 @@ export default function AdminHeader() {
     
     return (
         <>
-          <SidebarTrigger className="sm:hidden" />
+          {isMobile && <SidebarTrigger />}
           <Breadcrumb className="hidden md:flex">
             <BreadcrumbList>
               <BreadcrumbItem>
