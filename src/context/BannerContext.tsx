@@ -24,26 +24,33 @@ const initialBanners: Banner[] = [
 ];
 
 export const BannerProvider = ({ children }: { children: ReactNode }) => {
-  const [banners, setBanners] = useState<Banner[]>(initialBanners);
+  // Start with an empty array or a non-interactive default to avoid hydration mismatch
+  const [banners, setBanners] = useState<Banner[]>([]);
 
   useEffect(() => {
-    // Load banners from localStorage on the client side
+    // Load banners from localStorage only on the client side
     try {
       const item = window.localStorage.getItem('banners');
+      // If localStorage is empty, initialize it with default banners
       if (item) {
         setBanners(JSON.parse(item));
+      } else {
+        setBanners(initialBanners);
       }
     } catch (error) {
       console.error("Failed to load banners from localStorage", error);
+      setBanners(initialBanners); // Fallback to initial state on error
     }
   }, []);
 
   useEffect(() => {
-    // Save banners to localStorage whenever they change
-    try {
-      window.localStorage.setItem('banners', JSON.stringify(banners));
-    } catch (error) {
-      console.error("Failed to save banners to localStorage", error);
+    // Save banners to localStorage whenever they change, but only on the client
+    if (typeof window !== 'undefined' && banners.length > 0) {
+        try {
+            window.localStorage.setItem('banners', JSON.stringify(banners));
+        } catch (error) {
+            console.error("Failed to save banners to localStorage", error);
+        }
     }
   }, [banners]);
 
