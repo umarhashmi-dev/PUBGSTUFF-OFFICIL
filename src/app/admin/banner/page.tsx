@@ -1,6 +1,6 @@
 // src/app/admin/banner/page.tsx
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,12 +14,23 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useBanner } from '@/hooks/use-banner';
 import type { Banner } from '@/context/BannerContext';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminBannerPage() {
     const { banners, setBanners } = useBanner();
     const [bannerText, setBannerText] = useState('');
     const [bannerType, setBannerType] = useState<'info' | 'discount' | 'warning'>('info');
     const { toast } = useToast();
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        // The useBanner hook will handle loading from localStorage.
+        // We just need to wait for the banners to be populated.
+        // A simple check on banners length can determine loading state.
+        if (banners.length > 0 || localStorage.getItem('banners') === null) {
+            setIsLoading(false);
+        }
+    }, [banners]);
 
     const handleAddBanner = () => {
         if (!bannerText) {
@@ -122,35 +133,54 @@ export default function AdminBannerPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {banners.map((banner) => (
-                                <TableRow key={banner.id}>
-                                    <TableCell className="font-medium max-w-sm truncate">{banner.text}</TableCell>
-                                    <TableCell>
-                                        <Badge variant="outline" className={cn(
-                                            banner.type === 'info' && 'border-blue-500 text-blue-500',
-                                            banner.type === 'discount' && 'border-green-500 text-green-500',
-                                            banner.type === 'warning' && 'border-yellow-500 text-yellow-500',
-                                        )}>
-                                            {banner.type}
-                                        </Badge>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Switch
-                                            checked={banner.active}
-                                            onCheckedChange={() => handleToggleActive(banner.id)}
-                                            aria-label={`Activate banner: ${banner.text}`}
-                                        />
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <Button variant="ghost" size="icon" disabled>
-                                            <Edit className="h-4 w-4" />
-                                        </Button>
-                                        <Button variant="ghost" size="icon" onClick={() => handleDeleteBanner(banner.id)} className="text-red-500 hover:text-red-600">
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
+                             {isLoading ? (
+                                <TableRow>
+                                    <TableCell colSpan={4}>
+                                        <div className="space-y-2">
+                                            <Skeleton className="h-8 w-full" />
+                                            <Skeleton className="h-8 w-full" />
+                                            <Skeleton className="h-8 w-full" />
+                                        </div>
                                     </TableCell>
                                 </TableRow>
-                            ))}
+                            ) : banners.length > 0 ? (
+                                banners.map((banner) => (
+                                    <TableRow key={banner.id}>
+                                        <TableCell className="font-medium max-w-sm truncate">{banner.text}</TableCell>
+                                        <TableCell>
+                                            <Badge variant="outline" className={cn(
+                                                "font-semibold",
+                                                banner.type === 'info' && 'bg-blue-100 text-blue-800 border-blue-200',
+                                                banner.type === 'discount' && 'bg-green-100 text-green-800 border-green-200',
+                                                banner.type === 'warning' && 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                                            )}>
+                                                {banner.type}
+                                            </Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Switch
+                                                checked={banner.active}
+                                                onCheckedChange={() => handleToggleActive(banner.id)}
+                                                aria-label={`Activate banner: ${banner.text}`}
+                                            />
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Button variant="ghost" size="icon" disabled>
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                            <Button variant="ghost" size="icon" onClick={() => handleDeleteBanner(banner.id)} className="text-red-500 hover:text-red-600">
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            ) : (
+                                <TableRow>
+                                    <TableCell colSpan={4} className="text-center">
+                                        No banners found. Create one above to get started.
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </CardContent>
