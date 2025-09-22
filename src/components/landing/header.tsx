@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
+import { useBanner } from "@/hooks/use-banner";
 
 const pageLinks = [
     {
@@ -153,17 +154,11 @@ const productLinks = [
     }
 ]
 
-// Mock data for announcement banners. In a real app, this would be fetched from a CMS or database.
-const announcementBanners = [
-    { id: 1, text: '🎉 Special 20% discount on all PC products this week!', type: 'discount', active: true },
-    { id: 2, text: '📢 We will be undergoing scheduled maintenance this Sunday.', type: 'warning', active: false },
-    { id: 3, text: '✨ New iOS products have just been added to our store!', type: 'info', active: true },
-];
-
 const ActiveBanners = () => {
+    const { banners } = useBanner();
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const [isVisible, setIsVisible] = React.useState(true);
-    const activeBanners = announcementBanners.filter(b => b.active);
+    const activeBanners = banners.filter(b => b.active);
 
     React.useEffect(() => {
         if (activeBanners.length > 1) {

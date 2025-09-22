@@ -9,6 +9,7 @@ import Script from 'next/script';
 import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
 import { ExitIntentPopupLoader } from '@/components/exit-intent-popup-loader';
+import { BannerProvider } from '@/context/BannerContext';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -191,10 +192,12 @@ export default function RootLayout({
           <CurrencyProvider>
             <CartProvider>
               <FavoritesProvider>
-                {children}
-                <Toaster />
-                <ChatFabLoader />
-                <ExitIntentPopupLoader />
+                <BannerProvider>
+                  {children}
+                  <Toaster />
+                  <ChatFabLoader />
+                  <ExitIntentPopupLoader />
+                </BannerProvider>
               </FavoritesProvider>
             </CartProvider>
           </CurrencyProvider>

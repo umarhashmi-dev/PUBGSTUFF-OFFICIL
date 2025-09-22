@@ -1,0 +1,34 @@
+
+"use client";
+
+import React, { createContext, useState, ReactNode } from 'react';
+
+export interface Banner {
+  id: number;
+  text: string;
+  type: 'info' | 'discount' | 'warning';
+  active: boolean;
+}
+
+interface BannerContextType {
+  banners: Banner[];
+  setBanners: React.Dispatch<React.SetStateAction<Banner[]>>;
+}
+
+export const BannerContext = createContext<BannerContextType | undefined>(undefined);
+
+const initialBanners: Banner[] = [
+    { id: 1, text: '🎉 Special 20% discount on all PC products this week!', type: 'discount', active: true },
+    { id: 2, text: '📢 We will be undergoing scheduled maintenance this Sunday.', type: 'warning', active: false },
+    { id: 3, text: '✨ New iOS products have just been added to our store!', type: 'info', active: true },
+];
+
+export const BannerProvider = ({ children }: { children: ReactNode }) => {
+  const [banners, setBanners] = useState<Banner[]>(initialBanners);
+
+  return (
+    <BannerContext.Provider value={{ banners, setBanners }}>
+      {children}
+    </BannerContext.Provider>
+  );
+};

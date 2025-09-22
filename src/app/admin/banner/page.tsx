@@ -8,26 +8,15 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Trash2, Edit, PlusCircle, Megaphone } from 'lucide-react';
+import { Trash2, Edit, PlusCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-
-type Banner = {
-    id: number;
-    text: string;
-    type: 'info' | 'discount' | 'warning';
-    active: boolean;
-};
-
-const initialBanners: Banner[] = [
-    { id: 1, text: '🎉 Special 20% discount on all PC products this week!', type: 'discount', active: true },
-    { id: 2, text: '📢 We will be undergoing scheduled maintenance this Sunday.', type: 'warning', active: false },
-    { id: 3, text: '✨ New iOS products have just been added to our store!', type: 'info', active: true },
-];
+import { useBanner } from '@/hooks/use-banner';
+import type { Banner } from '@/context/BannerContext';
 
 export default function AdminBannerPage() {
-    const [banners, setBanners] = useState<Banner[]>(initialBanners);
+    const { banners, setBanners } = useBanner();
     const [bannerText, setBannerText] = useState('');
     const [bannerType, setBannerType] = useState<'info' | 'discount' | 'warning'>('info');
     const { toast } = useToast();
@@ -45,7 +34,7 @@ export default function AdminBannerPage() {
             id: Date.now(),
             text: bannerText,
             type: bannerType,
-            active: false,
+            active: true, // Default to active
         };
         setBanners(prev => [...prev, newBanner]);
         setBannerText('');
