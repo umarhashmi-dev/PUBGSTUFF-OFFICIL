@@ -8,9 +8,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Home, Package, Search, Settings, ShoppingCart, Users2, MessageSquareWarning, Lightbulb } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "../ui/input";
 import {
   Breadcrumb,
@@ -21,26 +20,25 @@ import {
 } from "@/components/ui/breadcrumb";
 import Link from "next/link";
 import Image from "next/image";
-import { Logo } from "../logo";
-import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { SidebarTrigger } from "../ui/sidebar";
+import { useAuth } from "@/hooks/use-auth";
 
 const navLinks = [
-    { href: "/admin", label: "Dashboard", icon: <Home className="h-5 w-5" /> },
-    { href: "/admin/products", label: "Products", icon: <Package className="h-5 w-5" /> },
-    { href: "/admin/orders", label: "Orders", icon: <ShoppingCart className="h-5 w-5" /> },
-    { href: "/admin/customers", label: "Customers", icon: <Users2 className="h-5 w-5" /> },
-    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-5 w-5" /> },
-    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-5 w-5" /> },
+    { href: "/admin", label: "Dashboard" },
+    { href: "/admin/products", label: "Products" },
+    { href: "/admin/orders", label: "Orders" },
+    { href: "/admin/customers", label: "Customers" },
+    { href: "/admin/reports", label: "Reports" },
+    { href: "/admin/suggestions", label: "Suggestions" },
 ];
 
 export default function AdminHeader() {
-    const pathname = usePathname();
-    const breadcrumbLabel = navLinks.find(link => link.href === pathname)?.label || 'Dashboard';
+    const { user } = useAuth();
+    const breadcrumbLabel = navLinks.find(link => link.href === '/admin')?.label || 'Dashboard';
+    
     return (
         <>
-          <SidebarTrigger className="hidden sm:flex" />
+          <SidebarTrigger className="sm:hidden" />
           <Breadcrumb className="hidden md:flex">
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -48,16 +46,6 @@ export default function AdminHeader() {
                   <Link href="/admin">Dashboard</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
-              {pathname !== '/admin' && (
-                <>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                        <Link href={pathname}>{breadcrumbLabel}</Link>
-                    </BreadcrumbLink>
-                </BreadcrumbItem>
-                </>
-              )}
             </BreadcrumbList>
           </Breadcrumb>
           <div className="relative ml-auto flex-1 md:grow-0">
@@ -76,7 +64,7 @@ export default function AdminHeader() {
                 className="overflow-hidden rounded-full"
               >
                 <Image
-                  src="https://picsum.photos/36/36"
+                  src={user?.user_metadata.avatar_url ?? "https://picsum.photos/36/36"}
                   width={36}
                   height={36}
                   alt="Avatar"

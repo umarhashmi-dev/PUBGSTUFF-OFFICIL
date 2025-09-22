@@ -2,7 +2,7 @@
 import AdminHeader from '@/components/admin/header';
 import AdminSidebar from '@/components/admin/sidebar';
 import type { Metadata } from 'next';
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider } from '@/components/ui/sidebar';
 
 export const metadata: Metadata = {
     title: 'Admin Dashboard',
@@ -20,7 +20,6 @@ export default function AdminLayout({
         <AdminSidebar />
         <div className="flex flex-col sm:gap-4 sm:py-4 md:pl-72 md:group-data-[collapsible=icon]/sidebar-wrapper:pl-16 transition-all duration-300 ease-in-out">
           <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-            <SidebarTrigger className="sm:hidden" />
             <AdminHeader />
           </header>
           <main className="grid flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
