@@ -179,11 +179,7 @@ export default function PcProductsPage() {
             <section className="relative pt-32 md:pt-40 pb-16 md:pb-24 bg-gradient-to-b from-secondary/30 to-background overflow-hidden">
                 <div className="container px-4">
                     <div className="max-w-4xl mx-auto text-center">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                        >
+                        <div>
                             <div className="flex flex-col items-center text-center">
                                 <span className="inline-block px-3 py-1 text-sm font-semibold rounded-full bg-primary/10 text-primary mb-4">
                                     PC PRODUCTS
@@ -195,7 +191,7 @@ export default function PcProductsPage() {
                             <p className="mt-6 text-lg max-w-2xl mx-auto leading-8 text-muted-foreground">
                                 Explore our wide collection of premium PC gaming digital keys and services with PUBGSTUU. From top-rated game activations to reliable digital solutions, we provide everything you need to enhance your gaming journey.
                             </p>
-                        </motion.div>
+                        </div>
                     </div>
                 </div>
             </section>
