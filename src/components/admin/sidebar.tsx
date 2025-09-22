@@ -22,22 +22,21 @@ import {
     SidebarMenuButton,
     SidebarContent,
     SidebarFooter,
-    SidebarTrigger
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Logo } from "../logo";
 
 const mainNav = [
-    { href: "/admin", label: "Dashboard", icon: <Home className="h-6 w-6" /> },
-    { href: "/admin/products", label: "Products", icon: <Package className="h-6 w-6" /> },
-    { href: "/admin/orders", label: "Orders", icon: <ShoppingCart className="h-6 w-6" /> },
-    { href: "/admin/customers", label: "Customers", icon: <Users2 className="h-6 w-6" /> },
+    { href: "/admin", label: "Dashboard", icon: <Home className="h-5 w-5" /> },
+    { href: "/admin/products", label: "Products", icon: <Package className="h-5 w-5" /> },
+    { href: "/admin/orders", label: "Orders", icon: <ShoppingCart className="h-5 w-5" /> },
+    { href: "/admin/customers", label: "Customers", icon: <Users2 className="h-5 w-5" /> },
 ];
 
 const secondaryNav = [
-    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-6 w-6" /> },
-    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-6 w-6" /> },
+    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-5 w-5" /> },
+    { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-5 w-5" /> },
 ];
 
 export default function AdminSidebar() {
@@ -46,17 +45,16 @@ export default function AdminSidebar() {
     
     return (
         <Sidebar collapsible="icon" className="hidden sm:flex bg-card text-card-foreground border-r">
-            <div className="flex h-16 items-center px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b justify-between">
+            <div className="flex h-14 items-center px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b">
                 <div className="flex items-center gap-2 group-data-[collapsible=icon]:hidden">
                      <Logo />
                 </div>
                 <div className="hidden items-center gap-2 group-data-[collapsible=icon]:flex">
                     <span className="font-bold text-lg">PS</span>
                 </div>
-                <SidebarTrigger />
             </div>
             
-            <SidebarContent className="p-2 flex flex-col">
+            <SidebarContent className="flex flex-col">
                 <SidebarMenu className="flex-1 gap-2 pt-2">
                     {mainNav.map((link) => (
                         <SidebarMenuItem key={link.href}>
@@ -97,7 +95,7 @@ export default function AdminSidebar() {
                             className="justify-start gap-4 px-4"
                         >
                             <Link href="#">
-                                <Bell className="h-6 w-6" />
+                                <Bell className="h-5 w-5" />
                                 <span className="group-data-[collapsible=icon]:hidden">Notifications</span>
                                 <span className="ml-auto group-data-[collapsible=icon]:hidden h-2 w-2 rounded-full bg-green-500"></span>
                             </Link>
@@ -125,7 +123,7 @@ export default function AdminSidebar() {
                             className="justify-start gap-4 px-4"
                         >
                             <Link href="/admin/settings">
-                                <Settings className="h-6 w-6" />
+                                <Settings className="h-5 w-5" />
                                 <span className="group-data-[collapsible=icon]:hidden">Settings</span>
                             </Link>
                         </SidebarMenuButton>

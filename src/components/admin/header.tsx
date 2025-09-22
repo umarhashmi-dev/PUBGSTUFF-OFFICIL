@@ -1,4 +1,3 @@
-
 // src/components/admin/header.tsx
 'use client';
 import {
@@ -44,7 +43,7 @@ export default function AdminHeader() {
     
     return (
         <>
-          {isMobile && <SidebarTrigger />}
+          <SidebarTrigger />
           <Breadcrumb className="hidden md:flex">
             <BreadcrumbList>
               <BreadcrumbItem>
