@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Cta from "@/components/landing/cta";
+import ContactForm from "@/components/landing/contact-form";
 
 
 export default function ContactPage() {
@@ -100,59 +101,7 @@ export default function ContactPage() {
             </div>
         </div>
         
-        <div className="py-16 md:py-24">
-            <div className="container">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                     <Card className="text-left p-6 flex flex-col items-start transform hover:-translate-y-2 transition-transform duration-300 bg-white border-gray-200 shadow-lg hover:shadow-xl">
-                        <div className="p-3 bg-foreground/10 text-foreground rounded-lg w-fit mb-4">
-                            <MessageSquare className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-lg font-bold font-headline">Chat to sales</h3>
-                        <p className="text-muted-foreground mt-1 mb-4 text-sm flex-1">Speak to our friendly team.</p>
-                        <Button asChild variant="outline" className="w-full justify-start mt-auto hover-shimmer-button text-sm bg-white">
-                            <a href="mailto:info@pubgstuff.store">info@pubgstuff.store</a>
-                        </Button>
-                    </Card>
-                    <Card className="text-left p-6 flex flex-col items-start transform hover:-translate-y-2 transition-transform duration-300 bg-white border-gray-200 shadow-lg hover:shadow-xl">
-                        <div className="p-3 bg-foreground/10 text-foreground rounded-lg w-fit mb-4">
-                            <Mail className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-lg font-bold font-headline">Chat to support</h3>
-                        <p className="text-muted-foreground mt-1 mb-4 text-sm flex-1">We're here to help.</p>
-                        <Button asChild variant="outline" className="w-full justify-start mt-auto hover-shimmer-button text-sm bg-white">
-                            <a href="mailto:contact@umarhashmi.dev">contact@umarhashmi.dev</a>
-                        </Button>
-                    </Card>
-                    <Card className="text-left p-6 flex flex-col items-start transform hover:-translate-y-2 transition-transform duration-300 bg-white border-gray-200 shadow-lg hover:shadow-xl">
-                        <div className="p-3 bg-foreground/10 text-foreground rounded-lg w-fit mb-4">
-                            <MapPin className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-lg font-bold font-headline">Visit us</h3>
-                        <p className="text-muted-foreground mt-1 mb-4 text-sm flex-1">Visit our office HQ.</p>
-                        <Button variant="outline" asChild className="w-full mt-auto hover-shimmer-button text-sm bg-white">
-                            <a href="https://maps.google.com?q=Shams+Colony+H-13+Islamabad" target="_blank" rel="noopener noreferrer">
-                                View on Google Maps
-                            </a>
-                        </Button>
-                    </Card>
-                    <Card className="text-left p-6 flex flex-col items-start transform hover:-translate-y-2 transition-transform duration-300 bg-white border-gray-200 shadow-lg hover:shadow-xl">
-                        <div className="p-3 bg-foreground/10 text-foreground rounded-lg w-fit mb-4">
-                            <Phone className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-lg font-bold font-headline">Call us</h3>
-                        <p className="text-muted-foreground mt-1 mb-4 text-sm flex-1">Mon-Fri from 8am to 5pm.</p>
-                        <div className="space-y-2 w-full mt-auto">
-                            <Button variant="outline" asChild className="w-full justify-start hover-shimmer-button text-sm bg-white">
-                                <a href="https://wa.me/923355448505" target="_blank" rel="noopener noreferrer">+92 335 5448505</a>
-                            </Button>
-                            <Button variant="outline" asChild className="w-full justify-start hover-shimmer-button text-sm bg-white">
-                                <a href="https://wa.me/923021550385" target="_blank" rel="noopener noreferrer">+92 302 1550385</a>
-                            </Button>
-                        </div>
-                    </Card>
-                </div>
-            </div>
-        </div>
+        <ContactForm />
         
         <Faq />
         <Cta />
