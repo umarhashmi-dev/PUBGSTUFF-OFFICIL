@@ -1,81 +1,100 @@
 // src/app/admin/suggestions/page.tsx
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle, Lightbulb } from 'lucide-react';
+import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle, Lightbulb, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/lib/supabase';
 
-// Mock data for user suggestions
-const initialSuggestionsData = [
-  {
-    id: 'sug_1',
-    user: {
-      name: 'Alice Johnson',
-      email: 'alice.j@example.com',
-      avatarUrl: 'https://picsum.photos/seed/4/40/40',
-    },
-    title: 'Add a Dark Mode feature',
-    details: 'It would be great if the website had a dark mode option. It would be easier on the eyes, especially at night. Many modern websites have this feature now.',
-    date: '2024-05-21',
-    status: 'New'
-  },
-  {
-    id: 'sug_2',
-    user: {
-      name: 'John Doe',
-      email: 'john.doe@example.com',
-      avatarUrl: 'https://picsum.photos/seed/1/40/40',
-    },
-    title: 'More payment options',
-    details: 'Please consider adding more payment options like JazzCash or Easypaisa. It would be more convenient for users in Pakistan.',
-    date: '2024-05-19',
-    status: 'Under Review'
-  },
-  {
-    id: 'sug_3',
-    user: {
-      name: 'Jane Smith',
-      email: 'jane.smith@example.com',
-      avatarUrl: 'https://picsum.photos/seed/2/40/40',
-    },
-    title: 'Product filtering improvements',
-    details: 'The product filtering on the category pages could be improved. Adding filters for price range and popularity would be very helpful.',
-    date: '2024-05-15',
-    status: 'Implemented'
-  },
-];
-
-type Suggestion = typeof initialSuggestionsData[0];
+type Suggestion = {
+  id: string;
+  title: string;
+  details: string;
+  created_at: string;
+  status: 'New' | 'Under Review' | 'Implemented';
+  user_id: string;
+  user_full_name: string | null;
+  user_email: string | null;
+  user_avatar_url: string | null;
+};
 
 export default function AdminSuggestionsPage() {
-    const [suggestions, setSuggestions] = useState<Suggestion[]>(initialSuggestionsData);
+    const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+    const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
-    const handleStatusChange = (id: string, newStatus: 'Under Review' | 'Implemented') => {
-        setSuggestions(prevSuggestions =>
-            prevSuggestions.map(suggestion =>
-                suggestion.id === id ? { ...suggestion, status: newStatus } : suggestion
-            )
-        );
-        toast({
-            title: "Status Updated",
-            description: `Suggestion ${id} has been marked as ${newStatus}.`,
-        });
+    const fetchSuggestions = useCallback(async () => {
+        setLoading(true);
+        const { data, error } = await supabase.rpc('get_suggestions_with_user_details');
+
+        if (error) {
+            console.error('Error fetching suggestions:', error);
+            toast({
+                title: "Error",
+                description: "Could not fetch suggestions.",
+                variant: "destructive"
+            });
+        } else {
+            setSuggestions(data as Suggestion[]);
+        }
+        setLoading(false);
+    }, [toast]);
+
+    useEffect(() => {
+        fetchSuggestions();
+    }, [fetchSuggestions]);
+
+    const handleStatusChange = async (id: string, newStatus: 'Under Review' | 'Implemented') => {
+        const { error } = await supabase
+            .from('suggestions')
+            .update({ status: newStatus })
+            .eq('id', id);
+
+        if (error) {
+            toast({
+                title: "Error Updating Status",
+                description: error.message,
+                variant: "destructive"
+            });
+        } else {
+            setSuggestions(prevSuggestions =>
+                prevSuggestions.map(suggestion =>
+                    suggestion.id === id ? { ...suggestion, status: newStatus } : suggestion
+                )
+            );
+            toast({
+                title: "Status Updated",
+                description: `Suggestion has been marked as ${newStatus}.`,
+            });
+        }
     };
     
-    const handleDelete = (id: string) => {
-        setSuggestions(prevSuggestions => prevSuggestions.filter(suggestion => suggestion.id !== id));
-        toast({
-            title: "Suggestion Deleted",
-            description: `Suggestion ${id} has been successfully deleted.`,
-            variant: "destructive"
-        });
+    const handleDelete = async (id: string) => {
+        const { error } = await supabase
+            .from('suggestions')
+            .delete()
+            .eq('id', id);
+
+        if (error) {
+            toast({
+                title: "Error Deleting Suggestion",
+                description: error.message,
+                variant: "destructive"
+            });
+        } else {
+            setSuggestions(prevSuggestions => prevSuggestions.filter(suggestion => suggestion.id !== id));
+            toast({
+                title: "Suggestion Deleted",
+                description: `Suggestion has been successfully deleted.`,
+                variant: "destructive"
+            });
+        }
     }
 
     return (
@@ -103,23 +122,31 @@ export default function AdminSuggestionsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {suggestions.length > 0 ? (
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center">
+                                         <div className="flex justify-center items-center py-8">
+                                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ) : suggestions.length > 0 ? (
                                 suggestions.map((suggestion) => (
                                     <TableRow key={suggestion.id}>
                                         <TableCell>
                                             <div className="flex items-center gap-3">
                                                 <Avatar className="hidden h-9 w-9 sm:flex">
-                                                    <AvatarImage src={suggestion.user.avatarUrl} alt={suggestion.user.name} data-ai-hint="person portrait" />
-                                                    <AvatarFallback>{suggestion.user.name.charAt(0)}</AvatarFallback>
+                                                    <AvatarImage src={suggestion.user_avatar_url ?? undefined} alt={suggestion.user_full_name ?? ''} data-ai-hint="person portrait" />
+                                                    <AvatarFallback>{suggestion.user_full_name?.charAt(0) ?? suggestion.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
                                                 </Avatar>
                                                 <div>
-                                                    <p className="font-medium">{suggestion.user.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{suggestion.user.email}</p>
+                                                    <p className="font-medium">{suggestion.user_full_name ?? 'N/A'}</p>
+                                                    <p className="text-xs text-muted-foreground">{suggestion.user_email ?? 'No Email'}</p>
                                                 </div>
                                             </div>
                                         </TableCell>
                                         <TableCell className="font-medium max-w-xs truncate">{suggestion.title}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{suggestion.date}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{new Date(suggestion.created_at).toLocaleDateString()}</TableCell>
                                         <TableCell className="hidden sm:table-cell">
                                             <Badge variant={
                                                 suggestion.status === 'Implemented' ? 'default' : suggestion.status === 'Under Review' ? 'secondary' : 'destructive'
@@ -166,22 +193,22 @@ export default function AdminSuggestionsPage() {
                                                     <DialogHeader>
                                                         <DialogTitle>{suggestion.title}</DialogTitle>
                                                         <DialogDescription>
-                                                            Full suggestion details from {suggestion.user.name}.
+                                                            Full suggestion details from {suggestion.user_full_name}.
                                                         </DialogDescription>
                                                     </DialogHeader>
                                                     <div className="py-4 space-y-4">
                                                         <div className="flex items-center gap-4">
                                                             <Avatar>
-                                                                <AvatarImage src={suggestion.user.avatarUrl} alt={suggestion.user.name} />
-                                                                <AvatarFallback>{suggestion.user.name.charAt(0)}</AvatarFallback>
+                                                                <AvatarImage src={suggestion.user_avatar_url ?? undefined} alt={suggestion.user_full_name ?? ''} />
+                                                                <AvatarFallback>{suggestion.user_full_name?.charAt(0) ?? suggestion.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
                                                             </Avatar>
                                                             <div>
-                                                                <p className="font-semibold">{suggestion.user.name}</p>
-                                                                <p className="text-sm text-muted-foreground">{suggestion.user.email}</p>
+                                                                <p className="font-semibold">{suggestion.user_full_name}</p>
+                                                                <p className="text-sm text-muted-foreground">{suggestion.user_email}</p>
                                                             </div>
                                                         </div>
                                                         <div className="text-sm text-muted-foreground">
-                                                            <p><strong>Date:</strong> {suggestion.date}</p>
+                                                            <p><strong>Date:</strong> {new Date(suggestion.created_at).toLocaleString()}</p>
                                                             <p><strong>Status:</strong> {suggestion.status}</p>
                                                         </div>
                                                         <div className="p-4 bg-gray-50 rounded-md border">

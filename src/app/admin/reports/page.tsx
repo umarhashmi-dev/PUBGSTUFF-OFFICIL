@@ -1,81 +1,100 @@
 // src/app/admin/reports/page.tsx
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle, Star } from 'lucide-react';
+import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle, Star, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/lib/supabase';
 
-// Mock data for user reports
-const initialReportsData = [
-  {
-    id: 'rep_1',
-    user: {
-      name: 'John Doe',
-      email: 'john.doe@example.com',
-      avatarUrl: 'https://picsum.photos/seed/1/40/40',
-    },
-    subject: 'Issue with Order #ORD-101',
-    description: 'I received the wrong item in my order. I ordered a Vnhax Month Key but got a Redeye Week Key instead. Please resolve this issue as soon as possible. Thank you.',
-    date: '2024-05-20',
-    status: 'New'
-  },
-  {
-    id: 'rep_2',
-    user: {
-      name: 'Jane Smith',
-      email: 'jane.smith@example.com',
-      avatarUrl: 'https://picsum.photos/seed/2/40/40',
-    },
-    subject: 'Payment failed but amount deducted',
-    description: 'My payment for the Anubis Week Key failed, but the amount was deducted from my bank account. The transaction ID is TXN123456789. Please check and refund the amount.',
-    date: '2024-05-19',
-    status: 'In Progress'
-  },
-  {
-    id: 'rep_3',
-    user: {
-      name: 'Sam Wilson',
-      email: 'sam.wilson@example.com',
-      avatarUrl: 'https://picsum.photos/seed/3/40/40',
-    },
-    subject: 'Unable to login to my account',
-    description: 'I am unable to login to my account. When I try to reset my password, I do not receive any email. My registered email is sam.wilson@example.com.',
-    date: '2024-05-18',
-    status: 'Resolved'
-  },
-];
-
-type Report = typeof initialReportsData[0];
+type Report = {
+  id: string;
+  subject: string;
+  description: string;
+  created_at: string;
+  status: 'New' | 'In Progress' | 'Resolved';
+  user_id: string;
+  user_full_name: string | null;
+  user_email: string | null;
+  user_avatar_url: string | null;
+};
 
 export default function AdminReportsPage() {
-    const [reports, setReports] = useState<Report[]>(initialReportsData);
+    const [reports, setReports] = useState<Report[]>([]);
+    const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
-    const handleStatusChange = (id: string, newStatus: 'In Progress' | 'Resolved') => {
-        setReports(prevReports =>
-            prevReports.map(report =>
-                report.id === id ? { ...report, status: newStatus } : report
-            )
-        );
-        toast({
-            title: "Status Updated",
-            description: `Report ${id} has been marked as ${newStatus}.`,
-        });
+    const fetchReports = useCallback(async () => {
+        setLoading(true);
+        const { data, error } = await supabase.rpc('get_reports_with_user_details');
+
+        if (error) {
+            console.error('Error fetching reports:', error);
+            toast({
+                title: "Error",
+                description: "Could not fetch reports.",
+                variant: "destructive"
+            });
+        } else {
+            setReports(data as Report[]);
+        }
+        setLoading(false);
+    }, [toast]);
+
+    useEffect(() => {
+        fetchReports();
+    }, [fetchReports]);
+
+    const handleStatusChange = async (id: string, newStatus: 'In Progress' | 'Resolved') => {
+        const { error } = await supabase
+            .from('reports')
+            .update({ status: newStatus })
+            .eq('id', id);
+
+        if (error) {
+            toast({
+                title: "Error Updating Status",
+                description: error.message,
+                variant: "destructive"
+            });
+        } else {
+            setReports(prevReports =>
+                prevReports.map(report =>
+                    report.id === id ? { ...report, status: newStatus } : report
+                )
+            );
+            toast({
+                title: "Status Updated",
+                description: `Report has been marked as ${newStatus}.`,
+            });
+        }
     };
     
-    const handleDelete = (id: string) => {
-        setReports(prevReports => prevReports.filter(report => report.id !== id));
-        toast({
-            title: "Report Deleted",
-            description: `Report ${id} has been successfully deleted.`,
-            variant: "destructive"
-        });
+    const handleDelete = async (id: string) => {
+        const { error } = await supabase
+            .from('reports')
+            .delete()
+            .eq('id', id);
+        
+        if (error) {
+             toast({
+                title: "Error Deleting Report",
+                description: error.message,
+                variant: "destructive"
+            });
+        } else {
+            setReports(prevReports => prevReports.filter(report => report.id !== id));
+            toast({
+                title: "Report Deleted",
+                description: `Report has been successfully deleted.`,
+                variant: "destructive"
+            });
+        }
     }
 
     return (
@@ -103,23 +122,31 @@ export default function AdminReportsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {reports.length > 0 ? (
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center">
+                                        <div className="flex justify-center items-center py-8">
+                                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            ) : reports.length > 0 ? (
                                 reports.map((report) => (
                                     <TableRow key={report.id}>
                                         <TableCell>
                                             <div className="flex items-center gap-3">
                                                 <Avatar className="hidden h-9 w-9 sm:flex">
-                                                    <AvatarImage src={report.user.avatarUrl} alt={report.user.name} data-ai-hint="person portrait" />
-                                                    <AvatarFallback>{report.user.name.charAt(0)}</AvatarFallback>
+                                                    <AvatarImage src={report.user_avatar_url ?? undefined} alt={report.user_full_name ?? ''} data-ai-hint="person portrait" />
+                                                    <AvatarFallback>{report.user_full_name?.charAt(0) ?? report.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
                                                 </Avatar>
                                                 <div>
-                                                    <p className="font-medium">{report.user.name}</p>
-                                                    <p className="text-xs text-muted-foreground">{report.user.email}</p>
+                                                    <p className="font-medium">{report.user_full_name ?? 'N/A'}</p>
+                                                    <p className="text-xs text-muted-foreground">{report.user_email ?? 'No Email'}</p>
                                                 </div>
                                             </div>
                                         </TableCell>
                                         <TableCell className="font-medium max-w-xs truncate">{report.subject}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{report.date}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{new Date(report.created_at).toLocaleDateString()}</TableCell>
                                         <TableCell className="hidden sm:table-cell">
                                             <Badge variant={
                                                 report.status === 'Resolved' ? 'default' : report.status === 'In Progress' ? 'secondary' : 'destructive'
@@ -170,22 +197,22 @@ export default function AdminReportsPage() {
                                                     <DialogHeader>
                                                         <DialogTitle>{report.subject}</DialogTitle>
                                                         <DialogDescription>
-                                                            Full report details from {report.user.name}.
+                                                            Full report details from {report.user_full_name}.
                                                         </DialogDescription>
                                                     </DialogHeader>
                                                     <div className="py-4 space-y-4">
                                                         <div className="flex items-center gap-4">
                                                             <Avatar>
-                                                                <AvatarImage src={report.user.avatarUrl} alt={report.user.name} />
-                                                                <AvatarFallback>{report.user.name.charAt(0)}</AvatarFallback>
+                                                                <AvatarImage src={report.user_avatar_url ?? undefined} alt={report.user_full_name ?? ''} />
+                                                                <AvatarFallback>{report.user_full_name?.charAt(0) ?? report.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
                                                             </Avatar>
                                                             <div>
-                                                                <p className="font-semibold">{report.user.name}</p>
-                                                                <p className="text-sm text-muted-foreground">{report.user.email}</p>
+                                                                <p className="font-semibold">{report.user_full_name}</p>
+                                                                <p className="text-sm text-muted-foreground">{report.user_email}</p>
                                                             </div>
                                                         </div>
                                                         <div className="text-sm text-muted-foreground">
-                                                            <p><strong>Date:</strong> {report.date}</p>
+                                                            <p><strong>Date:</strong> {new Date(report.created_at).toLocaleString()}</p>
                                                             <p><strong>Status:</strong> {report.status}</p>
                                                         </div>
                                                         <div className="p-4 bg-gray-50 rounded-md border">
