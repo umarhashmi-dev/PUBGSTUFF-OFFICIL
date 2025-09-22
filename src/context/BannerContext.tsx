@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useState, ReactNode } from 'react';
+import React, { createContext, useState, ReactNode, useEffect } from 'react';
 
 export interface Banner {
   id: number;
@@ -24,7 +24,28 @@ const initialBanners: Banner[] = [
 ];
 
 export const BannerProvider = ({ children }: { children: ReactNode }) => {
-  const [banners, setBanners] = useState<Banner[]>(initialBanners);
+  const [banners, setBanners] = useState<Banner[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const item = window.localStorage.getItem('banners');
+        return item ? JSON.parse(item) : initialBanners;
+      } catch (error) {
+        console.error(error);
+        return initialBanners;
+      }
+    }
+    return initialBanners;
+  });
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('banners', JSON.stringify(banners));
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  }, [banners]);
 
   return (
     <BannerContext.Provider value={{ banners, setBanners }}>
