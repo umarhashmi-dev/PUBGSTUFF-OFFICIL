@@ -7,6 +7,7 @@ import { Home, Package, Settings, ShoppingCart, Users2, MessageSquareWarning, Li
 import { Logo } from "../logo";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { Sidebar, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 
 const navLinks = [
     { href: "/admin", label: "Dashboard", icon: <Home className="h-5 w-5" /> },
@@ -20,51 +21,43 @@ const navLinks = [
 export default function AdminSidebar() {
     const pathname = usePathname();
     return (
-      <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r bg-background sm:flex">
-        <TooltipProvider>
-            <nav className="flex flex-col items-center gap-4 px-2 sm:py-5">
-                <div
-                className="group flex h-9 w-9 shrink-0 items-center justify-center gap-2 rounded-full bg-primary text-lg font-semibold text-primary-foreground md:h-8 md:w-8 md:text-base"
-                >
-                  <Logo />
-                  <span className="sr-only">PUBGSTUFF</span>
-                </div>
+        <Sidebar collapsible="icon" className="hidden sm:flex">
+            <div className="flex h-16 items-center justify-center p-2 group-data-[collapsible=icon]:justify-center">
+                <Logo className="group-data-[collapsible=icon]:hidden" />
+                <Logo className="hidden size-8 group-data-[collapsible=icon]:flex" />
+            </div>
+            <SidebarMenu className="flex-1 p-2">
                 {navLinks.map((link) => (
-                    <Tooltip key={link.href}>
-                        <TooltipTrigger asChild>
-                            <Link
-                            href={link.href}
-                            className={cn(
-                                "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8",
-                                pathname === link.href && "bg-accent text-accent-foreground"
-                            )}
-                            >
-                            {link.icon}
-                            <span className="sr-only">{link.label}</span>
+                    <SidebarMenuItem key={link.href}>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname === link.href}
+                            tooltip={link.label}
+                        >
+                            <Link href={link.href}>
+                                {link.icon}
+                                <span>{link.label}</span>
                             </Link>
-                        </TooltipTrigger>
-                        <TooltipContent side="right">{link.label}</TooltipContent>
-                    </Tooltip>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                 ))}
-            </nav>
-            <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-5">
-                <Tooltip>
-                <TooltipTrigger asChild>
-                    <Link
-                    href="/admin/settings"
-                    className={cn(
-                        "flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8",
-                        pathname === "/admin/settings" && "bg-accent text-accent-foreground"
-                    )}
-                    >
-                    <Settings className="h-5 w-5" />
-                    <span className="sr-only">Settings</span>
-                    </Link>
-                </TooltipTrigger>
-                <TooltipContent side="right">Settings</TooltipContent>
-                </Tooltip>
-            </nav>
-        </TooltipProvider>
-      </aside>
-    )
+            </SidebarMenu>
+            <div className="mt-auto p-2">
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            isActive={pathname === "/admin/settings"}
+                            tooltip="Settings"
+                        >
+                            <Link href="/admin/settings">
+                                <Settings className="h-5 w-5" />
+                                <span>Settings</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
+            </div>
+        </Sidebar>
+    );
 }

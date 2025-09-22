@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { Home, Package, PanelLeft, Search, Settings, ShoppingCart, Users2, MessageSquareWarning, Lightbulb } from "lucide-react";
+import { Home, Package, Search, Settings, ShoppingCart, Users2, MessageSquareWarning, Lightbulb } from "lucide-react";
 import { Input } from "../ui/input";
 import {
   Breadcrumb,
