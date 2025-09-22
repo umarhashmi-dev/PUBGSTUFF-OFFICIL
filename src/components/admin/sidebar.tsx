@@ -28,6 +28,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Logo } from "../logo";
 import { cn } from "@/lib/utils";
+import React from "react";
 
 const mainNav = [
     { href: "/admin", label: "Dashboard", icon: <Home className="h-6 w-6" /> },
@@ -37,7 +38,7 @@ const mainNav = [
 ];
 
 const secondaryNav = [
-    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-6 w-6" /> },
+    { href: "/admin/reports", label: "Reports", icon: <MessageSquareWarning className="h-6 w-6" />, notificationCount: 1 },
     { href: "/admin/suggestions", label: "Suggestions", icon: <Lightbulb className="h-6 w-6" /> },
 ];
 
@@ -46,6 +47,9 @@ export default function AdminSidebar() {
     const { user } = useAuth();
     const { isMobile } = useSidebar();
     
+    // In a real app, this would come from a global state or an API call
+    const [newReportsCount, setNewReportsCount] = React.useState(1);
+
     return (
         <Sidebar collapsible="icon" className={cn(isMobile ? "flex" : "hidden sm:flex", "bg-card text-card-foreground border-r")}>
             <div className="flex h-14 items-center px-4 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2 border-b">
@@ -86,6 +90,11 @@ export default function AdminSidebar() {
                                 <Link href={link.href}>
                                     {link.icon}
                                     <span className="group-data-[collapsible=icon]:hidden">{link.label}</span>
+                                    {link.notificationCount && newReportsCount > 0 && (
+                                        <span className="ml-auto group-data-[collapsible=icon]:hidden h-6 w-6 flex items-center justify-center rounded-full bg-red-500 text-white text-xs">
+                                            {newReportsCount}
+                                        </span>
+                                    )}
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>

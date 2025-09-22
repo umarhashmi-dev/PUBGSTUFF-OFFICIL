@@ -9,9 +9,10 @@ import { MoreHorizontal, Eye, Trash2, Pencil, CheckCircle, Star } from 'lucide-r
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
 
 // Mock data for user reports
-const reportsData = [
+const initialReportsData = [
   {
     id: 'rep_1',
     user: {
@@ -50,10 +51,33 @@ const reportsData = [
   },
 ];
 
-type Report = typeof reportsData[0];
+type Report = typeof initialReportsData[0];
 
 export default function AdminReportsPage() {
+    const [reports, setReports] = useState<Report[]>(initialReportsData);
+    const { toast } = useToast();
+
+    const handleStatusChange = (id: string, newStatus: 'In Progress' | 'Resolved') => {
+        setReports(prevReports =>
+            prevReports.map(report =>
+                report.id === id ? { ...report, status: newStatus } : report
+            )
+        );
+        toast({
+            title: "Status Updated",
+            description: `Report ${id} has been marked as ${newStatus}.`,
+        });
+    };
     
+    const handleDelete = (id: string) => {
+        setReports(prevReports => prevReports.filter(report => report.id !== id));
+        toast({
+            title: "Report Deleted",
+            description: `Report ${id} has been successfully deleted.`,
+            variant: "destructive"
+        });
+    }
+
     return (
         <div>
             <div className="mb-4">
@@ -79,8 +103,8 @@ export default function AdminReportsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {reportsData.length > 0 ? (
-                                reportsData.map((report) => (
+                            {reports.length > 0 ? (
+                                reports.map((report) => (
                                     <TableRow key={report.id}>
                                         <TableCell>
                                             <div className="flex items-center gap-3">
@@ -127,16 +151,16 @@ export default function AdminReportsPage() {
                                                             <Star className="mr-2 h-4 w-4" />
                                                             Important
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => handleStatusChange(report.id, 'In Progress')}>
                                                             <Pencil className="mr-2 h-4 w-4" />
                                                             Process
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => handleStatusChange(report.id, 'Resolved')}>
                                                             <CheckCircle className="mr-2 h-4 w-4" />
                                                             Complete
                                                         </DropdownMenuItem>
                                                         <DropdownMenuSeparator />
-                                                        <DropdownMenuItem className="text-red-600">
+                                                        <DropdownMenuItem className="text-red-600" onClick={() => handleDelete(report.id)}>
                                                             <Trash2 className="mr-2 h-4 w-4" />
                                                             Delete
                                                         </DropdownMenuItem>
