@@ -22,9 +22,9 @@ type Report = {
   profiles: {
     full_name: string | null;
     avatar_url: string | null;
-  } | null;
-  users: {
-    email: string | null;
+    users: {
+      email: string | null;
+    } | null;
   } | null;
 };
 
@@ -45,24 +45,18 @@ export default function AdminReportsPage() {
                     created_at,
                     status,
                     user_id,
-                    profiles (full_name, avatar_url),
-                    users:profiles ( users (email) )
+                    profiles (
+                        full_name,
+                        avatar_url,
+                        users ( email )
+                    )
                 `)
                 .order('created_at', { ascending: false });
 
             if (error) {
                 throw error;
             }
-            
-            // This mapping is to handle the nested user email structure
-            const formattedData = data.map(r => ({
-                ...r,
-                user_full_name: r.profiles?.full_name,
-                user_avatar_url: r.profiles?.avatar_url,
-                user_email: (r.users as any)?.users?.email, // Adjusting for the nested structure
-            }));
-
-            setReports(formattedData as any);
+            setReports(data as Report[]);
 
         } catch (error: any) {
             console.error('Error fetching reports:', error);
@@ -165,7 +159,7 @@ export default function AdminReportsPage() {
                                 reports.map((report) => {
                                     const userFullName = report.profiles?.full_name;
                                     const userAvatarUrl = report.profiles?.avatar_url;
-                                    const userEmail = (report.users as any)?.users?.email;
+                                    const userEmail = report.profiles?.users?.email;
                                     
                                     return (
                                         <TableRow key={report.id}>
