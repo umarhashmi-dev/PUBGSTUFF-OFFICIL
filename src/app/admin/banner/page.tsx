@@ -50,17 +50,17 @@ export default function AdminBannerPage() {
         
             const { data, error } = await supabase.functions.invoke('create-banner', {
                 headers: {
-                    Authorization: `Bearer ${session.access_token}`,
+                    'Authorization': `Bearer ${session.access_token}`,
                 },
-                body: {
+                body: JSON.stringify({
                     text: newBannerText,
                     type: newBannerType,
-                },
+                }),
             });
 
             if (error) {
-                const errorData = await error.context.json();
-                throw new Error(errorData.error || error.message);
+                 const errorData = await error.context.json();
+                 throw new Error(errorData.error || error.message);
             }
             
             if (data.error) {
