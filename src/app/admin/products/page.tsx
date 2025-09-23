@@ -1,4 +1,3 @@
-
 // src/app/admin/products/page.tsx
 'use client';
 import React, { useState, useEffect, useMemo } from "react";
@@ -29,6 +28,7 @@ type Product = {
     status: 'Active' | 'Draft';
     stock: number;
     description?: string;
+    features?: string[];
 };
 
 const emptyProduct: Omit<Product, 'id'> = {
@@ -40,7 +40,8 @@ const emptyProduct: Omit<Product, 'id'> = {
     category: 'PC',
     status: 'Draft',
     stock: 0,
-    description: ''
+    description: '',
+    features: Array(8).fill(''),
 };
 
 export default function AdminProductsPage() {
@@ -80,8 +81,20 @@ export default function AdminProductsPage() {
     };
 
     const handleEdit = (product: Product) => {
-        setCurrentProduct(product);
+        const features = product.features ? [...product.features] : [];
+        while (features.length < 8) {
+            features.push('');
+        }
+        setCurrentProduct({ ...product, features });
         setDialogOpen(true);
+    };
+    
+    const handleFeatureChange = (index: number, value: string) => {
+        if (currentProduct && currentProduct.features) {
+            const newFeatures = [...currentProduct.features];
+            newFeatures[index] = value;
+            setCurrentProduct({ ...currentProduct, features: newFeatures });
+        }
     };
 
     const handleDelete = (product: Product) => {
@@ -120,7 +133,8 @@ export default function AdminProductsPage() {
             description: currentProduct.description,
             image_url: currentProduct.image_url || 'https://picsum.photos/seed/placeholder/64/64',
             ai_hint: currentProduct.ai_hint || 'product image',
-            href: currentProduct.href || `/products/${currentProduct.name?.toLowerCase().replace(/\s+/g, '-')}`
+            href: currentProduct.href || `/products/${currentProduct.name?.toLowerCase().replace(/\s+/g, '-')}`,
+            features: currentProduct.features?.filter(f => f.trim() !== ''),
         };
 
         let error;
@@ -235,7 +249,7 @@ export default function AdminProductsPage() {
                                         <Badge variant={product.status === 'Active' ? 'default' : 'secondary'} className={product.status === 'Active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}>{product.status}</Badge>
                                     </TableCell>
                                     <TableCell><Badge variant="outline">{product.category}</Badge></TableCell>
-                                    <TableCell className="hidden md:table-cell">{product.stock} in stock</TableCell>
+                                    <TableCell className="hidden md:table-cell">{product.stock}</TableCell>
                                     <TableCell>{formatPrice(product.price)}</TableCell>
                                     <TableCell>
                                         <DropdownMenu>
@@ -270,18 +284,35 @@ export default function AdminProductsPage() {
                         <DialogDescription>Fill in the details for the product below.</DialogDescription>
                     </DialogHeader>
                     {currentProduct && (
-                    <div className="grid gap-4 py-4">
+                    <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-6">
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="name" className="text-right">Name</Label>
                             <Input id="name" value={currentProduct.name || ''} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
                         </div>
                          <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="description" className="text-right">Description</Label>
-                            <Textarea id="description" value={currentProduct.description || ''} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
+                            <Label htmlFor="image_url" className="text-right">Image URL</Label>
+                            <Input id="image_url" value={currentProduct.image_url || ''} onChange={(e) => setCurrentProduct({...currentProduct, image_url: e.target.value})} className="col-span-3" />
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="price" className="text-right">Price</Label>
                             <Input id="price" type="number" value={currentProduct.price || 0} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value) || 0})} className="col-span-3" />
+                        </div>
+                        <div className="grid grid-cols-4 items-start gap-4">
+                            <Label className="text-right pt-2">Bullet Points</Label>
+                            <div className="col-span-3 space-y-2">
+                                {currentProduct.features?.map((feature, index) => (
+                                    <Input 
+                                        key={index}
+                                        placeholder={`Feature ${index + 1}`}
+                                        value={feature}
+                                        onChange={(e) => handleFeatureChange(index, e.target.value)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                        <div className="grid grid-cols-4 items-start gap-4">
+                            <Label htmlFor="description" className="text-right pt-2">Description</Label>
+                            <Textarea id="description" placeholder="Why Choose [Product Name]..." value={currentProduct.description || ''} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="stock" className="text-right">Stock</Label>

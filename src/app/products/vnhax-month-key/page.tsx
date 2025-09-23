@@ -21,25 +21,35 @@ import { RelatedProducts } from '@/components/related-products';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
-const images = [
-    { id: 1, src: 'https://i.postimg.cc/cJ1bH7mv/Vnhax-month-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },
-    { id: 2, src: 'https://picsum.photos/1000/1000?random=1', alt: 'Product feature view', aiHint: 'gaming action screenshot' },
-    { id: 3, src: 'https://picsum.photos/1000/1000?random=2', alt: 'Product in-game', aiHint: 'futuristic weapon' },
-    { id: 4, src: 'https://picsum.photos/1000/1000?random=3', alt: 'Product details', aiHint: 'glowing abstract' },
-    { id: 5, src: 'https://picsum.photos/1000/1000?random=4', alt: 'Product usage', aiHint: 'gamer setup' },
-];
-
-const features = [
-    "100% Safe & Secure",
-    "Special Kill Effects",
-    "Best Recoil Control",
-    "ESP, Skins & Aimbot",
-    "Integrated emulator bypass",
-    "24/7 Dedicated Support",
-    "Aimbot FOV value",
-    "Skip Knocked Enemies",
-];
+const productData = {
+    id: 1,
+    name: "Vnhax Month Key",
+    category: "PC" as "PC",
+    price: 30,
+    href: "/products/vnhax-month-key",
+    imageUrl: 'https://i.postimg.cc/cJ1bH7mv/Vnhax-month-key.jpg',
+    aiHint: 'gaming character cinematic',
+    images: [
+        { id: 1, src: 'https://i.postimg.cc/cJ1bH7mv/Vnhax-month-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },
+        { id: 2, src: 'https://picsum.photos/1000/1000?random=1', alt: 'Product feature view', aiHint: 'gaming action screenshot' },
+        { id: 3, src: 'https://picsum.photos/1000/1000?random=2', alt: 'Product in-game', aiHint: 'futuristic weapon' },
+        { id: 4, src: 'https://picsum.photos/1000/1000?random=3', alt: 'Product details', aiHint: 'glowing abstract' },
+        { id: 5, src: 'https://picsum.photos/1000/1000?random=4', alt: 'Product usage', aiHint: 'gamer setup' },
+    ],
+    features: [
+        "100% Safe & Secure",
+        "Special Kill Effects",
+        "Best Recoil Control",
+        "ESP, Skins & Aimbot",
+        "Integrated emulator bypass",
+        "24/7 Dedicated Support",
+        "Aimbot FOV value",
+        "Skip Knocked Enemies",
+    ],
+    description: "Unlike ordinary cheats or hacks, Vnhax Month Key is a professional PUBG Mobile booster built with long-term account safety in mind. It combines powerful features like ESP, Aimbot, recoil control, and skins with a guaranteed Antiban system. For serious players who want to stay safe while improving their gameplay, this is the best choice."
+};
 
 const BASE_PRICE = 30;
 const EXTRA_PRICE = 5;
@@ -69,10 +79,9 @@ const reviews = [
 ]
 
 export default function SingleProductPage() {
-    const [selectedImage, setSelectedImage] = useState(images[0]);
+    const [selectedImage, setSelectedImage] = useState(productData.images[0]);
     const [quantity, setQuantity] = useState(1);
     const { formatPrice, currency } = useCurrency();
-    const [currentThumbnailPage, setCurrentThumbnailPage] = useState(0);
     const [extras, setExtras] = useState({
         windows: false,
         drivers: false,
@@ -86,23 +95,13 @@ export default function SingleProductPage() {
     const { addToFavorites, removeFromFavorites, isFavorited } = useFavorites();
     const [relatedTotal, setRelatedTotal] = React.useState(0);
 
-    const product = {
-        id: 1,
-        name: "Vnhax Month Key",
-        category: "PC" as "PC",
-        price: 30,
-        href: "/products/vnhax-month-key",
-        imageUrl: 'https://i.postimg.cc/cJ1bH7mv/Vnhax-month-key.jpg',
-        aiHint: 'gaming character cinematic'
-    };
-
-    const isProductFavorited = isFavorited(product.id);
+    const isProductFavorited = isFavorited(productData.id);
 
     const handleBuyNow = () => {
-        addToCart(product, quantity);
+        addToCart(productData, quantity);
         toast({
             title: "Added to Cart",
-            description: `${product.name} (x${quantity}) has been added to your cart.`,
+            description: `${productData.name} (x${quantity}) has been added to your cart.`,
         });
         router.push('/cart');
     };
@@ -117,16 +116,16 @@ export default function SingleProductPage() {
             return;
         }
         if (isProductFavorited) {
-            removeFromFavorites(product.id);
+            removeFromFavorites(productData.id);
             toast({
                 title: "Removed from Favorites",
-                description: `Vnhax Month Key has been removed from your favorites.`,
+                description: `${productData.name} has been removed from your favorites.`,
             });
         } else {
-            addToFavorites(product);
+            addToFavorites(productData);
             toast({
                 title: "Added to Favorites",
-                description: `Vnhax Month Key has been added to your favorites.`,
+                description: `${productData.name} has been added to your favorites.`,
             });
         }
     };
@@ -150,9 +149,6 @@ export default function SingleProductPage() {
             });
     };
 
-    const thumbnailsPerPage = 4;
-    const thumbnailPages = Math.ceil(images.length / thumbnailsPerPage);
-
     useEffect(() => {
         const extrasCount = Object.values(extras).filter(Boolean).length;
         const newTotal = (BASE_PRICE * quantity) + (extrasCount * EXTRA_PRICE) + relatedTotal;
@@ -163,25 +159,6 @@ export default function SingleProductPage() {
         setExtras(prev => ({...prev, [extra]: !prev[extra]}));
     }
     
-    const nextThumbnails = () => {
-        setCurrentThumbnailPage((prev) => (prev + 1) % thumbnailPages);
-    };
-
-    const prevThumbnails = () => {
-        setCurrentThumbnailPage((prev) => (prev - 1 + thumbnailPages) % thumbnailPages);
-    };
-    
-    const handleResetImage = () => {
-        setSelectedImage(images[0]);
-        setCurrentThumbnailPage(0);
-    };
-
-    const visibleThumbnails = images.slice(
-        currentThumbnailPage * thumbnailsPerPage,
-        (currentThumbnailPage + 1) * thumbnailsPerPage
-    );
-
-
     return (
         <ProductLayout>
             <div className="flex min-h-screen flex-col bg-gray-50">
@@ -193,7 +170,7 @@ export default function SingleProductPage() {
                             <div className="bg-white p-4 sm:p-6 rounded-xl border border-gray-200">
                                 <div className="flex justify-between items-start mb-4">
                                     <div>
-                                        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 font-headline mt-1">Vnhax Month Key</h1>
+                                        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 font-headline mt-1">{productData.name}</h1>
                                         <div className="mt-2 flex items-center gap-2">
                                             <div className="flex items-center gap-0.5 text-yellow-500">
                                                 <Star className="w-5 h-5 fill-current" />
@@ -220,21 +197,23 @@ export default function SingleProductPage() {
                                         fill
                                         className="object-contain transition-transform duration-300"
                                         data-ai-hint={selectedImage.aiHint}
+                                        priority
                                     />
                                     <Button variant="ghost" size="icon" className="absolute top-3 left-3 bg-white/50 backdrop-blur-sm hover:bg-white/80 text-gray-700">
                                         <Maximize className="w-5 h-5"/>
                                     </Button>
                                 </div>
-                                <div className="mt-4 hidden md:flex items-center justify-between">
-                                    <Button variant="outline" size="sm" className="bg-white" onClick={handleResetImage}><RefreshCw className="w-4 h-4 mr-2"/> Reset</Button>
-                                    <div className="flex items-center gap-2">
-                                        <Button variant="outline" size="icon" onClick={prevThumbnails} className="h-8 w-8 bg-white"><ChevronLeft className="w-4 h-4"/></Button>
-                                        <div className="grid grid-cols-4 gap-2">
-                                            {visibleThumbnails.map((image) => (
+                                <div className="mt-4">
+                                    <ScrollArea>
+                                        <div className="flex items-center gap-2 pb-4">
+                                            {productData.images.map((image) => (
                                                 <button
                                                     key={image.id}
                                                     onClick={() => setSelectedImage(image)}
-                                                    className={`aspect-square w-16 relative rounded-md overflow-hidden border-2 transition-all ${selectedImage.id === image.id ? 'border-primary' : 'border-gray-200 hover:border-primary/50'}`}
+                                                    className={cn(
+                                                        'aspect-square w-16 sm:w-20 relative rounded-md overflow-hidden border-2 transition-all flex-shrink-0',
+                                                        selectedImage.id === image.id ? 'border-primary' : 'border-gray-200 hover:border-primary/50'
+                                                    )}
                                                 >
                                                     <Image
                                                         src={image.src}
@@ -246,14 +225,14 @@ export default function SingleProductPage() {
                                                 </button>
                                             ))}
                                         </div>
-                                        <Button variant="outline" size="icon" onClick={nextThumbnails} className="h-8 w-8 bg-white"><ChevronRight className="w-4 h-4"/></Button>
-                                    </div>
+                                        <ScrollBar orientation="horizontal" />
+                                    </ScrollArea>
                                 </div>
                             </div>
 
                             {/* Product Configuration */}
                             <div className="flex flex-col">
-                            <div className="bg-white p-6 rounded-xl border border-gray-200 flex-1 flex flex-col justify-between">
+                                <div className="bg-white p-6 rounded-xl border border-gray-200 flex-1 flex flex-col justify-between">
                                     <div>
                                         <div className="bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
                                             <HeartHandshake className="h-6 w-6 text-blue-600 mt-0.5 shrink-0" />
@@ -287,7 +266,7 @@ export default function SingleProductPage() {
 
                                         <div className="border border-gray-200 rounded-lg p-4 mt-4">
                                             <ul className="space-y-3">
-                                                {features.map((feature, i) => (
+                                                {productData.features.slice(0, 5).map((feature, i) => (
                                                     <li key={i} className="flex items-start gap-3">
                                                         <Check className="h-5 w-5 text-white rounded-full bg-black p-1 shrink-0 mt-0.5" />
                                                         <span className="text-foreground text-sm sm:text-base">{feature}</span>
@@ -309,43 +288,36 @@ export default function SingleProductPage() {
                                             </Button>
                                         </div>
                                     </div>
-                            </div>
+                                </div>
                             </div>
                         </div>
 
                         {/* Tabs Section */}
                         <div className="mt-16 md:mt-24 max-w-5xl mx-auto">
                             <Tabs defaultValue="description" className="w-full">
-                                <TabsList className="grid w-full grid-cols-4 bg-gray-100">
-                                    <TabsTrigger value="description">Description</TabsTrigger>
-                                    <TabsTrigger value="reviews">Reviews</TabsTrigger>
-                                    <TabsTrigger value="faqs">FAQs</TabsTrigger>
-                                    <TabsTrigger value="comparison">Comparison</TabsTrigger>
-                                </TabsList>
+                                <ScrollArea>
+                                    <TabsList className="grid w-full grid-cols-4 min-w-[400px]">
+                                        <TabsTrigger value="description">Description</TabsTrigger>
+                                        <TabsTrigger value="reviews">Reviews</TabsTrigger>
+                                        <TabsTrigger value="faqs">FAQs</TabsTrigger>
+                                        <TabsTrigger value="comparison">Comparison</TabsTrigger>
+                                    </TabsList>
+                                    <ScrollBar orientation="horizontal" />
+                                </ScrollArea>
                                 <TabsContent value="description" className="mt-6 bg-white p-6 md:p-8 rounded-xl border border-gray-200">
                                     <div className="prose prose-gray max-w-none space-y-4">
-                                        <div className="bg-[#F5EFFF] p-4 rounded-lg">
-                                            <p>Vnhax Month Key is a premium PUBG Mobile booster and ESP tool designed for players who want to gain a professional advantage in every match. With more than 13,000 satisfied users and a 4.9 rating, this product is proven to be safe, secure, and effective.</p>
-                                            <p>Built with advanced Antiban protection, Vnhax ensures your main account stays safe while you enjoy features like Wall ESP, Loot ESP, Aimbot, Magic options, special kill effects, and recoil control. It also comes with an integrated emulator bypass for smooth performance on PC.</p>
-                                            <p>Whether you want to spot enemies faster, improve shooting precision, or customize your gameplay with skins and kill messages, Vnhax Month Key delivers it all. This is the ultimate solution for PUBG Mobile players who want a reliable, secure, and long-term booster.</p>
-                                        </div>
-                                        
                                         <div className="bg-[#E5D9F2] p-4 rounded-lg">
                                             <h3 className="font-headline font-bold text-xl mb-4">Key Features:</h3>
                                             <ul className="space-y-2 list-disc pl-5">
-                                                <li>100% Safe & Secure – Advanced Antiban technology keeps your PUBG Mobile main account safe.</li>
-                                                <li>Booster & ESP – Includes Wall ESP and Loot ESP to detect enemies and items easily.</li>
-                                                <li>Aimbot & Magic – Improve accuracy and dominate gunfights.</li>
-                                                <li>Special Kill Effects – Unique kill messages and animations.</li>
-                                                <li>Best Recoil Control – Shoot with unmatched stability.</li>
-                                                <li>Integrated Emulator Bypass – Optimized for smooth PC gameplay.</li>
-                                                <li>Trusted Worldwide – Over 13,000 gamers rated it 4.9/5.</li>
+                                                {productData.features.map((feature, i) => (
+                                                    <li key={i}>{feature}</li>
+                                                ))}
                                             </ul>
                                         </div>
 
                                         <div className="bg-[#CDC1FF] p-4 rounded-lg">
-                                            <h3 className="font-headline font-bold text-xl mb-4">Why Choose Vnhax Month Key?</h3>
-                                            <p>Unlike ordinary cheats or hacks, Vnhax Month Key is a professional PUBG Mobile booster built with long-term account safety in mind. It combines powerful features like ESP, Aimbot, recoil control, and skins with a guaranteed Antiban system. For serious players who want to stay safe while improving their gameplay, this is the best choice.</p>
+                                            <h3 className="font-headline font-bold text-xl mb-4">Why Choose {productData.name}?</h3>
+                                            <p>{productData.description}</p>
                                         </div>
                                     </div>
                                 </TabsContent>
@@ -433,21 +405,6 @@ export default function SingleProductPage() {
                                             </TableRow>
                                             <TableRow>
                                                 <TableCell className="font-medium">Integrated emulator bypass</TableCell>
-                                                <TableCell className="text-center text-green-600 font-bold">Yes</TableCell>
-                                                <TableCell className="text-center text-red-600">No</TableCell>
-                                            </TableRow>
-                                            <TableRow>
-                                                <TableCell className="font-medium">24/7 Dedicated Support</TableCell>
-                                                <TableCell className="text-center text-green-600 font-bold">Yes</TableCell>
-                                                <TableCell className="text-center text-red-600">No</TableCell>
-                                            </TableRow>
-                                            <TableRow>
-                                                <TableCell className="font-medium">Aimbot FOV value</TableCell>
-                                                <TableCell className="text-center text-green-600 font-bold">Customizable</TableCell>
-                                                <TableCell className="text-center text-yellow-600">Fixed</TableCell>
-                                            </TableRow>
-                                            <TableRow>
-                                                <TableCell className="font-medium">Skip Knocked Enemies</TableCell>
                                                 <TableCell className="text-center text-green-600 font-bold">Yes</TableCell>
                                                 <TableCell className="text-center text-red-600">No</TableCell>
                                             </TableRow>
