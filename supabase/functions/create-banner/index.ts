@@ -11,7 +11,11 @@ serve(async (req) => {
 
   try {
     // 1. Create a Supabase client with the user's auth token
-    const authHeader = req.headers.get('Authorization')!;
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      throw new Error("Missing Authorization header.");
+    }
+    
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
@@ -66,3 +70,5 @@ serve(async (req) => {
     });
   }
 });
+
+    

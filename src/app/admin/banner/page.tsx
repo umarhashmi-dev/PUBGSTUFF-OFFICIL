@@ -60,16 +60,14 @@ export default function AdminBannerPage() {
             });
 
             if (error) {
-                // This will catch network errors. The actual function error is in the 'data' object if the function executed.
-                throw new Error(data?.error || error.message);
+                const errorData = await error.context.json();
+                throw new Error(errorData.error || error.message);
             }
             
             if (data.error) {
-                // Handle errors returned from the function itself
                 throw new Error(data.error);
             }
 
-            // Prepend the new banner to the list for immediate UI update
             setBanners(prevBanners => [data, ...prevBanners]);
             setNewBannerText('');
             setNewBannerType('info');
@@ -222,7 +220,7 @@ export default function AdminBannerPage() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={4} className="text-center">
-                                        No banners found. Add banners directly in the Supabase table.
+                                        No banners found. Add one above to get started.
                                     </TableCell>
                                 </TableRow>
                             )}
@@ -233,3 +231,5 @@ export default function AdminBannerPage() {
         </div>
     );
 }
+
+    
