@@ -1,12 +1,12 @@
 // src/app/admin/customers/page.tsx
 'use client';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Eye, Edit, Trash2, File, Search, Calendar as CalendarIcon } from 'lucide-react';
+import { MoreHorizontal, Eye, Edit, Trash2, File, Search, Calendar as CalendarIcon, Loader2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from '@/components/ui/dialog';
@@ -16,101 +16,101 @@ import { Calendar } from '@/components/ui/calendar';
 import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { DateRange } from 'react-day-picker';
-
-
-// Mock data representing customers with order history
-const customersData = [
-  {
-    id: 'cus_1',
-    name: 'John Doe',
-    email: 'john.doe@example.com',
-    avatarUrl: 'https://picsum.photos/seed/1/40/40',
-    registeredOn: '2023-10-26',
-    orders: [
-        { orderId: 'ORD-101', date: '2023-10-25', items: [{name: 'Vnhax Month Key', qty: 1}], total: 30.00, status: 'Completed' },
-        { orderId: 'ORD-105', date: '2023-11-10', items: [{name: 'Redeye Week Key', qty: 2}], total: 30.00, status: 'Completed' },
-    ],
-  },
-  {
-    id: 'cus_2',
-    name: 'Jane Smith',
-    email: 'jane.smith@example.com',
-    avatarUrl: 'https://picsum.photos/seed/2/40/40',
-    registeredOn: '2023-11-15',
-    orders: [
-        { orderId: 'ORD-102', date: '2023-11-14', items: [{name: 'Anubis Week Key', qty: 1}], total: 20.00, status: 'Completed' },
-    ],
-  },
-  {
-    id: 'cus_3',
-    name: 'Sam Wilson',
-    email: 'sam.wilson@example.com',
-    avatarUrl: 'https://picsum.photos/seed/3/40/40',
-    registeredOn: '2023-12-01',
-    orders: [
-         { orderId: 'ORD-103', date: '2023-11-30', items: [{name: 'Vnhax Frozen Key', qty: 1}, {name: 'Redeye Frozen Key', qty: 1}], total: 10.00, status: 'Completed' },
-         { orderId: 'ORD-108', date: '2023-12-15', items: [{name: 'Kernel Root Android Month Key', qty: 1}], total: 40.00, status: 'Pending' },
-    ],
-  },
-  {
-    id: 'cus_4',
-    name: 'Alice Johnson',
-    email: 'alice.j@example.com',
-    avatarUrl: 'https://picsum.photos/seed/4/40/40',
-    registeredOn: '2024-01-10',
-    orders: [],
-  },
-];
+import { supabase } from '@/lib/supabase';
+import { useToast } from '@/hooks/use-toast';
 
 type Order = {
-    orderId: string;
-    date: string;
+    id: string;
+    order_number: string;
+    created_at: string;
     items: { name: string; qty: number }[];
-    total: number;
-    status: 'Completed' | 'Pending' | 'Cancelled';
+    amount: number;
+    status: 'COMPLETED' | 'PENDING' | 'CANCELLED';
 };
 
 type Customer = {
     id: string;
-    name: string;
+    full_name: string;
     email: string;
-    avatarUrl: string;
-    registeredOn: string;
+    avatar_url: string;
+    registered_on: string;
     orders: Order[];
+    total_spent: number;
 };
 
 export default function AdminCustomersPage() {
+    const [customers, setCustomers] = useState<Customer[]>([]);
+    const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
     const { formatPrice } = useCurrency();
+    const { toast } = useToast();
     const [dateRange, setDateRange] = React.useState<DateRange | undefined>();
 
-    const filteredCustomers = useMemo(() => {
-        let customers = customersData;
+    useEffect(() => {
+        const fetchCustomers = async () => {
+            setLoading(true);
+            
+            const { data: usersData, error: usersError } = await supabase
+                .from('user_details')
+                .select('*');
 
-        // Filter by date range
+            if (usersError) {
+                toast({ title: "Error fetching customers", description: usersError.message, variant: "destructive" });
+                setLoading(false);
+                return;
+            }
+
+            const { data: ordersData, error: ordersError } = await supabase
+                .from('orders')
+                .select('id, user_id, order_number, created_at, items, amount, status');
+
+            if (ordersError) {
+                toast({ title: "Error fetching orders", description: ordersError.message, variant: "destructive" });
+            }
+
+            const customersWithOrders = usersData.map(user => {
+                const userOrders = ordersData?.filter(order => order.user_id === user.id) || [];
+                const totalSpent = userOrders.reduce((acc, order) => acc + (order.amount || 0), 0);
+                return {
+                    ...user,
+                    orders: userOrders.map(o => ({ ...o, date: o.created_at })), // Alias for compatibility
+                    total_spent: totalSpent,
+                };
+            });
+            
+            setCustomers(customersWithOrders);
+            setLoading(false);
+        };
+
+        fetchCustomers();
+    }, [toast]);
+
+
+    const filteredCustomers = useMemo(() => {
+        let filtered = customers;
+
         if (dateRange?.from) {
-            customers = customers.filter(customer => {
-                const registeredDate = parseISO(customer.registeredOn);
+            filtered = filtered.filter(customer => {
+                const registeredDate = parseISO(customer.registered_on);
                 const fromDate = dateRange.from!;
-                const toDate = dateRange.to ?? fromDate; // If no 'to' date, use 'from' date for single day selection
+                const toDate = dateRange.to ?? fromDate;
                 return registeredDate >= fromDate && registeredDate <= toDate;
             });
         }
         
-        // Filter by search query
         if (searchQuery) {
-            customers = customers.filter(customer =>
+            filtered = filtered.filter(customer =>
                 customer.email.toLowerCase().includes(searchQuery.toLowerCase())
             );
         }
 
-        return customers;
-    }, [searchQuery, dateRange]);
+        return filtered;
+    }, [searchQuery, dateRange, customers]);
 
     const handleExport = () => {
         const csvContent = [
-            "Name,Email,Registered On", // CSV header
-            ...filteredCustomers.map(c => `${c.name},${c.email},${c.registeredOn}`)
+            "Name,Email,Registered On",
+            ...filteredCustomers.map(c => `${c.full_name},${c.email},${new Date(c.registered_on).toLocaleDateString()}`)
         ].join("\n");
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -125,10 +125,6 @@ export default function AdminCustomersPage() {
             document.body.removeChild(link);
         }
     };
-
-    const getTotalSpent = (orders: Order[]) => {
-        return orders.reduce((acc, order) => acc + order.total, 0);
-    }
     
     return (
         <div>
@@ -209,24 +205,30 @@ export default function AdminCustomersPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {filteredCustomers.length > 0 ? (
+                            {loading ? (
+                                <TableRow>
+                                    <TableCell colSpan={5} className="text-center py-10">
+                                        <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
+                                    </TableCell>
+                                </TableRow>
+                            ) : filteredCustomers.length > 0 ? (
                                 filteredCustomers.map((customer) => (
                                     <TableRow key={customer.id}>
                                         <TableCell>
                                             <div className="flex items-center gap-4">
                                                 <Avatar className="hidden h-9 w-9 sm:flex">
-                                                    <AvatarImage src={customer.avatarUrl} alt={customer.name} data-ai-hint="person portrait" />
-                                                    <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
+                                                    <AvatarImage src={customer.avatar_url} alt={customer.full_name} data-ai-hint="person portrait" />
+                                                    <AvatarFallback>{customer.full_name?.charAt(0) || customer.email.charAt(0)}</AvatarFallback>
                                                 </Avatar>
                                                 <div className="grid gap-1">
-                                                    <p className="text-sm font-medium leading-none">{customer.name}</p>
+                                                    <p className="text-sm font-medium leading-none">{customer.full_name || 'N/A'}</p>
                                                     <p className="text-sm text-muted-foreground">{customer.email}</p>
                                                 </div>
                                             </div>
                                         </TableCell>
                                         <TableCell className="hidden sm:table-cell text-center">{customer.orders.length}</TableCell>
-                                        <TableCell className="hidden sm:table-cell">{formatPrice(getTotalSpent(customer.orders))}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{customer.registeredOn}</TableCell>
+                                        <TableCell className="hidden sm:table-cell">{formatPrice(customer.total_spent)}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{format(parseISO(customer.registered_on), "dd LLL, yyyy")}</TableCell>
                                         <TableCell>
                                             <Dialog>
                                                 <DropdownMenu>
@@ -260,19 +262,19 @@ export default function AdminCustomersPage() {
                                                     <DialogHeader>
                                                         <DialogTitle>Customer Details</DialogTitle>
                                                         <DialogDescription>
-                                                            Viewing full details for {customer.name}.
+                                                            Viewing full details for {customer.full_name}.
                                                         </DialogDescription>
                                                     </DialogHeader>
                                                     <div className="grid gap-6 py-4">
                                                         <div className="flex items-center gap-4">
                                                             <Avatar className="h-16 w-16">
-                                                                <AvatarImage src={customer.avatarUrl} alt={customer.name} />
-                                                                <AvatarFallback>{customer.name.charAt(0)}</AvatarFallback>
+                                                                <AvatarImage src={customer.avatar_url} alt={customer.full_name} />
+                                                                <AvatarFallback>{customer.full_name?.charAt(0) || customer.email.charAt(0)}</AvatarFallback>
                                                             </Avatar>
                                                             <div>
-                                                                <h3 className="font-bold text-lg">{customer.name}</h3>
+                                                                <h3 className="font-bold text-lg">{customer.full_name}</h3>
                                                                 <p className="text-sm text-muted-foreground">{customer.email}</p>
-                                                                <p className="text-xs text-muted-foreground">Registered on: {customer.registeredOn}</p>
+                                                                <p className="text-xs text-muted-foreground">Registered on: {format(parseISO(customer.registered_on), "dd LLL, yyyy")}</p>
                                                             </div>
                                                         </div>
                                                         <div>
@@ -290,17 +292,17 @@ export default function AdminCustomersPage() {
                                                                     </TableHeader>
                                                                     <TableBody>
                                                                         {customer.orders.map(order => (
-                                                                            <TableRow key={order.orderId}>
-                                                                                <TableCell>{order.orderId}</TableCell>
-                                                                                <TableCell>{order.date}</TableCell>
-                                                                                <TableCell>{order.items.map(i => `${i.name} (x${i.qty})`).join(', ')}</TableCell>
+                                                                            <TableRow key={order.order_number}>
+                                                                                <TableCell>{order.order_number}</TableCell>
+                                                                                <TableCell>{format(parseISO(order.created_at), "dd LLL, yyyy")}</TableCell>
+                                                                                <TableCell>{order.items?.map((i: any) => `${i.name} (x${i.quantity})`).join(', ') || 'N/A'}</TableCell>
                                                                                 <TableCell>
-                                                                                    <Badge variant={order.status === 'Completed' ? 'default' : 'secondary'}
-                                                                                        className={order.status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
+                                                                                    <Badge variant={order.status === 'COMPLETED' ? 'default' : 'secondary'}
+                                                                                        className={order.status === 'COMPLETED' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}>
                                                                                         {order.status}
                                                                                     </Badge>
                                                                                 </TableCell>
-                                                                                <TableCell className="text-right">{formatPrice(order.total)}</TableCell>
+                                                                                <TableCell className="text-right">{formatPrice(order.amount)}</TableCell>
                                                                             </TableRow>
                                                                         ))}
                                                                     </TableBody>
