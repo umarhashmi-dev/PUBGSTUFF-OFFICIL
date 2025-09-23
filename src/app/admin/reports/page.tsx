@@ -31,20 +31,51 @@ export default function AdminReportsPage() {
 
     const fetchReports = useCallback(async () => {
         setLoading(true);
-        const { data, error } = await supabase.rpc('get_reports_with_user_details');
+        try {
+            const { data, error } = await supabase
+                .from('reports')
+                .select(`
+                    id,
+                    subject,
+                    description,
+                    created_at,
+                    status,
+                    user_id,
+                    profiles ( full_name, avatar_url ),
+                    users:auth_users ( email )
+                `)
+                .order('created_at', { ascending: false });
 
-        if (error) {
+            if (error) {
+                throw error;
+            }
+
+            // Transform data to match the Report type
+            const formattedData = data.map((report: any) => ({
+                id: report.id,
+                subject: report.subject,
+                description: report.description,
+                created_at: report.created_at,
+                status: report.status,
+                user_id: report.user_id,
+                user_full_name: report.profiles?.full_name,
+                user_avatar_url: report.profiles?.avatar_url,
+                user_email: report.users?.email,
+            }));
+
+            setReports(formattedData);
+        } catch (error: any) {
             console.error('Error fetching reports:', error);
             toast({
                 title: "Error",
-                description: "Could not fetch reports.",
+                description: "Could not fetch reports. " + error.message,
                 variant: "destructive"
             });
-        } else {
-            setReports(data as Report[]);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     }, [toast]);
+
 
     useEffect(() => {
         fetchReports();
