@@ -40,57 +40,11 @@ export default function AdminBannerPage() {
     }, []);
 
     const handleAddBanner = async () => {
-        if (!bannerText) {
-            toast({
-                title: "Error",
-                description: "Banner text cannot be empty.",
-                variant: "destructive",
-            });
-            return;
-        }
-
-        setIsAdding(true);
-
-        try {
-            const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-            if (sessionError || !sessionData.session) {
-                // This will be caught by the function, but it's good practice to check client-side too.
-                throw new Error("You must be logged in to create a banner.");
-            }
-
-            const { data, error } = await supabase.functions.invoke('create-banner', {
-                headers: {
-                    'Authorization': `Bearer ${sessionData.session.access_token}`
-                },
-                body: { text: bannerText, type: bannerType },
-            });
-
-            if (error) {
-                // This will catch errors from the function invocation itself (e.g., network issues)
-                // or errors thrown by the function.
-                throw error;
-            }
-
-            // The function returns the newly created banner object on success.
-            if (data) {
-                // Add the new banner to the top of the list for immediate UI update.
-                setBanners(prevBanners => [data, ...prevBanners]);
-                setBannerText(''); // Reset input field
-                toast({
-                    title: "Banner Added",
-                    description: "The new banner has been successfully created.",
-                });
-            } else {
-                // Fallback in case the function doesn't return data as expected.
-                throw new Error("Function did not return the new banner.");
-            }
-
-        } catch (error: any) {
-             const errorMessage = error.message || (error.context?.error_description) || "An unknown error occurred.";
-             toast({ title: "Error", description: `Could not add banner: ${errorMessage}`, variant: "destructive" });
-        } finally {
-            setIsAdding(false);
-        }
+        toast({
+            title: "Feature Disabled",
+            description: "Adding new banners is temporarily disabled for debugging.",
+            variant: "destructive"
+        });
     };
     
     const handleDeleteBanner = async (id: number) => {
@@ -151,11 +105,12 @@ export default function AdminBannerPage() {
                                 placeholder="e.g., Special discount this weekend!"
                                 value={bannerText}
                                 onChange={(e) => setBannerText(e.target.value)}
+                                disabled={true}
                             />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="banner-type">Banner Type</Label>
-                             <Select onValueChange={(value: 'info' | 'discount' | 'warning') => setBannerType(value)} defaultValue={bannerType}>
+                             <Select onValueChange={(value: 'info' | 'discount' | 'warning') => setBannerType(value)} defaultValue={bannerType} disabled={true}>
                                 <SelectTrigger id="banner-type">
                                     <SelectValue placeholder="Select type" />
                                 </SelectTrigger>
@@ -167,9 +122,8 @@ export default function AdminBannerPage() {
                             </Select>
                         </div>
                     </div>
-                     <Button onClick={handleAddBanner} className="mt-4" disabled={isAdding}>
-                        {isAdding && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {isAdding ? 'Adding...' : 'Add Banner'}
+                     <Button onClick={handleAddBanner} className="mt-4" disabled={true}>
+                        Add Banner
                     </Button>
                 </CardContent>
             </Card>
@@ -232,7 +186,7 @@ export default function AdminBannerPage() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={4} className="text-center">
-                                        No banners found. Create one above to get started.
+                                        No banners found.
                                     </TableCell>
                                 </TableRow>
                             )}
