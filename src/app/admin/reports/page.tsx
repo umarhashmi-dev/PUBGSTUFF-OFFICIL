@@ -33,21 +33,40 @@ export default function AdminReportsPage() {
     const fetchReports = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase
+            // Step 1: Fetch all reports
+            const { data: reportsData, error: reportsError } = await supabase
                 .from('reports')
-                .select(`
-                    *,
-                    profiles (
-                        full_name,
-                        avatar_url
-                    )
-                `)
+                .select('*')
                 .order('created_at', { ascending: false });
 
-            if (error) {
-                throw error;
+            if (reportsError) throw reportsError;
+            if (!reportsData) {
+                setReports([]);
+                setLoading(false);
+                return;
             }
-            setReports(data as Report[]);
+
+            // Step 2: Get all unique user IDs from the reports
+            const userIds = [...new Set(reportsData.map(report => report.user_id))];
+
+            // Step 3: Fetch profiles for those user IDs
+            const { data: profilesData, error: profilesError } = await supabase
+                .from('profiles')
+                .select('id, full_name, avatar_url')
+                .in('id', userIds);
+
+            if (profilesError) throw profilesError;
+
+            // Step 4: Map profiles to their respective reports
+            const reportsWithProfiles = reportsData.map(report => {
+                const profile = profilesData.find(p => p.id === report.user_id);
+                return {
+                    ...report,
+                    profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null
+                };
+            });
+            
+            setReports(reportsWithProfiles);
 
         } catch (error: any) {
             console.error('Error fetching reports:', error);
@@ -60,7 +79,6 @@ export default function AdminReportsPage() {
             setLoading(false);
         }
     }, [toast]);
-
 
     useEffect(() => {
         fetchReports();

@@ -51,45 +51,48 @@ export default function AdminCustomersPage() {
     useEffect(() => {
         const fetchCustomers = async () => {
             setLoading(true);
-            
-            const { data: usersData, error: usersError } = await supabase
-                .from('users')
-                .select(`
-                    id,
-                    email,
-                    created_at,
-                    profiles (
-                        full_name,
-                        avatar_url
-                    )
-                `);
+            try {
+                // Step 1: Fetch all users and their profiles in one go
+                const { data: usersData, error: usersError } = await supabase
+                    .from('users')
+                    .select(`
+                        id,
+                        email,
+                        created_at,
+                        profiles (
+                            full_name,
+                            avatar_url
+                        )
+                    `);
 
-            if (usersError) {
-                toast({ title: "Error fetching customers", description: usersError.message, variant: "destructive" });
+                if (usersError) throw usersError;
+
+                // Step 2: Fetch all orders
+                const { data: ordersData, error: ordersError } = await supabase
+                    .from('orders')
+                    .select('id, user_id, order_number, created_at, items, amount, status');
+
+                if (ordersError) {
+                    toast({ title: "Warning", description: "Could not fetch all order data.", variant: "default" });
+                }
+
+                // Step 3: Combine the data in the frontend
+                const customersWithOrders = usersData.map((user: any) => {
+                    const userOrders = ordersData?.filter(order => order.user_id === user.id) || [];
+                    const totalSpent = userOrders.reduce((acc, order) => acc + (order.amount || 0), 0);
+                    return {
+                        ...user,
+                        orders: userOrders,
+                        total_spent: totalSpent,
+                    };
+                });
+                
+                setCustomers(customersWithOrders);
+            } catch (error: any) {
+                 toast({ title: "Error fetching customers", description: error.message, variant: "destructive" });
+            } finally {
                 setLoading(false);
-                return;
             }
-
-            const { data: ordersData, error: ordersError } = await supabase
-                .from('orders')
-                .select('id, user_id, order_number, created_at, items, amount, status');
-
-            if (ordersError) {
-                toast({ title: "Error fetching orders", description: ordersError.message, variant: "destructive" });
-            }
-
-            const customersWithOrders = usersData.map((user: any) => {
-                const userOrders = ordersData?.filter(order => order.user_id === user.id) || [];
-                const totalSpent = userOrders.reduce((acc, order) => acc + (order.amount || 0), 0);
-                return {
-                    ...user,
-                    orders: userOrders.map((o: any) => ({ ...o, date: o.created_at })),
-                    total_spent: totalSpent,
-                };
-            });
-            
-            setCustomers(customersWithOrders);
-            setLoading(false);
         };
 
         fetchCustomers();
@@ -110,7 +113,8 @@ export default function AdminCustomersPage() {
         
         if (searchQuery) {
             filtered = filtered.filter(customer =>
-                customer.email.toLowerCase().includes(searchQuery.toLowerCase())
+                customer.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                customer.profiles?.full_name?.toLowerCase().includes(searchQuery.toLowerCase())
             );
         }
 
@@ -184,7 +188,7 @@ export default function AdminCustomersPage() {
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                         <Input
                             type="search"
-                            placeholder="Search by email..."
+                            placeholder="Search by name or email..."
                             className="w-full sm:w-64 pl-8"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}

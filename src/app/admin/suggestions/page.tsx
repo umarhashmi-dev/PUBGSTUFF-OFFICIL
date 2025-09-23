@@ -33,21 +33,41 @@ export default function AdminSuggestionsPage() {
     const fetchSuggestions = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase
+            // Step 1: Fetch all suggestions
+            const { data: suggestionsData, error: suggestionsError } = await supabase
                 .from('suggestions')
-                .select(`
-                    *,
-                    profiles (
-                        full_name,
-                        avatar_url
-                    )
-                `)
+                .select('*')
                 .order('created_at', { ascending: false });
 
-            if (error) {
-                throw error;
+            if (suggestionsError) throw suggestionsError;
+            if (!suggestionsData) {
+                setSuggestions([]);
+                setLoading(false);
+                return;
             }
-            setSuggestions(data as Suggestion[]);
+
+            // Step 2: Get all unique user IDs from the suggestions
+            const userIds = [...new Set(suggestionsData.map(suggestion => suggestion.user_id))];
+
+            // Step 3: Fetch profiles for those user IDs
+            const { data: profilesData, error: profilesError } = await supabase
+                .from('profiles')
+                .select('id, full_name, avatar_url')
+                .in('id', userIds);
+            
+            if (profilesError) throw profilesError;
+
+            // Step 4: Map profiles to their respective suggestions
+            const suggestionsWithProfiles = suggestionsData.map(suggestion => {
+                const profile = profilesData.find(p => p.id === suggestion.user_id);
+                return {
+                    ...suggestion,
+                    profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null
+                };
+            });
+
+            setSuggestions(suggestionsWithProfiles);
+
         } catch (error: any) {
             console.error('Error fetching suggestions:', error);
             toast({
