@@ -8,31 +8,37 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Trash2, Edit, PlusCircle } from 'lucide-react';
+import { Trash2, Edit, PlusCircle, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { useBanner } from '@/hooks/use-banner';
 import type { Banner } from '@/context/BannerContext';
 import { Skeleton } from '@/components/ui/skeleton';
+import { supabase } from '@/lib/supabase';
 
 export default function AdminBannerPage() {
-    const { banners, setBanners } = useBanner();
+    const [banners, setBanners] = useState<Banner[]>([]);
     const [bannerText, setBannerText] = useState('');
     const [bannerType, setBannerType] = useState<'info' | 'discount' | 'warning'>('info');
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(true);
 
-    useEffect(() => {
-        // The useBanner hook will handle loading from localStorage.
-        // We just need to wait for the banners to be populated.
-        // A simple check on banners length can determine loading state.
-        if (banners.length > 0 || localStorage.getItem('banners') === null) {
-            setIsLoading(false);
+    const fetchBanners = async () => {
+        setIsLoading(true);
+        const { data, error } = await supabase.from('banners').select('*').order('created_at', { ascending: false });
+        if (error) {
+            toast({ title: "Error", description: "Could not fetch banners.", variant: "destructive" });
+        } else {
+            setBanners(data);
         }
-    }, [banners]);
+        setIsLoading(false);
+    };
+    
+    useEffect(() => {
+        fetchBanners();
+    }, []);
 
-    const handleAddBanner = () => {
+    const handleAddBanner = async () => {
         if (!bannerText) {
             toast({
                 title: "Error",
@@ -41,38 +47,50 @@ export default function AdminBannerPage() {
             });
             return;
         }
-        const newBanner: Banner = {
-            id: Date.now(),
-            text: bannerText,
-            type: bannerType,
-            active: true, // Default to active
-        };
-        setBanners(prev => [...prev, newBanner]);
-        setBannerText('');
-        toast({
-            title: "Banner Added",
-            description: "The new banner has been successfully created.",
-        });
+        const { error } = await supabase
+            .from('banners')
+            .insert({ text: bannerText, type: bannerType, active: true });
+        
+        if (error) {
+            toast({ title: "Error", description: "Could not add banner.", variant: "destructive" });
+        } else {
+            setBannerText('');
+            toast({
+                title: "Banner Added",
+                description: "The new banner has been successfully created.",
+            });
+            fetchBanners(); // Refresh list
+        }
     };
     
-    const handleDeleteBanner = (id: number) => {
-        setBanners(prev => prev.filter(b => b.id !== id));
-        toast({
-            title: "Banner Deleted",
-            variant: "destructive"
-        });
+    const handleDeleteBanner = async (id: number) => {
+        const { error } = await supabase.from('banners').delete().eq('id', id);
+        if (error) {
+            toast({ title: "Error", description: "Could not delete banner.", variant: "destructive" });
+        } else {
+            toast({ title: "Banner Deleted", variant: "destructive" });
+            fetchBanners(); // Refresh list
+        }
     };
 
-    const handleToggleActive = (id: number) => {
-        setBanners(prev =>
-            prev.map(banner =>
-                banner.id === id ? { ...banner, active: !banner.active } : banner
-            )
-        );
-         toast({
-            title: "Status Updated",
-            description: `Banner status has been changed.`,
-        });
+    const handleToggleActive = async (id: number) => {
+        const banner = banners.find(b => b.id === id);
+        if (!banner) return;
+
+        const { error } = await supabase
+            .from('banners')
+            .update({ active: !banner.active })
+            .eq('id', id);
+
+        if (error) {
+            toast({ title: "Error", description: "Could not update status.", variant: "destructive" });
+        } else {
+             toast({
+                title: "Status Updated",
+                description: `Banner status has been changed.`,
+            });
+            fetchBanners(); // Refresh list
+        }
     };
 
     return (
@@ -136,10 +154,8 @@ export default function AdminBannerPage() {
                              {isLoading ? (
                                 <TableRow>
                                     <TableCell colSpan={4}>
-                                        <div className="space-y-2">
-                                            <Skeleton className="h-8 w-full" />
-                                            <Skeleton className="h-8 w-full" />
-                                            <Skeleton className="h-8 w-full" />
+                                        <div className="flex justify-center items-center py-8">
+                                            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                                         </div>
                                     </TableCell>
                                 </TableRow>
