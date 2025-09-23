@@ -19,13 +19,9 @@ type Report = {
   created_at: string;
   status: 'New' | 'In Progress' | 'Resolved';
   user_id: string;
-  profiles: {
-    full_name: string | null;
-    avatar_url: string | null;
-    users: {
-      email: string | null;
-    } | null;
-  } | null;
+  user_full_name: string | null;
+  user_avatar_url: string | null;
+  user_email: string | null;
 };
 
 export default function AdminReportsPage() {
@@ -36,27 +32,12 @@ export default function AdminReportsPage() {
     const fetchReports = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase
-                .from('reports')
-                .select(`
-                    id,
-                    subject,
-                    description,
-                    created_at,
-                    status,
-                    user_id,
-                    profiles (
-                        full_name,
-                        avatar_url,
-                        users ( email )
-                    )
-                `)
-                .order('created_at', { ascending: false });
+            const { data, error } = await supabase.rpc('get_reports_with_user_details');
 
             if (error) {
                 throw error;
             }
-            setReports(data as any[] as Report[]);
+            setReports(data as Report[]);
 
         } catch (error: any) {
             console.error('Error fetching reports:', error);
@@ -157,9 +138,9 @@ export default function AdminReportsPage() {
                                 </TableRow>
                             ) : reports.length > 0 ? (
                                 reports.map((report) => {
-                                    const userFullName = report.profiles?.full_name;
-                                    const userAvatarUrl = report.profiles?.avatar_url;
-                                    const userEmail = report.profiles?.users?.email;
+                                    const userFullName = report.user_full_name;
+                                    const userAvatarUrl = report.user_avatar_url;
+                                    const userEmail = report.user_email;
                                     
                                     return (
                                         <TableRow key={report.id}>

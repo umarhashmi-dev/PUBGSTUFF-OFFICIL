@@ -19,13 +19,9 @@ type Suggestion = {
   created_at: string;
   status: 'New' | 'Under Review' | 'Implemented';
   user_id: string;
-  profiles: {
-    full_name: string | null;
-    avatar_url: string | null;
-    users: {
-      email: string | null;
-    } | null;
-  } | null;
+  user_full_name: string | null;
+  user_avatar_url: string | null;
+  user_email: string | null;
 };
 
 export default function AdminSuggestionsPage() {
@@ -36,27 +32,12 @@ export default function AdminSuggestionsPage() {
     const fetchSuggestions = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase
-                .from('suggestions')
-                .select(`
-                    id,
-                    title,
-                    details,
-                    created_at,
-                    status,
-                    user_id,
-                    profiles (
-                        full_name,
-                        avatar_url,
-                        users ( email )
-                    )
-                `)
-                .order('created_at', { ascending: false });
+            const { data, error } = await supabase.rpc('get_suggestions_with_user_details');
 
             if (error) {
                 throw error;
             }
-            setSuggestions(data as any[] as Suggestion[]);
+            setSuggestions(data as Suggestion[]);
         } catch (error: any) {
             console.error('Error fetching suggestions:', error);
             toast({
@@ -155,9 +136,9 @@ export default function AdminSuggestionsPage() {
                                 </TableRow>
                             ) : suggestions.length > 0 ? (
                                 suggestions.map((suggestion) => {
-                                    const userFullName = suggestion.profiles?.full_name;
-                                    const userAvatarUrl = suggestion.profiles?.avatar_url;
-                                    const userEmail = suggestion.profiles?.users?.email;
+                                    const userFullName = suggestion.user_full_name;
+                                    const userAvatarUrl = suggestion.user_avatar_url;
+                                    const userEmail = suggestion.user_email;
 
                                     return (
                                         <TableRow key={suggestion.id}>
