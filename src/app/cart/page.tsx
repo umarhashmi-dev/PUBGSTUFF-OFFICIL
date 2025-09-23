@@ -19,7 +19,7 @@ const EXTRA_SERVICE_FEE_USD = 5;
 export default function CartPage() {
     const { cartItems, updateQuantity, removeFromCart, clearCart } = useCart();
     const [hasExtraService, setHasExtraService] = useState(false);
-    const { currency, formatPrice } = useCurrency();
+    const { formatPrice } = useCurrency();
     const { toast } = useToast();
     const [isProcessing, setIsProcessing] = useState(false);
 

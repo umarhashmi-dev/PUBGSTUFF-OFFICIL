@@ -6,7 +6,6 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { PasswordInput } from "./ui/password-input";
 import { Loader2, Check, X, Info } from "lucide-react";
@@ -54,68 +53,36 @@ export default function SignupFormDemo() {
     setError(null);
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
-      toast({
-        title: "Error",
-        description: "Passwords do not match.",
-        variant: "destructive",
-      });
+      const msg = "Passwords do not match.";
+      setError(msg);
+      toast({ title: "Error", description: msg, variant: "destructive" });
       return;
     }
 
     if (passwordStrength < 5) {
-      setError("Password is not strong enough.");
-       toast({
-        title: "Weak Password",
-        description: "Please choose a stronger password that meets all requirements.",
-        variant: "destructive",
-      });
+      const msg = "Password is not strong enough.";
+      setError(msg);
+      toast({ title: "Weak Password", description: "Please choose a stronger password that meets all requirements.", variant: "destructive" });
       return;
     }
 
     setLoading(true);
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-        },
-      },
-    });
-    setLoading(false);
-    if (error) {
-      setError(error.message);
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    } else if (data.user) {
-      toast({
-        title: "Success!",
-        description:
-          "Your account has been created. Please check your email to confirm.",
-      });
-      router.push("/my-account");
-    }
+    // Mock signup logic
+    setTimeout(() => {
+        setLoading(false);
+        toast({
+            title: "Success!",
+            description: "Your account has been created. You can now log in.",
+        });
+        router.push("/login");
+    }, 1500);
   };
   
   const handleSocialSignIn = async (provider: "google" | "facebook") => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/my-account`,
-      },
+    toast({
+        title: "Feature not available",
+        description: `${provider} sign-in is currently disabled.`,
     });
-    if (error) {
-      setError(error.message);
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
   };
 
   return (

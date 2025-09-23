@@ -1,8 +1,7 @@
 
 "use client";
 
-import React, { createContext, useState, ReactNode, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import React, { createContext, useState, ReactNode } from 'react';
 
 export interface Banner {
   id: number;
@@ -18,7 +17,7 @@ interface BannerContextType {
 export const BannerContext = createContext<BannerContextType | undefined>(undefined);
 
 export const BannerProvider = ({ children }: { children: ReactNode }) => {
-  const [banners, setBanners] = useState<Banner[]>([]);
+  const [banners] = useState<Banner[]>([]);
 
   // This context is now simplified and may not be strictly necessary,
   // but we'll keep it in case we need to share banner state more broadly later.

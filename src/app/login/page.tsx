@@ -5,11 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
-import { Logo } from "@/components/logo";
 import Header from "@/components/landing/header";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
@@ -26,41 +24,29 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    if (error) {
-      setError(error.message);
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    } else {
+    // Mock login logic
+    if (email && password) {
       toast({
         title: "Success!",
         description: "You have successfully logged in.",
       });
       router.push("/my-account");
+    } else {
+      const msg = "Please enter email and password.";
+      setError(msg);
+      toast({
+        title: "Error",
+        description: msg,
+        variant: "destructive",
+      });
     }
   };
   
   const handleSocialSignIn = async (provider: 'google' | 'facebook') => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/my-account`
-      }
+    toast({
+        title: "Feature not available",
+        description: `${provider} sign-in is currently disabled.`,
     });
-     if (error) {
-      setError(error.message);
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
   };
 
   return (
@@ -196,5 +182,3 @@ const LabelInputContainer = ({
     </div>
   );
 };
-
-    

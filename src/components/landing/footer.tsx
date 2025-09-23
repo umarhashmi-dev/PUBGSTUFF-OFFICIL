@@ -8,9 +8,7 @@ import { GlowingInput } from "@/components/ui/glowing-input";
 import { Github, Twitter, Linkedin, Facebook, Instagram, Loader2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
 
 const quickLinks = [
   { href: "/about", label: "About Us" },
@@ -43,28 +41,15 @@ export default function Footer() {
     setLoading(true);
 
     try {
-      // Use the 'subscriptions' table
-      const { error: insertError } = await supabase
-        .from('subscriptions')
-        .insert({ email: email });
-
-      if (insertError) {
-        if (insertError.code === '23505') { 
-          toast({
-            title: "You're already subscribed!",
-            description: "Thank you for being a part of our community.",
-          });
-        } else {
-          throw insertError;
-        }
-      } else {
+      // Mock subscription logic
+      setTimeout(() => {
         toast({
-          title: "Subscription Successful!",
-          description: "Thank you for subscribing. Please check your email.",
+            title: "Subscription Successful!",
+            description: "Thank you for subscribing. Please check your email.",
         });
-      }
-      
-      setEmail('');
+        setEmail('');
+        setLoading(false);
+      }, 1500);
 
     } catch (error: any) {
       console.error('Subscription error:', error);
@@ -73,7 +58,6 @@ export default function Footer() {
         description: error.message || "An unexpected error occurred. Please try again.",
         variant: "destructive",
       });
-    } finally {
       setLoading(false);
     }
   };
