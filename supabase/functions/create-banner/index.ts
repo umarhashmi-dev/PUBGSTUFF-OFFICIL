@@ -9,38 +9,30 @@ serve(async (req) => {
   }
 
   try {
-    const { text, type } = await req.json();
+    // 1. Create a Supabase client with the Auth context of the logged-in user.
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
+    );
 
-    if (!text || !type) {
-      throw new Error('Missing required fields: text and type are required.');
-    }
-
-    // Create a Supabase client with the Auth context of the logged-in user.
-    // This will be used to verify that the user is logged in.
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
+    // 2. Now, verify the user.
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError) throw userError;
+    if (!user) {
         return new Response(JSON.stringify({ error: "You must be logged in to create a banner." }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
             status: 401,
         });
     }
-    
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: authHeader } } }
-    );
 
-    // Now, verify the user.
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-    if (userError || !user) {
-      return new Response(JSON.stringify({ error: "Authentication failed. Please log in again." }), {
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          status: 401,
-      });
+    // 3. Get the request body.
+    const { text, type } = await req.json();
+    if (!text || !type) {
+      throw new Error('Missing required fields: text and type are required.');
     }
-    
-    // Use the admin client to perform the insert, bypassing RLS.
+
+    // 4. Use the admin client to perform the insert, bypassing RLS.
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SERVICE_ROLE_KEY')!
@@ -61,7 +53,7 @@ serve(async (req) => {
       throw insertError;
     }
 
-    // Return the newly created banner object.
+    // 5. Return the newly created banner object.
     return new Response(JSON.stringify(newBanner), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       status: 200,
