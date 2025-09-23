@@ -4,12 +4,9 @@
 import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Trash2, Edit, PlusCircle, Loader2 } from 'lucide-react';
+import { Trash2, Edit, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
@@ -18,11 +15,8 @@ import { supabase } from '@/lib/supabase';
 
 export default function AdminBannerPage() {
     const [banners, setBanners] = useState<Banner[]>([]);
-    const [bannerText, setBannerText] = useState('');
-    const [bannerType, setBannerType] = useState<'info' | 'discount' | 'warning'>('info');
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(true);
-    const [isAdding, setIsAdding] = useState(false);
 
     const fetchBanners = async () => {
         setIsLoading(true);
@@ -38,14 +32,6 @@ export default function AdminBannerPage() {
     useEffect(() => {
         fetchBanners();
     }, []);
-
-    const handleAddBanner = async () => {
-        toast({
-            title: "Feature Disabled",
-            description: "Adding new banners is temporarily disabled for debugging.",
-            variant: "destructive"
-        });
-    };
     
     const handleDeleteBanner = async (id: number) => {
         const originalBanners = banners;
@@ -89,49 +75,13 @@ export default function AdminBannerPage() {
         <div className="space-y-6">
             <div>
                 <h2 className="text-2xl font-bold tracking-tight">Banner Management</h2>
-                <p className="text-muted-foreground">Create and manage sitewide announcement banners.</p>
+                <p className="text-muted-foreground">Manage sitewide announcement banners.</p>
             </div>
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Create New Banner</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="md:col-span-2 space-y-2">
-                            <Label htmlFor="banner-text">Banner Text</Label>
-                            <Input
-                                id="banner-text"
-                                placeholder="e.g., Special discount this weekend!"
-                                value={bannerText}
-                                onChange={(e) => setBannerText(e.target.value)}
-                                disabled={true}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="banner-type">Banner Type</Label>
-                             <Select onValueChange={(value: 'info' | 'discount' | 'warning') => setBannerType(value)} defaultValue={bannerType} disabled={true}>
-                                <SelectTrigger id="banner-type">
-                                    <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="info">Info</SelectItem>
-                                    <SelectItem value="discount">Discount</SelectItem>
-                                    <SelectItem value="warning">Warning</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                    </div>
-                     <Button onClick={handleAddBanner} className="mt-4" disabled={true}>
-                        Add Banner
-                    </Button>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
                     <CardTitle>Current Banners</CardTitle>
-                    <CardDescription>Manage your existing banners here. Multiple active banners will rotate.</CardDescription>
+                    <CardDescription>Manage your existing banners here. You can activate or deactivate them. Multiple active banners will rotate on the website.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -186,7 +136,7 @@ export default function AdminBannerPage() {
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={4} className="text-center">
-                                        No banners found.
+                                        No banners found. Add banners directly in the Supabase table.
                                     </TableCell>
                                 </TableRow>
                             )}
