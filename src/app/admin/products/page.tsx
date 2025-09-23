@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger, DialogClose } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuCheckboxItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,8 +33,8 @@ type Product = {
 const emptyProduct: Omit<Product, 'id'> = {
     name: '',
     price: 0,
-    image_url: '',
-    ai_hint: '',
+    image_url: 'https://picsum.photos/seed/placeholder/64/64',
+    ai_hint: 'product image',
     href: '',
     category: 'PC',
     status: 'Draft',
@@ -64,7 +64,7 @@ export default function AdminProductsPage() {
         if (error) {
             toast({ title: "Error fetching products", description: error.message, variant: "destructive" });
         } else {
-            setProducts(data);
+            setProducts(data || []);
         }
         setLoading(false);
     };
@@ -117,14 +117,13 @@ export default function AdminProductsPage() {
             status: currentProduct.status,
             stock: currentProduct.stock,
             description: currentProduct.description,
-            // Keep existing image if not changed
-            image_url: currentProduct.image_url || 'https://picsum.photos/64/64',
+            image_url: currentProduct.image_url || 'https://picsum.photos/seed/placeholder/64/64',
             ai_hint: currentProduct.ai_hint || 'product image',
             href: currentProduct.href || `/products/${currentProduct.name?.toLowerCase().replace(/\s+/g, '-')}`
         };
 
         let error;
-        if (currentProduct.id) {
+        if ('id' in currentProduct && currentProduct.id) {
             // Update
             const { error: updateError } = await supabase.from('products').update(productData).eq('id', currentProduct.id);
             error = updateError;
@@ -139,7 +138,7 @@ export default function AdminProductsPage() {
         } else {
             toast({ title: `Product ${currentProduct.id ? 'Updated' : 'Created'}`, description: `"${productData.name}" has been saved.` });
             setDialogOpen(false);
-            fetchProducts(); // Re-fetch to get the latest data
+            fetchProducts();
         }
         setIsSubmitting(false);
     };
@@ -157,6 +156,10 @@ export default function AdminProductsPage() {
     }, [products, statusFilter]);
     
     const handleExport = () => {
+        if (filteredProducts.length === 0) {
+            toast({ title: "No products to export", description: "Filter results in products to export."});
+            return;
+        }
         const csvContent = [
             "ID,Name,Status,Category,Stock,Price",
             ...filteredProducts.map(p => `${p.id},"${p.name}",${p.status},${p.category},${p.stock},${p.price}`)
@@ -262,29 +265,30 @@ export default function AdminProductsPage() {
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                 <DialogContent className="sm:max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>{currentProduct?.id ? 'Edit Product' : 'Add New Product'}</DialogTitle>
+                        <DialogTitle>{currentProduct && 'id' in currentProduct ? 'Edit Product' : 'Add New Product'}</DialogTitle>
                         <DialogDescription>Fill in the details for the product below.</DialogDescription>
                     </DialogHeader>
+                    {currentProduct && (
                     <div className="grid gap-4 py-4">
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="name" className="text-right">Name</Label>
-                            <Input id="name" value={currentProduct?.name || ''} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
+                            <Input id="name" value={currentProduct.name || ''} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
                         </div>
                          <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="description" className="text-right">Description</Label>
-                            <Textarea id="description" value={currentProduct?.description || ''} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
+                            <Textarea id="description" value={currentProduct.description || ''} onChange={(e) => setCurrentProduct({...currentProduct, description: e.target.value})} className="col-span-3" />
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="price" className="text-right">Price</Label>
-                            <Input id="price" type="number" value={currentProduct?.price || 0} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value) || 0})} className="col-span-3" />
+                            <Input id="price" type="number" value={currentProduct.price || 0} onChange={(e) => setCurrentProduct({...currentProduct, price: parseFloat(e.target.value) || 0})} className="col-span-3" />
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="stock" className="text-right">Stock</Label>
-                            <Input id="stock" type="number" value={currentProduct?.stock || 0} onChange={(e) => setCurrentProduct({...currentProduct, stock: parseInt(e.target.value) || 0})} className="col-span-3" />
+                            <Input id="stock" type="number" value={currentProduct.stock || 0} onChange={(e) => setCurrentProduct({...currentProduct, stock: parseInt(e.target.value) || 0})} className="col-span-3" />
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="category" className="text-right">Category</Label>
-                            <Select value={currentProduct?.category} onValueChange={(value: Product['category']) => setCurrentProduct({...currentProduct, category: value})}>
+                            <Select value={currentProduct.category} onValueChange={(value: Product['category']) => setCurrentProduct({...currentProduct, category: value})}>
                                 <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a category" /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="PC">PC</SelectItem>
@@ -295,7 +299,7 @@ export default function AdminProductsPage() {
                         </div>
                          <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="status" className="text-right">Status</Label>
-                            <Select value={currentProduct?.status} onValueChange={(value: Product['status']) => setCurrentProduct({...currentProduct, status: value})}>
+                            <Select value={currentProduct.status} onValueChange={(value: Product['status']) => setCurrentProduct({...currentProduct, status: value})}>
                                 <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a status" /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="Active">Active</SelectItem>
@@ -304,6 +308,7 @@ export default function AdminProductsPage() {
                             </Select>
                         </div>
                     </div>
+                    )}
                     <DialogFooter>
                         <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
                         <Button onClick={handleSave} disabled={isSubmitting}>
