@@ -1,3 +1,4 @@
+
 // src/app/admin/reports/page.tsx
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -32,38 +33,14 @@ export default function AdminReportsPage() {
     const fetchReports = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase
-                .from('reports')
-                .select(`
-                    id,
-                    subject,
-                    description,
-                    created_at,
-                    status,
-                    user_id,
-                    profiles ( full_name, avatar_url ),
-                    users:auth_users ( email )
-                `)
-                .order('created_at', { ascending: false });
+            const { data, error } = await supabase.rpc('get_reports_with_user_details');
 
             if (error) {
                 throw error;
             }
+            
+            setReports(data as Report[]);
 
-            // Transform data to match the Report type
-            const formattedData = data.map((report: any) => ({
-                id: report.id,
-                subject: report.subject,
-                description: report.description,
-                created_at: report.created_at,
-                status: report.status,
-                user_id: report.user_id,
-                user_full_name: report.profiles?.full_name,
-                user_avatar_url: report.profiles?.avatar_url,
-                user_email: report.users?.email,
-            }));
-
-            setReports(formattedData);
         } catch (error: any) {
             console.error('Error fetching reports:', error);
             toast({
