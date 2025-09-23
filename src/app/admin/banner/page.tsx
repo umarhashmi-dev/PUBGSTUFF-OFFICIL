@@ -52,10 +52,10 @@ export default function AdminBannerPage() {
                 headers: {
                     'Authorization': `Bearer ${session.access_token}`,
                 },
-                body: JSON.stringify({
+                body: {
                     text: newBannerText,
                     type: newBannerType,
-                }),
+                },
             });
 
             if (error) {
