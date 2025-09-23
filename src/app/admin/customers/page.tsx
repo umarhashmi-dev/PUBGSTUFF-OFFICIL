@@ -50,9 +50,7 @@ export default function AdminCustomersPage() {
         const fetchCustomers = async () => {
             setLoading(true);
             
-            const { data: usersData, error: usersError } = await supabase
-                .from('user_details')
-                .select('*');
+            const { data: usersData, error: usersError } = await supabase.rpc('get_all_user_details');
 
             if (usersError) {
                 toast({ title: "Error fetching customers", description: usersError.message, variant: "destructive" });
