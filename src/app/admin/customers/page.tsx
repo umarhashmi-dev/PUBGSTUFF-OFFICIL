@@ -1,3 +1,4 @@
+
 // src/app/admin/customers/page.tsx
 'use client';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -66,7 +67,7 @@ export default function AdminCustomersPage() {
                 toast({ title: "Error fetching orders", description: ordersError.message, variant: "destructive" });
             }
 
-            const customersWithOrders = usersData.map(user => {
+            const customersWithOrders = usersData.map((user: any) => {
                 const userOrders = ordersData?.filter(order => order.user_id === user.id) || [];
                 const totalSpent = userOrders.reduce((acc, order) => acc + (order.amount || 0), 0);
                 return {
