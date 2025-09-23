@@ -23,10 +23,10 @@ export const BannerProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchBanners = async () => {
       try {
+        // The RLS policy now handles filtering for active banners for non-admin users.
         const { data, error } = await supabase
           .from('banners')
-          .select('*')
-          .eq('active', true);
+          .select('*');
         
         if (error) throw error;
         
