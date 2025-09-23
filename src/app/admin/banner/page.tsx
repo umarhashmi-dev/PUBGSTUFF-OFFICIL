@@ -53,6 +53,7 @@ export default function AdminBannerPage() {
         try {
             const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
             if (sessionError || !sessionData.session) {
+                // This will be caught by the function, but it's good practice to check client-side too.
                 throw new Error("You must be logged in to create a banner.");
             }
 
@@ -64,22 +65,27 @@ export default function AdminBannerPage() {
             });
 
             if (error) {
+                // This will catch errors from the function invocation itself (e.g., network issues)
+                // or errors thrown by the function.
                 throw error;
             }
 
+            // The function returns the newly created banner object on success.
             if (data) {
+                // Add the new banner to the top of the list for immediate UI update.
                 setBanners(prevBanners => [data, ...prevBanners]);
-                setBannerText('');
+                setBannerText(''); // Reset input field
                 toast({
                     title: "Banner Added",
                     description: "The new banner has been successfully created.",
                 });
             } else {
+                // Fallback in case the function doesn't return data as expected.
                 throw new Error("Function did not return the new banner.");
             }
 
         } catch (error: any) {
-             const errorMessage = error.message || "An unknown error occurred.";
+             const errorMessage = error.message || (error.context?.error_description) || "An unknown error occurred.";
              toast({ title: "Error", description: `Could not add banner: ${errorMessage}`, variant: "destructive" });
         } finally {
             setIsAdding(false);
