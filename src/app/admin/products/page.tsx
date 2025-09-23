@@ -3,33 +3,52 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { allProducts, Product } from "@/lib/products";
-import { Edit, MoreHorizontal, PlusCircle, Trash, Eye, EyeOff, ListFilter, File } from "lucide-react";
+import { Edit, MoreHorizontal, PlusCircle, Trash, Eye, EyeOff, ListFilter, File, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator, DropdownMenuCheckboxItem, DropdownMenuLabel } from "@/components/ui/dropdown-menu";
 import { useCurrency } from "@/hooks/use-currency";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase";
+import { useToast } from "@/hooks/use-toast";
 
-type ProductWithStatus = Product & {
+type Product = {
+    id: number;
+    name: string;
+    price: number;
+    image_url: string;
+    ai_hint: string;
+    href: string;
+    category: 'PC' | 'iOS' | 'Android';
     status: 'Active' | 'Draft';
     stock: number;
 };
 
 export default function AdminProductsPage() {
     const { formatPrice } = useCurrency();
-    const [productsWithStatus, setProductsWithStatus] = React.useState<ProductWithStatus[]>([]);
+    const { toast } = useToast();
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    React.useEffect(() => {
-        // Generate status and stock on the client-side to avoid hydration errors
-        const products = allProducts.map(product => ({
-            ...product,
-            status: Math.random() > 0.3 ? 'Active' : 'Draft',
-            stock: Math.floor(Math.random() * 100),
-        }));
-        setProductsWithStatus(products);
-    }, []);
+    useEffect(() => {
+        const fetchProducts = async () => {
+            setLoading(true);
+            const { data, error } = await supabase
+                .from('products')
+                .select('*')
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                toast({ title: "Error fetching products", description: error.message, variant: "destructive" });
+            } else {
+                setProducts(data);
+            }
+            setLoading(false);
+        };
+
+        fetchProducts();
+    }, [toast]);
 
     return (
         <Tabs defaultValue="all">
@@ -104,16 +123,22 @@ export default function AdminProductsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {productsWithStatus.length > 0 ? productsWithStatus.map((product) => (
+                                {loading ? (
+                                     <TableRow>
+                                        <TableCell colSpan={7} className="text-center py-10">
+                                            <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
+                                        </TableCell>
+                                    </TableRow>
+                                ) : products.length > 0 ? products.map((product) => (
                                     <TableRow key={product.id}>
                                         <TableCell className="hidden sm:table-cell">
                                             <Image
                                                 alt={product.name}
                                                 className="aspect-square rounded-md object-cover"
                                                 height="64"
-                                                src={product.imageUrl}
+                                                src={product.image_url || 'https://picsum.photos/64/64'}
                                                 width="64"
-                                                data-ai-hint={product.aiHint}
+                                                data-ai-hint={product.ai_hint}
                                             />
                                         </TableCell>
                                         <TableCell className="font-medium">{product.name}</TableCell>
@@ -160,7 +185,7 @@ export default function AdminProductsPage() {
                                     </TableRow>
                                 )) : (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="text-center">Loading products...</TableCell>
+                                        <TableCell colSpan={7} className="text-center">No products found.</TableCell>
                                     </TableRow>
                                 )}
                             </TableBody>
@@ -168,7 +193,7 @@ export default function AdminProductsPage() {
                     </CardContent>
                     <CardFooter>
                         <div className="text-xs text-muted-foreground">
-                            Showing <strong>1-10</strong> of <strong>{productsWithStatus.length}</strong> products
+                            Showing <strong>1-10</strong> of <strong>{products.length}</strong> products
                         </div>
                     </CardFooter>
                 </Card>
