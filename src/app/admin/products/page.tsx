@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Edit, MoreHorizontal, PlusCircle, Trash, EyeOff, ListFilter, File, Loader2 } from "lucide-react";
+import { Edit, MoreHorizontal, PlusCircle, Trash, EyeOff, ListFilter, File, Loader2, UploadCloud } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { useCurrency } from "@/hooks/use-currency";
@@ -52,6 +52,7 @@ export default function AdminProductsPage() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [currentProduct, setCurrentProduct] = useState<Partial<Product> | null>(null);
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [productToDelete, setProductToDelete] = useState<Product | null>(null);
     const [statusFilter, setStatusFilter] = useState<('Active' | 'Draft')[]>(['Active', 'Draft']);
@@ -77,6 +78,7 @@ export default function AdminProductsPage() {
 
     const handleAddNew = () => {
         setCurrentProduct(emptyProduct);
+        setSelectedFile(null);
         setDialogOpen(true);
     };
 
@@ -86,6 +88,7 @@ export default function AdminProductsPage() {
             features.push('');
         }
         setCurrentProduct({ ...product, features });
+        setSelectedFile(null);
         setDialogOpen(true);
     };
     
@@ -124,6 +127,27 @@ export default function AdminProductsPage() {
         if (!currentProduct) return;
         setIsSubmitting(true);
 
+        let imageUrl = currentProduct.image_url || 'https://picsum.photos/seed/placeholder/64/64';
+
+        if (selectedFile) {
+            const fileExt = selectedFile.name.split('.').pop();
+            const fileName = `${Date.now()}.${fileExt}`;
+            const filePath = `${fileName}`;
+            
+            const { error: uploadError } = await supabase.storage
+                .from('product-images')
+                .upload(filePath, selectedFile);
+
+            if (uploadError) {
+                toast({ title: "Image Upload Error", description: uploadError.message, variant: "destructive" });
+                setIsSubmitting(false);
+                return;
+            }
+
+            const { data } = supabase.storage.from('product-images').getPublicUrl(filePath);
+            imageUrl = data.publicUrl;
+        }
+
         const productData = {
             name: currentProduct.name,
             price: currentProduct.price,
@@ -131,7 +155,7 @@ export default function AdminProductsPage() {
             status: currentProduct.status,
             stock: currentProduct.stock,
             description: currentProduct.description,
-            image_url: currentProduct.image_url || 'https://picsum.photos/seed/placeholder/64/64',
+            image_url: imageUrl,
             ai_hint: currentProduct.ai_hint || 'product image',
             href: currentProduct.href || `/products/${currentProduct.name?.toLowerCase().replace(/\s+/g, '-')}`,
             features: currentProduct.features?.filter(f => f.trim() !== ''),
@@ -139,11 +163,9 @@ export default function AdminProductsPage() {
 
         let error;
         if ('id' in currentProduct && currentProduct.id) {
-            // Update
             const { error: updateError } = await supabase.from('products').update(productData).eq('id', currentProduct.id);
             error = updateError;
         } else {
-            // Create
             const { error: insertError } = await supabase.from('products').insert(productData);
             error = insertError;
         }
@@ -276,7 +298,6 @@ export default function AdminProductsPage() {
                 </CardFooter>
             </Card>
 
-            {/* Add/Edit Product Dialog */}
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
                 <DialogContent className="sm:max-w-2xl">
                     <DialogHeader>
@@ -289,9 +310,18 @@ export default function AdminProductsPage() {
                             <Label htmlFor="name" className="text-right">Name</Label>
                             <Input id="name" value={currentProduct.name || ''} onChange={(e) => setCurrentProduct({...currentProduct, name: e.target.value})} className="col-span-3" />
                         </div>
-                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="image_url" className="text-right">Image URL</Label>
-                            <Input id="image_url" value={currentProduct.image_url || ''} onChange={(e) => setCurrentProduct({...currentProduct, image_url: e.target.value})} className="col-span-3" />
+                         <div className="grid grid-cols-4 items-start gap-4">
+                            <Label htmlFor="image_url" className="text-right pt-2">Image</Label>
+                            <div className="col-span-3">
+                                <label htmlFor="photo-upload" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <UploadCloud className="w-8 h-8 mb-2 text-gray-500" />
+                                        <p className="mb-1 text-sm text-gray-500 font-semibold">{selectedFile ? selectedFile.name : "Click to upload or drag and drop"}</p>
+                                        <p className="text-xs text-gray-500">PNG or JPG (max. 2MB)</p>
+                                    </div>
+                                    <input id="photo-upload" type="file" className="hidden" onChange={(e) => setSelectedFile(e.target.files?.[0] || null)} accept="image/png, image/jpeg" />
+                                </label>
+                            </div>
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="price" className="text-right">Price</Label>
@@ -351,7 +381,6 @@ export default function AdminProductsPage() {
                 </DialogContent>
             </Dialog>
 
-            {/* Delete Confirmation Dialog */}
             <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
                 <DialogContent>
                     <DialogHeader>
