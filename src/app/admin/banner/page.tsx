@@ -58,7 +58,7 @@ export default function AdminBannerPage() {
         if (error) {
             toast({ title: "Error", description: `Could not add banner: ${error.message}`, variant: "destructive" });
         } else {
-            setBanners([data, ...banners]);
+            setBanners(prevBanners => [data, ...prevBanners]);
             setBannerText('');
             toast({
                 title: "Banner Added",
