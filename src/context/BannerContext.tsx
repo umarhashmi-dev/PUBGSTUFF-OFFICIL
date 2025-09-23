@@ -23,7 +23,9 @@ export const BannerProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchBanners = async () => {
       try {
-        // The RLS policy now handles filtering for active banners for non-admin users.
+        // RLS policy filters for active banners for non-admin users.
+        // We use the main supabase client which will use the user's session if available
+        // or the anon key if not.
         const { data, error } = await supabase
           .from('banners')
           .select('*');
@@ -39,7 +41,6 @@ export const BannerProvider = ({ children }: { children: ReactNode }) => {
     
     fetchBanners();
 
-    // Set up a real-time subscription
     const channel = supabase.channel('realtime-banners')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, (payload) => {
         fetchBanners(); // Refetch on any change
