@@ -2,13 +2,7 @@
 "use client";
 
 import React, { createContext, useState, ReactNode, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
-
-// Create a separate client for public banner fetching using the anon key
-const supabaseAnon = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { supabase } from '@/lib/supabase';
 
 export interface Banner {
   id: number;
@@ -26,37 +20,10 @@ export const BannerContext = createContext<BannerContextType | undefined>(undefi
 export const BannerProvider = ({ children }: { children: ReactNode }) => {
   const [banners, setBanners] = useState<Banner[]>([]);
 
-  useEffect(() => {
-    const fetchBanners = async () => {
-      try {
-        // Use the dedicated anon client to bypass user-specific RLS for public data
-        const { data, error } = await supabaseAnon
-          .from('banners')
-          .select('*')
-          .eq('active', true); // We only want to show active banners publicly
-        
-        if (error) throw error;
-        
-        setBanners(data || []);
-      } catch (error) {
-        console.error("Failed to load banners from Supabase", error);
-        setBanners([]);
-      }
-    };
-    
-    fetchBanners();
-
-    const channel = supabaseAnon.channel('realtime-banners')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, (payload) => {
-        fetchBanners(); // Refetch on any change to ensure consistency
-      })
-      .subscribe();
-
-    return () => {
-        supabaseAnon.removeChannel(channel);
-    };
-  }, []);
-
+  // This context is now simplified and may not be strictly necessary,
+  // but we'll keep it in case we need to share banner state more broadly later.
+  // The primary fetching logic is moved to the Header component.
+  
   return (
     <BannerContext.Provider value={{ banners }}>
       {children}

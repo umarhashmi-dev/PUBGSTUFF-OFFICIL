@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { useBanner } from "@/hooks/use-banner";
+import type { Banner } from "@/context/BannerContext";
 
 const pageLinks = [
     {
@@ -155,36 +155,48 @@ const productLinks = [
 ]
 
 const ActiveBanners = () => {
-    const { banners } = useBanner();
+    const [banners, setBanners] = React.useState<Banner[]>([]);
     const [currentIndex, setCurrentIndex] = React.useState(0);
     const [isVisible, setIsVisible] = React.useState(true);
-    const activeBanners = banners.filter(b => b.active);
 
     React.useEffect(() => {
-        if (activeBanners.length > 1) {
-            const interval = setInterval(() => {
-                setCurrentIndex(prevIndex => (prevIndex + 1) % activeBanners.length);
-            }, 5000); // 5 seconds
+        const fetchBanners = async () => {
+            const { data, error } = await supabase.from('banners').select('*').eq('active', true);
+            if (error) {
+                console.error("Failed to load banners from Supabase", error);
+                setBanners([]);
+            } else {
+                setBanners(data || []);
+            }
+        };
 
+        fetchBanners();
+
+        const channel = supabase.channel('realtime-banners-public')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, () => {
+                fetchBanners();
+            })
+            .subscribe();
+
+        return () => {
+            supabase.removeChannel(channel);
+        };
+    }, []);
+
+    React.useEffect(() => {
+        if (banners.length > 1) {
+            const interval = setInterval(() => {
+                setCurrentIndex(prevIndex => (prevIndex + 1) % banners.length);
+            }, 5000);
             return () => clearInterval(interval);
         }
-    }, [activeBanners.length]);
+    }, [banners.length]);
     
-    const handleClose = () => {
-        setIsVisible(false);
-    }
+    const handleClose = () => setIsVisible(false);
 
-    if (activeBanners.length === 0 || !isVisible) {
-        return null;
-    }
+    if (banners.length === 0 || !isVisible) return null;
 
-    const currentBanner = activeBanners[currentIndex];
-    
-     const bannerClasses = {
-        info: 'border-blue-500 text-blue-500',
-        discount: 'border-green-500 text-green-500',
-        warning: 'border-yellow-500 text-yellow-500',
-    };
+    const currentBanner = banners[currentIndex];
     
     return (
         <AnimatePresence>

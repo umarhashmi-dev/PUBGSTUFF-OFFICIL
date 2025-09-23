@@ -1,3 +1,4 @@
+
 // src/app/admin/banner/page.tsx
 'use client';
 import React, { useState, useEffect } from 'react';
@@ -13,7 +14,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { Banner } from '@/context/BannerContext';
-import { Skeleton } from '@/components/ui/skeleton';
 import { supabase } from '@/lib/supabase';
 
 export default function AdminBannerPage() {
@@ -47,29 +47,37 @@ export default function AdminBannerPage() {
             });
             return;
         }
-        const { error } = await supabase
+
+        const newBannerData = { text: bannerText, type: bannerType, active: true };
+        const { data, error } = await supabase
             .from('banners')
-            .insert({ text: bannerText, type: bannerType, active: true });
+            .insert(newBannerData)
+            .select()
+            .single();
         
         if (error) {
             toast({ title: "Error", description: "Could not add banner.", variant: "destructive" });
         } else {
+            setBanners([data, ...banners]);
             setBannerText('');
             toast({
                 title: "Banner Added",
                 description: "The new banner has been successfully created.",
             });
-            fetchBanners(); // Refresh list
         }
     };
     
     const handleDeleteBanner = async (id: number) => {
+        const originalBanners = banners;
+        setBanners(banners.filter(b => b.id !== id));
+        
         const { error } = await supabase.from('banners').delete().eq('id', id);
+        
         if (error) {
             toast({ title: "Error", description: "Could not delete banner.", variant: "destructive" });
+            setBanners(originalBanners);
         } else {
             toast({ title: "Banner Deleted", variant: "destructive" });
-            fetchBanners(); // Refresh list
         }
     };
 
@@ -77,19 +85,23 @@ export default function AdminBannerPage() {
         const banner = banners.find(b => b.id === id);
         if (!banner) return;
 
+        const originalBanners = banners;
+        const newStatus = !banner.active;
+        setBanners(banners.map(b => b.id === id ? { ...b, active: newStatus } : b));
+        
         const { error } = await supabase
             .from('banners')
-            .update({ active: !banner.active })
+            .update({ active: newStatus })
             .eq('id', id);
 
         if (error) {
             toast({ title: "Error", description: "Could not update status.", variant: "destructive" });
+            setBanners(originalBanners);
         } else {
              toast({
                 title: "Status Updated",
                 description: `Banner status has been changed.`,
             });
-            fetchBanners(); // Refresh list
         }
     };
 
