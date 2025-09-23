@@ -8,21 +8,6 @@ serve(async (req) => {
   }
 
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
-    );
-
-    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
-    if (userError) throw userError;
-    if (!user) {
-        return new Response(JSON.stringify({ error: "You must be logged in to create a banner." }), {
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 401,
-        });
-    }
-
     const { text, type } = await req.json();
     if (!text || !type) {
       return new Response(JSON.stringify({ error: 'Missing required fields: text and type are required.' }), {
@@ -42,7 +27,7 @@ serve(async (req) => {
       .insert({
         text,
         type,
-        active: true,
+        active: true, // Banners are active by default
       })
       .select()
       .single();
