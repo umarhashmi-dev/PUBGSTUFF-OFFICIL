@@ -19,9 +19,10 @@ type Report = {
   created_at: string;
   status: 'New' | 'In Progress' | 'Resolved';
   user_id: string;
-  user_full_name: string | null;
-  user_avatar_url: string | null;
-  user_email: string | null;
+  profiles: {
+    full_name: string | null;
+    avatar_url: string | null;
+  } | null;
 };
 
 export default function AdminReportsPage() {
@@ -32,7 +33,16 @@ export default function AdminReportsPage() {
     const fetchReports = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase.rpc('get_reports_with_user_details');
+            const { data, error } = await supabase
+                .from('reports')
+                .select(`
+                    *,
+                    profiles (
+                        full_name,
+                        avatar_url
+                    )
+                `)
+                .order('created_at', { ascending: false });
 
             if (error) {
                 throw error;
@@ -138,9 +148,8 @@ export default function AdminReportsPage() {
                                 </TableRow>
                             ) : reports.length > 0 ? (
                                 reports.map((report) => {
-                                    const userFullName = report.user_full_name;
-                                    const userAvatarUrl = report.user_avatar_url;
-                                    const userEmail = report.user_email;
+                                    const userFullName = report.profiles?.full_name;
+                                    const userAvatarUrl = report.profiles?.avatar_url;
                                     
                                     return (
                                         <TableRow key={report.id}>
@@ -148,11 +157,10 @@ export default function AdminReportsPage() {
                                                 <div className="flex items-center gap-3">
                                                     <Avatar className="hidden h-9 w-9 sm:flex">
                                                         <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} data-ai-hint="person portrait" />
-                                                        <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                        <AvatarFallback>{userFullName?.charAt(0) ?? 'U'}</AvatarFallback>
                                                     </Avatar>
                                                     <div>
                                                         <p className="font-medium">{userFullName ?? 'N/A'}</p>
-                                                        <p className="text-xs text-muted-foreground">{userEmail ?? 'No Email'}</p>
                                                     </div>
                                                 </div>
                                             </TableCell>
@@ -215,11 +223,10 @@ export default function AdminReportsPage() {
                                                             <div className="flex items-center gap-4">
                                                                 <Avatar>
                                                                     <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} />
-                                                                    <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                                    <AvatarFallback>{userFullName?.charAt(0) ?? 'U'}</AvatarFallback>
                                                                 </Avatar>
                                                                 <div>
                                                                     <p className="font-semibold">{userFullName}</p>
-                                                                    <p className="text-sm text-muted-foreground">{userEmail}</p>
                                                                 </div>
                                                             </div>
                                                             <div className="text-sm text-muted-foreground">

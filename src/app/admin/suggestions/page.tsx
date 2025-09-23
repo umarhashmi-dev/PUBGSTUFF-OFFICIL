@@ -19,9 +19,10 @@ type Suggestion = {
   created_at: string;
   status: 'New' | 'Under Review' | 'Implemented';
   user_id: string;
-  user_full_name: string | null;
-  user_avatar_url: string | null;
-  user_email: string | null;
+  profiles: {
+    full_name: string | null;
+    avatar_url: string | null;
+  } | null;
 };
 
 export default function AdminSuggestionsPage() {
@@ -32,7 +33,16 @@ export default function AdminSuggestionsPage() {
     const fetchSuggestions = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase.rpc('get_suggestions_with_user_details');
+            const { data, error } = await supabase
+                .from('suggestions')
+                .select(`
+                    *,
+                    profiles (
+                        full_name,
+                        avatar_url
+                    )
+                `)
+                .order('created_at', { ascending: false });
 
             if (error) {
                 throw error;
@@ -136,9 +146,8 @@ export default function AdminSuggestionsPage() {
                                 </TableRow>
                             ) : suggestions.length > 0 ? (
                                 suggestions.map((suggestion) => {
-                                    const userFullName = suggestion.user_full_name;
-                                    const userAvatarUrl = suggestion.user_avatar_url;
-                                    const userEmail = suggestion.user_email;
+                                    const userFullName = suggestion.profiles?.full_name;
+                                    const userAvatarUrl = suggestion.profiles?.avatar_url;
 
                                     return (
                                         <TableRow key={suggestion.id}>
@@ -146,11 +155,10 @@ export default function AdminSuggestionsPage() {
                                                 <div className="flex items-center gap-3">
                                                     <Avatar className="hidden h-9 w-9 sm:flex">
                                                         <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} data-ai-hint="person portrait" />
-                                                        <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                        <AvatarFallback>{userFullName?.charAt(0) ?? 'U'}</AvatarFallback>
                                                     </Avatar>
                                                     <div>
                                                         <p className="font-medium">{userFullName ?? 'N/A'}</p>
-                                                        <p className="text-xs text-muted-foreground">{userEmail ?? 'No Email'}</p>
                                                     </div>
                                                 </div>
                                             </TableCell>
@@ -209,11 +217,10 @@ export default function AdminSuggestionsPage() {
                                                             <div className="flex items-center gap-4">
                                                                 <Avatar>
                                                                     <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} />
-                                                                    <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                                    <AvatarFallback>{userFullName?.charAt(0) ?? 'U'}</AvatarFallback>
                                                                 </Avatar>
                                                                 <div>
                                                                     <p className="font-semibold">{userFullName}</p>
-                                                                    <p className="text-sm text-muted-foreground">{userEmail}</p>
                                                                 </div>
                                                             </div>
                                                             <div className="text-sm text-muted-foreground">

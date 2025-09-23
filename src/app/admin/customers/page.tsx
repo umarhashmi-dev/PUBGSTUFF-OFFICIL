@@ -30,10 +30,12 @@ type Order = {
 
 type Customer = {
     id: string;
-    full_name: string;
     email: string;
-    avatar_url: string;
-    registered_on: string;
+    created_at: string;
+    profiles: {
+        full_name: string;
+        avatar_url: string;
+    } | null;
     orders: Order[];
     total_spent: number;
 };
@@ -50,7 +52,17 @@ export default function AdminCustomersPage() {
         const fetchCustomers = async () => {
             setLoading(true);
             
-            const { data: usersData, error: usersError } = await supabase.rpc('get_all_user_details');
+            const { data: usersData, error: usersError } = await supabase
+                .from('users')
+                .select(`
+                    id,
+                    email,
+                    created_at,
+                    profiles (
+                        full_name,
+                        avatar_url
+                    )
+                `);
 
             if (usersError) {
                 toast({ title: "Error fetching customers", description: usersError.message, variant: "destructive" });
@@ -71,7 +83,7 @@ export default function AdminCustomersPage() {
                 const totalSpent = userOrders.reduce((acc, order) => acc + (order.amount || 0), 0);
                 return {
                     ...user,
-                    orders: userOrders.map(o => ({ ...o, date: o.created_at })), // Alias for compatibility
+                    orders: userOrders.map((o: any) => ({ ...o, date: o.created_at })),
                     total_spent: totalSpent,
                 };
             });
@@ -89,7 +101,7 @@ export default function AdminCustomersPage() {
 
         if (dateRange?.from) {
             filtered = filtered.filter(customer => {
-                const registeredDate = parseISO(customer.registered_on);
+                const registeredDate = parseISO(customer.created_at);
                 const fromDate = dateRange.from!;
                 const toDate = dateRange.to ?? fromDate;
                 return registeredDate >= fromDate && registeredDate <= toDate;
@@ -108,7 +120,7 @@ export default function AdminCustomersPage() {
     const handleExport = () => {
         const csvContent = [
             "Name,Email,Registered On",
-            ...filteredCustomers.map(c => `${c.full_name},${c.email},${new Date(c.registered_on).toLocaleDateString()}`)
+            ...filteredCustomers.map(c => `${c.profiles?.full_name || 'N/A'},${c.email},${new Date(c.created_at).toLocaleDateString()}`)
         ].join("\n");
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -215,18 +227,18 @@ export default function AdminCustomersPage() {
                                         <TableCell>
                                             <div className="flex items-center gap-4">
                                                 <Avatar className="hidden h-9 w-9 sm:flex">
-                                                    <AvatarImage src={customer.avatar_url} alt={customer.full_name} data-ai-hint="person portrait" />
-                                                    <AvatarFallback>{customer.full_name?.charAt(0) || customer.email.charAt(0)}</AvatarFallback>
+                                                    <AvatarImage src={customer.profiles?.avatar_url} alt={customer.profiles?.full_name} data-ai-hint="person portrait" />
+                                                    <AvatarFallback>{customer.profiles?.full_name?.charAt(0) || customer.email.charAt(0)}</AvatarFallback>
                                                 </Avatar>
                                                 <div className="grid gap-1">
-                                                    <p className="text-sm font-medium leading-none">{customer.full_name || 'N/A'}</p>
+                                                    <p className="text-sm font-medium leading-none">{customer.profiles?.full_name || 'N/A'}</p>
                                                     <p className="text-sm text-muted-foreground">{customer.email}</p>
                                                 </div>
                                             </div>
                                         </TableCell>
                                         <TableCell className="hidden sm:table-cell text-center">{customer.orders.length}</TableCell>
                                         <TableCell className="hidden sm:table-cell">{formatPrice(customer.total_spent)}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{format(parseISO(customer.registered_on), "dd LLL, yyyy")}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{format(parseISO(customer.created_at), "dd LLL, yyyy")}</TableCell>
                                         <TableCell>
                                             <Dialog>
                                                 <DropdownMenu>
@@ -260,19 +272,19 @@ export default function AdminCustomersPage() {
                                                     <DialogHeader>
                                                         <DialogTitle>Customer Details</DialogTitle>
                                                         <DialogDescription>
-                                                            Viewing full details for {customer.full_name}.
+                                                            Viewing full details for {customer.profiles?.full_name}.
                                                         </DialogDescription>
                                                     </DialogHeader>
                                                     <div className="grid gap-6 py-4">
                                                         <div className="flex items-center gap-4">
                                                             <Avatar className="h-16 w-16">
-                                                                <AvatarImage src={customer.avatar_url} alt={customer.full_name} />
-                                                                <AvatarFallback>{customer.full_name?.charAt(0) || customer.email.charAt(0)}</AvatarFallback>
+                                                                <AvatarImage src={customer.profiles?.avatar_url} alt={customer.profiles?.full_name} />
+                                                                <AvatarFallback>{customer.profiles?.full_name?.charAt(0) || customer.email.charAt(0)}</AvatarFallback>
                                                             </Avatar>
                                                             <div>
-                                                                <h3 className="font-bold text-lg">{customer.full_name}</h3>
+                                                                <h3 className="font-bold text-lg">{customer.profiles?.full_name}</h3>
                                                                 <p className="text-sm text-muted-foreground">{customer.email}</p>
-                                                                <p className="text-xs text-muted-foreground">Registered on: {format(parseISO(customer.registered_on), "dd LLL, yyyy")}</p>
+                                                                <p className="text-xs text-muted-foreground">Registered on: {format(parseISO(customer.created_at), "dd LLL, yyyy")}</p>
                                                             </div>
                                                         </div>
                                                         <div>
