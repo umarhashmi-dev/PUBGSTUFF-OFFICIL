@@ -1,3 +1,4 @@
+
 // src/app/admin/page.tsx
 'use client';
 
@@ -55,7 +56,7 @@ export default function AdminDashboardPage() {
     
     if (loading) {
         return (
-             <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+             <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Subscriptions</CardTitle>
@@ -74,24 +75,12 @@ export default function AdminDashboardPage() {
                        <Loader2 className="h-6 w-6 animate-spin" />
                     </CardContent>
                 </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-                        <Activity className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">+573</div>
-                         <p className="text-xs text-muted-foreground">
-                            +201 since last hour
-                        </p>
-                    </CardContent>
-                </Card>
             </div>
         )
     }
 
     return (
-        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
@@ -115,18 +104,6 @@ export default function AdminDashboardPage() {
                 <div className="text-2xl font-bold">+{stats?.totalSales}</div>
                 <p className="text-xs text-muted-foreground">
                     +{stats?.newSales} from last month
-                </p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-                <Activity className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                <div className="text-2xl font-bold">+573</div>
-                <p className="text-xs text-muted-foreground">
-                    +201 since last hour
                 </p>
                 </CardContent>
             </Card>
