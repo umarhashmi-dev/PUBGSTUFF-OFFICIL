@@ -67,7 +67,7 @@ export default function AdminBannerPage() {
                 throw new Error(data.error);
             }
 
-            setBanners(prevBanners => [data, ...prevBanners]);
+            setBanners(prevBanners => [data.banner, ...prevBanners]);
             setNewBannerText('');
             setNewBannerType('info');
             toast({ title: "Banner Created", description: "The new banner has been added successfully." });
