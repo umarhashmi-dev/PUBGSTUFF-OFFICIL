@@ -14,12 +14,15 @@ serve(async (req) => {
       throw new Error('Missing required fields: text and type are required.');
     }
 
-    // Create a Supabase client with the Auth context of the logged-in user.
-    // This is for checking if the user is authenticated.
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+        throw new Error("User not authenticated: Missing Authorization header.");
+    }
+    
     const supabaseClient = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
       Deno.env.get('SUPABASE_ANON_KEY') ?? '',
-      { global: { headers: { Authorization: req.headers.get('Authorization')! } } }
+      { global: { headers: { Authorization: authHeader } } }
     );
 
     const { data: { user } } = await supabaseClient.auth.getUser();
@@ -27,7 +30,6 @@ serve(async (req) => {
       throw new Error('User not authenticated.');
     }
     
-    // Create a Supabase client with the service role key to bypass RLS for insertion.
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SERVICE_ROLE_KEY')!
@@ -38,7 +40,7 @@ serve(async (req) => {
       .insert({
         text,
         type,
-        active: true, // Banners are active by default
+        active: true,
       })
       .select()
       .single();

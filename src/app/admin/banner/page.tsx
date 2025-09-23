@@ -51,7 +51,15 @@ export default function AdminBannerPage() {
         setIsAdding(true);
 
         try {
+            const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+            if (sessionError || !sessionData.session) {
+                throw new Error("You must be logged in to create a banner.");
+            }
+
             const { data, error } = await supabase.functions.invoke('create-banner', {
+                headers: {
+                    'Authorization': `Bearer ${sessionData.session.access_token}`
+                },
                 body: { text: bannerText, type: bannerType },
             });
 
@@ -59,7 +67,6 @@ export default function AdminBannerPage() {
                 throw error;
             }
 
-            // The function returns the newly created banner object
             if (data) {
                 setBanners(prevBanners => [data, ...prevBanners]);
                 setBannerText('');
@@ -72,7 +79,8 @@ export default function AdminBannerPage() {
             }
 
         } catch (error: any) {
-             toast({ title: "Error", description: `Could not add banner: ${error.message}`, variant: "destructive" });
+             const errorMessage = error.message || "An unknown error occurred.";
+             toast({ title: "Error", description: `Could not add banner: ${errorMessage}`, variant: "destructive" });
         } finally {
             setIsAdding(false);
         }
