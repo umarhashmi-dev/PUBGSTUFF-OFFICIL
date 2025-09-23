@@ -56,7 +56,7 @@ export default function AdminReportsPage() {
             if (error) {
                 throw error;
             }
-            setReports(data as Report[]);
+            setReports(data as any[] as Report[]);
 
         } catch (error: any) {
             console.error('Error fetching reports:', error);

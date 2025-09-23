@@ -19,9 +19,13 @@ type Suggestion = {
   created_at: string;
   status: 'New' | 'Under Review' | 'Implemented';
   user_id: string;
-  user_full_name: string | null;
-  user_email: string | null;
-  user_avatar_url: string | null;
+  profiles: {
+    full_name: string | null;
+    avatar_url: string | null;
+    users: {
+      email: string | null;
+    } | null;
+  } | null;
 };
 
 export default function AdminSuggestionsPage() {
@@ -32,11 +36,27 @@ export default function AdminSuggestionsPage() {
     const fetchSuggestions = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase.rpc('get_suggestions_with_user_details');
+            const { data, error } = await supabase
+                .from('suggestions')
+                .select(`
+                    id,
+                    title,
+                    details,
+                    created_at,
+                    status,
+                    user_id,
+                    profiles (
+                        full_name,
+                        avatar_url,
+                        users ( email )
+                    )
+                `)
+                .order('created_at', { ascending: false });
+
             if (error) {
                 throw error;
             }
-            setSuggestions(data as Suggestion[]);
+            setSuggestions(data as any[] as Suggestion[]);
         } catch (error: any) {
             console.error('Error fetching suggestions:', error);
             toast({
@@ -134,96 +154,102 @@ export default function AdminSuggestionsPage() {
                                     </TableCell>
                                 </TableRow>
                             ) : suggestions.length > 0 ? (
-                                suggestions.map((suggestion) => (
-                                    <TableRow key={suggestion.id}>
-                                        <TableCell>
-                                            <div className="flex items-center gap-3">
-                                                <Avatar className="hidden h-9 w-9 sm:flex">
-                                                    <AvatarImage src={suggestion.user_avatar_url ?? undefined} alt={suggestion.user_full_name ?? ''} data-ai-hint="person portrait" />
-                                                    <AvatarFallback>{suggestion.user_full_name?.charAt(0) ?? suggestion.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
-                                                </Avatar>
-                                                <div>
-                                                    <p className="font-medium">{suggestion.user_full_name ?? 'N/A'}</p>
-                                                    <p className="text-xs text-muted-foreground">{suggestion.user_email ?? 'No Email'}</p>
+                                suggestions.map((suggestion) => {
+                                    const userFullName = suggestion.profiles?.full_name;
+                                    const userAvatarUrl = suggestion.profiles?.avatar_url;
+                                    const userEmail = suggestion.profiles?.users?.email;
+
+                                    return (
+                                        <TableRow key={suggestion.id}>
+                                            <TableCell>
+                                                <div className="flex items-center gap-3">
+                                                    <Avatar className="hidden h-9 w-9 sm:flex">
+                                                        <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} data-ai-hint="person portrait" />
+                                                        <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                    </Avatar>
+                                                    <div>
+                                                        <p className="font-medium">{userFullName ?? 'N/A'}</p>
+                                                        <p className="text-xs text-muted-foreground">{userEmail ?? 'No Email'}</p>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="font-medium max-w-xs truncate">{suggestion.title}</TableCell>
-                                        <TableCell className="hidden md:table-cell">{new Date(suggestion.created_at).toLocaleDateString()}</TableCell>
-                                        <TableCell className="hidden sm:table-cell">
-                                            <Badge variant={
-                                                suggestion.status === 'Implemented' ? 'default' : suggestion.status === 'Under Review' ? 'secondary' : 'destructive'
-                                            } className={
-                                                suggestion.status === 'Implemented' ? 'bg-green-100 text-green-800' : suggestion.status === 'Under Review' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'
-                                            }>
-                                                {suggestion.status}
-                                            </Badge>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Dialog>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button aria-haspopup="true" size="icon" variant="ghost">
-                                                            <MoreHorizontal className="h-4 w-4" />
-                                                            <span className="sr-only">Toggle menu</span>
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                        <DialogTrigger asChild>
-                                                            <DropdownMenuItem>
-                                                                <Eye className="mr-2 h-4 w-4" />
-                                                                View Details
+                                            </TableCell>
+                                            <TableCell className="font-medium max-w-xs truncate">{suggestion.title}</TableCell>
+                                            <TableCell className="hidden md:table-cell">{new Date(suggestion.created_at).toLocaleDateString()}</TableCell>
+                                            <TableCell className="hidden sm:table-cell">
+                                                <Badge variant={
+                                                    suggestion.status === 'Implemented' ? 'default' : suggestion.status === 'Under Review' ? 'secondary' : 'destructive'
+                                                } className={
+                                                    suggestion.status === 'Implemented' ? 'bg-green-100 text-green-800' : suggestion.status === 'Under Review' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'
+                                                }>
+                                                    {suggestion.status}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Dialog>
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                                                                <MoreHorizontal className="h-4 w-4" />
+                                                                <span className="sr-only">Toggle menu</span>
+                                                            </Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="end">
+                                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                            <DialogTrigger asChild>
+                                                                <DropdownMenuItem>
+                                                                    <Eye className="mr-2 h-4 w-4" />
+                                                                    View Details
+                                                                </DropdownMenuItem>
+                                                            </DialogTrigger>
+                                                            <DropdownMenuSeparator />
+                                                            <DropdownMenuItem onClick={() => handleStatusChange(suggestion.id, 'Under Review')}>
+                                                                <Pencil className="mr-2 h-4 w-4" />
+                                                                Under Review
                                                             </DropdownMenuItem>
-                                                        </DialogTrigger>
-                                                        <DropdownMenuSeparator />
-                                                        <DropdownMenuItem onClick={() => handleStatusChange(suggestion.id, 'Under Review')}>
-                                                            <Pencil className="mr-2 h-4 w-4" />
-                                                            Under Review
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem onClick={() => handleStatusChange(suggestion.id, 'Implemented')}>
-                                                            <CheckCircle className="mr-2 h-4 w-4" />
-                                                            Implemented
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuSeparator />
-                                                        <DropdownMenuItem className="text-red-600" onClick={() => handleDelete(suggestion.id)}>
-                                                            <Trash2 className="mr-2 h-4 w-4" />
-                                                            Delete
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                                <DialogContent>
-                                                    <DialogHeader>
-                                                        <DialogTitle>{suggestion.title}</DialogTitle>
-                                                        <DialogDescription>
-                                                            Full suggestion details from {suggestion.user_full_name}.
-                                                        </DialogDescription>
-                                                    </DialogHeader>
-                                                    <div className="py-4 space-y-4">
-                                                        <div className="flex items-center gap-4">
-                                                            <Avatar>
-                                                                <AvatarImage src={suggestion.user_avatar_url ?? undefined} alt={suggestion.user_full_name ?? ''} />
-                                                                <AvatarFallback>{suggestion.user_full_name?.charAt(0) ?? suggestion.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
-                                                            </Avatar>
-                                                            <div>
-                                                                <p className="font-semibold">{suggestion.user_full_name}</p>
-                                                                <p className="text-sm text-muted-foreground">{suggestion.user_email}</p>
+                                                            <DropdownMenuItem onClick={() => handleStatusChange(suggestion.id, 'Implemented')}>
+                                                                <CheckCircle className="mr-2 h-4 w-4" />
+                                                                Implemented
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuSeparator />
+                                                            <DropdownMenuItem className="text-red-600" onClick={() => handleDelete(suggestion.id)}>
+                                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                                Delete
+                                                            </DropdownMenuItem>
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                    <DialogContent>
+                                                        <DialogHeader>
+                                                            <DialogTitle>{suggestion.title}</DialogTitle>
+                                                            <DialogDescription>
+                                                                Full suggestion details from {userFullName}.
+                                                            </DialogDescription>
+                                                        </DialogHeader>
+                                                        <div className="py-4 space-y-4">
+                                                            <div className="flex items-center gap-4">
+                                                                <Avatar>
+                                                                    <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} />
+                                                                    <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                                </Avatar>
+                                                                <div>
+                                                                    <p className="font-semibold">{userFullName}</p>
+                                                                    <p className="text-sm text-muted-foreground">{userEmail}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="text-sm text-muted-foreground">
+                                                                <p><strong>Date:</strong> {new Date(suggestion.created_at).toLocaleString()}</p>
+                                                                <p><strong>Status:</strong> {suggestion.status}</p>
+                                                            </div>
+                                                            <div className="p-4 bg-gray-50 rounded-md border">
+                                                                <h4 className="font-semibold mb-2">Details</h4>
+                                                                <p className="text-sm text-gray-700">{suggestion.details}</p>
                                                             </div>
                                                         </div>
-                                                        <div className="text-sm text-muted-foreground">
-                                                            <p><strong>Date:</strong> {new Date(suggestion.created_at).toLocaleString()}</p>
-                                                            <p><strong>Status:</strong> {suggestion.status}</p>
-                                                        </div>
-                                                        <div className="p-4 bg-gray-50 rounded-md border">
-                                                            <h4 className="font-semibold mb-2">Details</h4>
-                                                            <p className="text-sm text-gray-700">{suggestion.details}</p>
-                                                        </div>
-                                                    </div>
-                                                </DialogContent>
-                                            </Dialog>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
+                                                    </DialogContent>
+                                                </Dialog>
+                                            </TableCell>
+                                        </TableRow>
+                                    );
+                                })
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={5} className="text-center">No suggestions found.</TableCell>
