@@ -59,8 +59,15 @@ export default function AdminBannerPage() {
             });
 
             if (error) {
-                throw new Error(error.message);
+                // The error from invoke might be a generic fetch error.
+                // The actual error message from the function is in `data.error`.
+                throw new Error(data?.error || error.message);
             }
+            
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
 
             setBanners([data, ...banners]);
             setNewBannerText('');
