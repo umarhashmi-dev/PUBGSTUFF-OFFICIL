@@ -46,11 +46,9 @@ export const BannerProvider = ({ children }: { children: ReactNode }) => {
     
     fetchBanners();
 
-    // Note: Real-time updates might require a more complex setup if RLS is strict.
-    // This setup fetches initial banners correctly. For real-time, we will re-use the fetch function.
     const channel = supabaseAnon.channel('realtime-banners')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, (payload) => {
-        fetchBanners(); // Refetch on any change
+        fetchBanners(); // Refetch on any change to ensure consistency
       })
       .subscribe();
 
