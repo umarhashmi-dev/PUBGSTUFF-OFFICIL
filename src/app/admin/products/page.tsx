@@ -71,7 +71,7 @@ export default function AdminProductsPage() {
 
     useEffect(() => {
         fetchProducts();
-    }, [toast]);
+    }, []);
 
     const handleAddNew = () => {
         setCurrentProduct(emptyProduct);
