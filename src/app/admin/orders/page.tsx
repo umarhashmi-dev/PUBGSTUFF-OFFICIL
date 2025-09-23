@@ -7,7 +7,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { useCurrency } from '@/hooks/use-currency';
 import { format } from 'date-fns';
 import { Loader2 } from 'lucide-react';
 
@@ -17,21 +16,19 @@ type Order = {
   customer_name: string;
   status: string;
   created_at: string;
-  amount: number;
 };
 
 export default function AdminOrdersPage() {
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
-    const { formatPrice } = useCurrency();
 
     useEffect(() => {
         const fetchOrders = async () => {
             setLoading(true);
             const { data, error } = await supabase
                 .from('orders')
-                .select('*')
+                .select('id, order_number, customer_name, status, created_at')
                 .order('created_at', { ascending: false });
 
             if (error) {
@@ -63,14 +60,13 @@ export default function AdminOrdersPage() {
                                 <TableHead>Order ID</TableHead>
                                 <TableHead>Customer</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead>Date</TableHead>
-                                <TableHead className="text-right">Amount</TableHead>
+                                <TableHead className="text-right">Date</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="text-center py-10">
+                                    <TableCell colSpan={4} className="text-center py-10">
                                         <Loader2 className="mx-auto h-8 w-8 animate-spin text-muted-foreground" />
                                     </TableCell>
                                 </TableRow>
@@ -82,18 +78,17 @@ export default function AdminOrdersPage() {
                                         <TableCell>
                                             <Badge
                                                 variant={order.status === 'COMPLETED' ? 'default' : 'secondary'}
-                                                className={order.status === 'COMPLETED' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}
+                                                className={order.status === 'COMPLETED' ? 'bg-green-100 text-green-800' : order.status === 'CANCELLED' ? 'bg-red-100 text-red-800' : 'bg-yellow-100 text-yellow-800'}
                                             >
                                                 {order.status}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell>{format(new Date(order.created_at), "dd LLL, yyyy")}</TableCell>
-                                        <TableCell className="text-right">{formatPrice(order.amount)}</TableCell>
+                                        <TableCell className="text-right">{format(new Date(order.created_at), "dd LLL, yyyy")}</TableCell>
                                     </TableRow>
                                 ))
                             ) : (
                                 <TableRow>
-                                    <TableCell colSpan={5} className="text-center">No orders found.</TableCell>
+                                    <TableCell colSpan={4} className="text-center">No orders found.</TableCell>
                                 </TableRow>
                             )}
                         </TableBody>
