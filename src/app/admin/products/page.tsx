@@ -37,7 +37,7 @@ export default function AdminProductsPage() {
             const { data, error } = await supabase
                 .from('products')
                 .select('*')
-                .order('created_at', { ascending: false });
+                .order('id', { ascending: false });
 
             if (error) {
                 toast({ title: "Error fetching products", description: error.message, variant: "destructive" });
