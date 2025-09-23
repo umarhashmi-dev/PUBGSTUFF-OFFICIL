@@ -19,9 +19,13 @@ type Report = {
   created_at: string;
   status: 'New' | 'In Progress' | 'Resolved';
   user_id: string;
-  user_full_name: string | null;
-  user_avatar_url: string | null;
-  user_email: string | null;
+  profiles: {
+    full_name: string | null;
+    avatar_url: string | null;
+  } | null;
+  users: {
+    email: string | null;
+  } | null;
 };
 
 export default function AdminReportsPage() {
@@ -32,13 +36,33 @@ export default function AdminReportsPage() {
     const fetchReports = useCallback(async () => {
         setLoading(true);
         try {
-            const { data, error } = await supabase.rpc('get_reports_with_user_details');
+            const { data, error } = await supabase
+                .from('reports')
+                .select(`
+                    id,
+                    subject,
+                    description,
+                    created_at,
+                    status,
+                    user_id,
+                    profiles (full_name, avatar_url),
+                    users:profiles ( users (email) )
+                `)
+                .order('created_at', { ascending: false });
 
             if (error) {
                 throw error;
             }
             
-            setReports(data as Report[]);
+            // This mapping is to handle the nested user email structure
+            const formattedData = data.map(r => ({
+                ...r,
+                user_full_name: r.profiles?.full_name,
+                user_avatar_url: r.profiles?.avatar_url,
+                user_email: (r.users as any)?.users?.email, // Adjusting for the nested structure
+            }));
+
+            setReports(formattedData as any);
 
         } catch (error: any) {
             console.error('Error fetching reports:', error);
@@ -139,17 +163,21 @@ export default function AdminReportsPage() {
                                 </TableRow>
                             ) : reports.length > 0 ? (
                                 reports.map((report) => {
+                                    const userFullName = report.profiles?.full_name;
+                                    const userAvatarUrl = report.profiles?.avatar_url;
+                                    const userEmail = (report.users as any)?.users?.email;
+                                    
                                     return (
                                         <TableRow key={report.id}>
                                             <TableCell>
                                                 <div className="flex items-center gap-3">
                                                     <Avatar className="hidden h-9 w-9 sm:flex">
-                                                        <AvatarImage src={report.user_avatar_url ?? undefined} alt={report.user_full_name ?? ''} data-ai-hint="person portrait" />
-                                                        <AvatarFallback>{report.user_full_name?.charAt(0) ?? report.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                        <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} data-ai-hint="person portrait" />
+                                                        <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
                                                     </Avatar>
                                                     <div>
-                                                        <p className="font-medium">{report.user_full_name ?? 'N/A'}</p>
-                                                        <p className="text-xs text-muted-foreground">{report.user_email ?? 'No Email'}</p>
+                                                        <p className="font-medium">{userFullName ?? 'N/A'}</p>
+                                                        <p className="text-xs text-muted-foreground">{userEmail ?? 'No Email'}</p>
                                                     </div>
                                                 </div>
                                             </TableCell>
@@ -205,18 +233,18 @@ export default function AdminReportsPage() {
                                                         <DialogHeader>
                                                             <DialogTitle>{report.subject}</DialogTitle>
                                                             <DialogDescription>
-                                                                Full report details from {report.user_full_name}.
+                                                                Full report details from {userFullName}.
                                                             </DialogDescription>
                                                         </DialogHeader>
                                                         <div className="py-4 space-y-4">
                                                             <div className="flex items-center gap-4">
                                                                 <Avatar>
-                                                                    <AvatarImage src={report.user_avatar_url ?? undefined} alt={report.user_full_name ?? ''} />
-                                                                    <AvatarFallback>{report.user_full_name?.charAt(0) ?? report.user_email?.charAt(0) ?? 'U'}</AvatarFallback>
+                                                                    <AvatarImage src={userAvatarUrl ?? undefined} alt={userFullName ?? ''} />
+                                                                    <AvatarFallback>{userFullName?.charAt(0) ?? userEmail?.charAt(0) ?? 'U'}</AvatarFallback>
                                                                 </Avatar>
                                                                 <div>
-                                                                    <p className="font-semibold">{report.user_full_name}</p>
-                                                                    <p className="text-sm text-muted-foreground">{report.user_email}</p>
+                                                                    <p className="font-semibold">{userFullName}</p>
+                                                                    <p className="text-sm text-muted-foreground">{userEmail}</p>
                                                                 </div>
                                                             </div>
                                                             <div className="text-sm text-muted-foreground">
