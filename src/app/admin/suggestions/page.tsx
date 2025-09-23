@@ -1,3 +1,4 @@
+
 // src/app/admin/suggestions/page.tsx
 'use client';
 import React, { useState, useEffect, useCallback } from 'react';
@@ -31,19 +32,22 @@ export default function AdminSuggestionsPage() {
 
     const fetchSuggestions = useCallback(async () => {
         setLoading(true);
-        const { data, error } = await supabase.rpc('get_suggestions_with_user_details');
-
-        if (error) {
+        try {
+            const { data, error } = await supabase.rpc('get_suggestions_with_user_details');
+            if (error) {
+                throw error;
+            }
+            setSuggestions(data as Suggestion[]);
+        } catch (error: any) {
             console.error('Error fetching suggestions:', error);
             toast({
                 title: "Error",
-                description: "Could not fetch suggestions.",
+                description: "Could not fetch suggestions. " + error.message,
                 variant: "destructive"
             });
-        } else {
-            setSuggestions(data as Suggestion[]);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     }, [toast]);
 
     useEffect(() => {
