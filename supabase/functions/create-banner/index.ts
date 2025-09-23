@@ -37,7 +37,7 @@ serve(async (req) => {
     // 4. Use the admin client for database operations to bypass RLS.
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
-      Deno.env.get('SERVICE_ROLE_KEY')!
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
     const { data: newBanner, error: insertError } = await supabaseAdmin
