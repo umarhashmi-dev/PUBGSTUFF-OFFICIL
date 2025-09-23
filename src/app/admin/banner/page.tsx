@@ -11,12 +11,18 @@ import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import type { Banner } from '@/context/BannerContext';
 import { supabase } from '@/lib/supabase';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function AdminBannerPage() {
     const [banners, setBanners] = useState<Banner[]>([]);
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(true);
 
+    const [newBannerText, setNewBannerText] = useState('');
+    const [newBannerType, setNewBannerType] = useState<'info' | 'discount' | 'warning'>('info');
+    const [isCreating, setIsCreating] = useState(false);
+    
     const fetchBanners = async () => {
         setIsLoading(true);
         const { data, error } = await supabase.from('banners').select('*').order('created_at', { ascending: false });
@@ -31,6 +37,41 @@ export default function AdminBannerPage() {
     useEffect(() => {
         fetchBanners();
     }, []);
+
+    const handleAddBanner = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsCreating(true);
+
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session) {
+                throw new Error("You must be logged in to create a banner.");
+            }
+        
+            const { data, error } = await supabase.functions.invoke('create-banner', {
+                headers: {
+                    Authorization: `Bearer ${session.access_token}`,
+                },
+                body: {
+                    text: newBannerText,
+                    type: newBannerType,
+                },
+            });
+
+            if (error) {
+                throw new Error(error.message);
+            }
+
+            setBanners([data, ...banners]);
+            setNewBannerText('');
+            setNewBannerType('info');
+            toast({ title: "Banner Created", description: "The new banner has been added successfully." });
+        } catch (error: any) {
+            toast({ title: "Error Creating Banner", description: error.message, variant: "destructive" });
+        } finally {
+            setIsCreating(false);
+        }
+    };
     
     const handleDeleteBanner = async (id: number) => {
         const originalBanners = banners;
@@ -76,6 +117,44 @@ export default function AdminBannerPage() {
                 <h2 className="text-2xl font-bold tracking-tight">Banner Management</h2>
                 <p className="text-muted-foreground">Manage sitewide announcement banners.</p>
             </div>
+
+             <Card>
+                <CardHeader>
+                    <CardTitle>Create New Banner</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <form onSubmit={handleAddBanner} className="flex flex-col sm:flex-row items-end gap-4">
+                        <div className="flex-1 w-full">
+                            <label htmlFor="banner-text" className="text-sm font-medium">Banner Text</label>
+                            <Input
+                                id="banner-text"
+                                value={newBannerText}
+                                onChange={(e) => setNewBannerText(e.target.value)}
+                                placeholder="E.g., Special 20% discount this week!"
+                                required
+                                className="mt-1"
+                            />
+                        </div>
+                        <div className="w-full sm:w-48">
+                            <label htmlFor="banner-type" className="text-sm font-medium">Type</label>
+                            <Select onValueChange={(value: 'info' | 'discount' | 'warning') => setNewBannerType(value)} defaultValue={newBannerType}>
+                                <SelectTrigger id="banner-type" className="mt-1">
+                                    <SelectValue placeholder="Select type" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="info">Info</SelectItem>
+                                    <SelectItem value="discount">Discount</SelectItem>
+                                    <SelectItem value="warning">Warning</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <Button type="submit" disabled={isCreating} className="w-full sm:w-auto">
+                            {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Add Banner
+                        </Button>
+                    </form>
+                </CardContent>
+            </Card>
 
             <Card>
                 <CardHeader>
