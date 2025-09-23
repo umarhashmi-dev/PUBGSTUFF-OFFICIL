@@ -8,6 +8,24 @@ serve(async (req) => {
   }
 
   try {
+    // 1. Create a Supabase client with the Auth context of the logged-in user.
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      throw new Error('Missing Authorization header');
+    }
+    const supabaseClient = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    // 2. Now we can get the user from the request.
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user) {
+      throw new Error('You must be logged in to create a banner.');
+    }
+    
+    // 3. Get the request body.
     const { text, type } = await req.json();
     if (!text || !type) {
       return new Response(JSON.stringify({ error: 'Missing required fields: text and type are required.' }), {
@@ -16,7 +34,7 @@ serve(async (req) => {
       });
     }
 
-    // Use the admin client for database operations to bypass RLS
+    // 4. Use the admin client for database operations to bypass RLS.
     const supabaseAdmin = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SERVICE_ROLE_KEY')!
@@ -27,7 +45,7 @@ serve(async (req) => {
       .insert({
         text,
         type,
-        active: true, // Banners are active by default
+        active: true,
       })
       .select()
       .single();
@@ -43,7 +61,7 @@ serve(async (req) => {
   } catch (error) {
     return new Response(JSON.stringify({ error: error.message }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      status: 400,
+      status: 401, // Unauthorized
     });
   }
 });
