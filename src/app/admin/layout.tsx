@@ -6,7 +6,6 @@ import { SidebarProvider } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useSidebar } from '@/components/ui/sidebar';
-import RequireAdmin from '@/components/require-admin';
 
 function MobileSidebar() {
     const { openMobile, setOpenMobile } = useSidebar();
@@ -28,7 +27,6 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <RequireAdmin>
       <SidebarProvider defaultOpen>
         <div className="flex min-h-screen w-full flex-row bg-muted/40">
           <AdminSidebar />
@@ -47,6 +45,5 @@ export default function AdminLayout({
           </div>
         </div>
       </SidebarProvider>
-    </RequireAdmin>
   );
 }

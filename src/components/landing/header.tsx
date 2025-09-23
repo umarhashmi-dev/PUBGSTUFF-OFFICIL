@@ -5,17 +5,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Logo } from "../logo";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { LogOut, Monitor, Smartphone, Bot, Menu, X, User, ShoppingCart, Download, Settings, Megaphone } from 'lucide-react';
-import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/lib/supabase";
-import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { Monitor, Smartphone, Bot, Menu, X, ShoppingCart, Megaphone } from 'lucide-react';
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import type { Banner } from "@/context/BannerContext";
 
 const pageLinks = [
     {
@@ -154,115 +147,11 @@ const productLinks = [
     }
 ]
 
-const ActiveBanners = () => {
-    const [banners, setBanners] = React.useState<Banner[]>([]);
-    const [currentIndex, setCurrentIndex] = React.useState(0);
-    const [isVisible, setIsVisible] = React.useState(true);
-
-    React.useEffect(() => {
-        const fetchBanners = async () => {
-            const { data, error } = await supabase.from('banners').select('*').eq('active', true);
-            if (error) {
-                console.error("Failed to load banners from Supabase", error);
-                setBanners([]);
-            } else {
-                setBanners(data || []);
-            }
-        };
-
-        fetchBanners();
-
-        const channel = supabase.channel('realtime-banners-public')
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, () => {
-                fetchBanners();
-            })
-            .subscribe();
-
-        return () => {
-            supabase.removeChannel(channel);
-        };
-    }, []);
-
-    React.useEffect(() => {
-        if (banners.length > 1) {
-            const interval = setInterval(() => {
-                setCurrentIndex(prevIndex => (prevIndex + 1) % banners.length);
-            }, 5000);
-            return () => clearInterval(interval);
-        }
-    }, [banners.length]);
-    
-    const handleClose = () => setIsVisible(false);
-
-    if (banners.length === 0 || !isVisible) return null;
-
-    const currentBanner = banners[currentIndex];
-    
-    return (
-        <AnimatePresence>
-        {isVisible && (
-            <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-            >
-                <div className={cn("relative text-center py-2 px-12 overflow-hidden bg-black text-white")}>
-                    <AnimatePresence mode="wait">
-                        <motion.div
-                            key={currentBanner.id}
-                            initial={{ y: "100%", opacity: 0 }}
-                            animate={{ y: "0%", opacity: 1 }}
-                            exit={{ y: "-100%", opacity: 0 }}
-                            transition={{ duration: 0.5, ease: "easeInOut" }}
-                            className="flex items-center justify-center gap-2 text-sm"
-                        >
-                            <Megaphone className="h-4 w-4 shrink-0" />
-                            <p>{currentBanner.text}</p>
-                        </motion.div>
-                    </AnimatePresence>
-                     <button
-                        onClick={handleClose}
-                        className="absolute top-1/2 -translate-y-1/2 right-4 p-1 rounded-full text-current/70 hover:text-current hover:bg-white/10 transition-colors"
-                        aria-label="Close banner"
-                    >
-                        <X className="h-4 w-4" />
-                    </button>
-                </div>
-            </motion.div>
-        )}
-        </AnimatePresence>
-    )
-}
-
 export default function Header() {
   const [expanded, setExpanded] = React.useState(false);
-  const { user, loading: authLoading } = useAuth();
-  const { toast } = useToast();
-  const router = useRouter();
-
-
-  const handleLogout = async () => {
-    try {
-      await supabase.auth.signOut();
-      toast({
-        title: "Success!",
-        description: "You have successfully logged out.",
-      });
-      router.push("/");
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive",
-      });
-    }
-  };
-
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full">
-      <ActiveBanners />
       <div className="relative top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-6xl">
         <div className="relative flex items-center justify-between h-16 bg-white/80 backdrop-blur-sm rounded-2xl px-4 sm:px-6 border">
           
@@ -412,72 +301,12 @@ export default function Header() {
           </div>
 
           <div className="hidden md:flex items-center justify-end gap-2">
-            {!authLoading && (
               <Link href="/cart">
                 <Button variant="ghost" size="icon" className="relative text-gray-700 hover:bg-gray-100 hover:text-black">
                   <ShoppingCart className="h-5 w-5" />
                   <span className="sr-only">Cart</span>
                 </Button>
               </Link>
-            )}
-
-            {!authLoading && !user && (
-              <>
-                <Button asChild variant="ghost" className="text-gray-700 hover:bg-gray-100 hover:text-black hover-shimmer-button">
-                  <Link href="/login" prefetch={false}>Login</Link>
-                </Button>
-                <Button asChild className="bg-black text-white hover:bg-gray-800 rounded-lg hover-shimmer-button">
-                  <Link href="/signup" prefetch={false}>Sign up</Link>
-                </Button>
-              </>
-            )}
-            {!authLoading && user && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button 
-                    variant="ghost" 
-                    className="relative h-10 w-10 rounded-full"
-                  >
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={user.user_metadata.avatar_url ?? ""} alt={user.user_metadata.full_name ?? ""} />
-                      <AvatarFallback>{user.email?.charAt(0).toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent 
-                  className="w-56" 
-                  align="end" 
-                  forceMount
-                >
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">{user.user_metadata.full_name}</p>
-                      <p className="text-xs leading-none text-muted-foreground">
-                        {user.email}
-                      </p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/my-account"><User className="mr-2 h-4 w-4" />My Account</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/my-account/orders"><ShoppingCart className="mr-2 h-4 w-4" />Orders</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/my-account/downloads"><Download className="mr-2 h-4 w-4" />Downloads</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/my-account/account-details"><Settings className="mr-2 h-4 w-4" />Account Details</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
           </div>
 
         </div>
@@ -538,29 +367,6 @@ export default function Header() {
                 >
                   Contact Us
               </Link>
-              {!authLoading && user ? (
-                <>
-                  <Link
-                    href="/my-account"
-                    onClick={() => setExpanded(false)}
-                    title="My Account"
-                    className="flex items-center p-3 text-base font-medium transition-all duration-200 rounded-md hover:bg-gray-100 text-gray-700"
-                  >
-                    My Account
-                  </Link>
-                  <Button onClick={() => { handleLogout(); setExpanded(false); }} className="bg-black text-white hover:bg-gray-800 w-full mt-2 hover-shimmer-button">Logout</Button>
-                </>
-              ) : (
-                <div className="mt-4 pt-4 border-t border-gray-200 space-y-2">
-                  <Button asChild variant="ghost" className="w-full text-gray-700 hover:bg-gray-100 hover:text-black hover-shimmer-button">
-                      <Link href="/login" onClick={() => setExpanded(false)} prefetch={false}>Login</Link>
-                  </Button>
-                  <Button asChild className="w-full bg-black text-white hover:bg-gray-800 hover-shimmer-button">
-                    <Link href="/signup" onClick={() => setExpanded(false)} prefetch={false}>Sign up</Link>
-                  </Button>
-                </div>
-              )}
-
             </div>
           </nav>
         )}

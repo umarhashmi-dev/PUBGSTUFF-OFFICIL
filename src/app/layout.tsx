@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
-import { AuthProvider } from '@/components/auth-provider';
 import { Inter, Space_Grotesk } from 'next/font/google';
 import { CurrencyProvider } from '@/context/CurrencyContext';
 import { ChatFabLoader } from '@/components/chat-fab-loader';
@@ -188,7 +187,6 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <AuthProvider>
           <CurrencyProvider>
             <CartProvider>
               <FavoritesProvider>
@@ -201,7 +199,6 @@ export default function RootLayout({
               </FavoritesProvider>
             </CartProvider>
           </CurrencyProvider>
-        </AuthProvider>
       </body>
     </html>
   );

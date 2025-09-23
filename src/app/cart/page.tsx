@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import Header from '@/components/landing/header';
 import Footer from '@/components/landing/footer';
 import { Button } from '@/components/ui/button';
@@ -10,18 +10,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useCurrency } from '@/hooks/use-currency';
 import { useCart } from '@/hooks/use-cart';
-import { useAuth } from '@/hooks/use-auth';
-import { CartAuthForm } from '@/components/auth/cart-auth-form';
-import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 const EXTRA_SERVICE_FEE_USD = 5;
-const PKR_CONVERSION_RATE = 310;
 
 export default function CartPage() {
-    const { user, loading: authLoading } = useAuth();
     const { cartItems, updateQuantity, removeFromCart, clearCart } = useCart();
     const [hasExtraService, setHasExtraService] = useState(false);
     const { currency, formatPrice } = useCurrency();
@@ -34,18 +29,6 @@ export default function CartPage() {
         email: '',
         address: ''
     });
-
-    useEffect(() => {
-        if (user) {
-            const metadata = user.user_metadata;
-            setBillingAddress({
-                name: metadata?.full_name || '',
-                mobile: metadata?.billing_phone || '',
-                email: user.email || '',
-                address: metadata?.billing_address || ''
-            });
-        }
-    }, [user]);
 
     const handleQuantityChange = (id: number, delta: number) => {
         const item = cartItems.find(item => item.id === id);
@@ -81,82 +64,25 @@ export default function CartPage() {
         [subtotalUSD, hasExtraService]
     );
 
-    const extraServiceFeeDisplay = currency === 'PKR' ? EXTRA_SERVICE_FEE_USD * PKR_CONVERSION_RATE : EXTRA_SERVICE_FEE_USD;
     
     const handleCheckout = async () => {
-        const totalInPKR = totalUSD * PKR_CONVERSION_RATE;
-
-        if (totalInPKR < 1) {
-            toast({ title: "Cannot checkout", description: "Your cart total must be greater than zero.", variant: "destructive" });
-            return;
-        }
-
         if (!billingAddress.name || !billingAddress.mobile || !billingAddress.email || !billingAddress.address) {
             toast({ title: "Billing details required", description: "Please fill out all billing fields.", variant: "destructive" });
             return;
         }
 
         setIsProcessing(true);
-
-        try {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (!session) {
-                throw new Error("User not authenticated.");
-            }
-
-            const { data, error } = await supabase.functions.invoke('paypro-create-invoice', {
-                headers: {
-                    Authorization: `Bearer ${session.access_token}`,
-                },
-                body: {
-                    orderDetails: {
-                        amount: totalInPKR,
-                        customer: {
-                            name: billingAddress.name,
-                            email: billingAddress.email,
-                            mobile: billingAddress.mobile,
-                            address: billingAddress.address,
-                        },
-                        items: cartItems.map(item => ({
-                            id: item.id,
-                            name: item.name,
-                            quantity: item.quantity,
-                            price: item.price * PKR_CONVERSION_RATE // Also convert item price to PKR for records
-                        }))
-                    }
-                }
-            });
-
-            if (error) {
-                throw error;
-            }
-
-            if (data.click2pay_url) {
-                clearCart();
-                window.location.href = data.click2pay_url;
-            } else {
-                throw new Error("Could not retrieve payment link.");
-            }
-
-        } catch (error: any) {
-            toast({
-                title: "Checkout Error",
-                description: error.message || "Failed to create payment invoice. Please try again.",
-                variant: "destructive"
-            });
-        } finally {
-            setIsProcessing(false);
-        }
+        // Mock processing
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        toast({ title: "Checkout Successful!", description: "Your order has been placed." });
+        clearCart();
+        setIsProcessing(false);
     };
 
     const handleBillingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
         setBillingAddress(prev => ({ ...prev, [id]: value }));
     }
-
-    // For display purposes
-    const subtotalDisplay = currency === 'PKR' ? subtotalUSD * PKR_CONVERSION_RATE : subtotalUSD;
-    const totalDisplay = currency === 'PKR' ? totalUSD * PKR_CONVERSION_RATE : totalUSD;
 
 
     return (
@@ -234,67 +160,61 @@ export default function CartPage() {
                             </div>
                         </div>
 
-                        {/* Order Summary or Auth Form */}
+                        {/* Order Summary */}
                         <div className="lg:col-span-1">
                             <div className="bg-white p-6 rounded-2xl shadow-sm border sticky top-28">
-                                {authLoading ? (
-                                    <div className="text-center p-8">Loading...</div>
-                                ) : user ? (
-                                    <>
-                                        <h2 className="text-lg font-semibold font-headline text-gray-800">Billing Details</h2>
-                                        <div className="space-y-4 mt-4">
-                                            <div>
-                                                <Label htmlFor="name">Full Name</Label>
-                                                <Input id="name" value={billingAddress.name} onChange={handleBillingChange} required />
-                                            </div>
-                                            <div>
-                                                <Label htmlFor="mobile">Mobile Number (e.g., 03001234567)</Label>
-                                                <Input id="mobile" type="tel" value={billingAddress.mobile} onChange={handleBillingChange} required />
-                                            </div>
-                                            <div>
-                                                <Label htmlFor="email">Email</Label>
-                                                <Input id="email" type="email" value={billingAddress.email} onChange={handleBillingChange} required />
-                                            </div>
-                                            <div>
-                                                <Label htmlFor="address">Address</Label>
-                                                <Input id="address" value={billingAddress.address} onChange={handleBillingChange} required />
-                                            </div>
+                                <>
+                                    <h2 className="text-lg font-semibold font-headline text-gray-800">Billing Details</h2>
+                                    <div className="space-y-4 mt-4">
+                                        <div>
+                                            <Label htmlFor="name">Full Name</Label>
+                                            <Input id="name" value={billingAddress.name} onChange={handleBillingChange} required />
                                         </div>
-                                        <Separator className="my-6" />
-                                        <h2 className="text-lg font-semibold font-headline text-gray-800">Order Summary</h2>
-                                        <div className="space-y-4 mt-4">
+                                        <div>
+                                            <Label htmlFor="mobile">Mobile Number (e.g., 03001234567)</Label>
+                                            <Input id="mobile" type="tel" value={billingAddress.mobile} onChange={handleBillingChange} required />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="email">Email</Label>
+                                            <Input id="email" type="email" value={billingAddress.email} onChange={handleBillingChange} required />
+                                        </div>
+                                        <div>
+                                            <Label htmlFor="address">Address</Label>
+                                            <Input id="address" value={billingAddress.address} onChange={handleBillingChange} required />
+                                        </div>
+                                    </div>
+                                    <Separator className="my-6" />
+                                    <h2 className="text-lg font-semibold font-headline text-gray-800">Order Summary</h2>
+                                    <div className="space-y-4 mt-4">
+                                        <div className="flex justify-between text-gray-600">
+                                            <span>Subtotal</span>
+                                            <span className="font-medium text-gray-900">{formatPrice(subtotalUSD)}</span>
+                                        </div>
+                                        {hasExtraService && (
                                             <div className="flex justify-between text-gray-600">
-                                                <span>Subtotal</span>
-                                                <span className="font-medium text-gray-900">{formatPrice(subtotalUSD)}</span>
+                                                <span>Extra Service</span>
+                                                <span className="font-medium text-gray-900">{formatPrice(EXTRA_SERVICE_FEE_USD)}</span>
                                             </div>
-                                            {hasExtraService && (
-                                                <div className="flex justify-between text-gray-600">
-                                                    <span>Extra Service</span>
-                                                    <span className="font-medium text-gray-900">{formatPrice(EXTRA_SERVICE_FEE_USD)}</span>
-                                                </div>
-                                            )}
-                                            <div className="flex justify-between text-gray-600">
-                                                <span>Discount</span>
-                                                <span className="font-medium text-green-600">-{formatPrice(0)}</span>
-                                            </div>
-                                            <Separator />
-                                            <div className="flex justify-between text-xl font-bold text-gray-900">
-                                                <span>Total</span>
-                                                <span>{formatPrice(totalUSD)}</span>
-                                            </div>
+                                        )}
+                                        <div className="flex justify-between text-gray-600">
+                                            <span>Discount</span>
+                                            <span className="font-medium text-green-600">-{formatPrice(0)}</span>
                                         </div>
-                                         <div className="mt-6 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
-                                            <Gift className="h-5 w-5 mt-0.5 shrink-0" />
-                                            <p>Complete your purchase to unlock a special surprise in your account!</p>
+                                        <Separator />
+                                        <div className="flex justify-between text-xl font-bold text-gray-900">
+                                            <span>Total</span>
+                                            <span>{formatPrice(totalUSD)}</span>
                                         </div>
-                                        <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base" onClick={handleCheckout} disabled={isProcessing || totalUSD <= 0}>
-                                            {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                            {isProcessing ? 'Processing...' : 'Continue to checkout'}
-                                        </Button>
-                                    </>
-                                ) : (
-                                    <CartAuthForm total={totalDisplay} />
-                                )}
+                                    </div>
+                                     <div className="mt-6 bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg p-3 flex items-start gap-3">
+                                        <Gift className="h-5 w-5 mt-0.5 shrink-0" />
+                                        <p>Complete your purchase to unlock a special surprise in your account!</p>
+                                    </div>
+                                    <Button size="lg" className="w-full mt-4 bg-black text-white hover:bg-gray-800 text-base" onClick={handleCheckout} disabled={isProcessing || totalUSD <= 0}>
+                                        {isProcessing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                        {isProcessing ? 'Processing...' : 'Continue to checkout'}
+                                    </Button>
+                                </>
                             </div>
                         </div>
                     </div>
@@ -304,5 +224,3 @@ export default function CartPage() {
         </div>
     );
 }
-
-    
