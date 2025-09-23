@@ -1,4 +1,3 @@
-
 // src/app/admin/banner/page.tsx
 'use client';
 import React, { useState, useEffect } from 'react';
@@ -22,6 +21,7 @@ export default function AdminBannerPage() {
     const [bannerType, setBannerType] = useState<'info' | 'discount' | 'warning'>('info');
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(true);
+    const [isAdding, setIsAdding] = useState(false);
 
     const fetchBanners = async () => {
         setIsLoading(true);
@@ -48,22 +48,33 @@ export default function AdminBannerPage() {
             return;
         }
 
-        const newBannerData = { text: bannerText, type: bannerType, active: true };
-        const { data, error } = await supabase
-            .from('banners')
-            .insert(newBannerData)
-            .select()
-            .single();
-        
-        if (error) {
-            toast({ title: "Error", description: `Could not add banner: ${error.message}`, variant: "destructive" });
-        } else {
-            setBanners(prevBanners => [data, ...prevBanners]);
-            setBannerText('');
-            toast({
-                title: "Banner Added",
-                description: "The new banner has been successfully created.",
+        setIsAdding(true);
+
+        try {
+            const { data, error } = await supabase.functions.invoke('create-banner', {
+                body: { text: bannerText, type: bannerType },
             });
+
+            if (error) {
+                throw error;
+            }
+
+            // The function returns the newly created banner object
+            if (data) {
+                setBanners(prevBanners => [data, ...prevBanners]);
+                setBannerText('');
+                toast({
+                    title: "Banner Added",
+                    description: "The new banner has been successfully created.",
+                });
+            } else {
+                throw new Error("Function did not return the new banner.");
+            }
+
+        } catch (error: any) {
+             toast({ title: "Error", description: `Could not add banner: ${error.message}`, variant: "destructive" });
+        } finally {
+            setIsAdding(false);
         }
     };
     
@@ -141,8 +152,9 @@ export default function AdminBannerPage() {
                             </Select>
                         </div>
                     </div>
-                     <Button onClick={handleAddBanner} className="mt-4">
-                        <PlusCircle className="mr-2 h-4 w-4" /> Add Banner
+                     <Button onClick={handleAddBanner} className="mt-4" disabled={isAdding}>
+                        {isAdding && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {isAdding ? 'Adding...' : 'Add Banner'}
                     </Button>
                 </CardContent>
             </Card>
