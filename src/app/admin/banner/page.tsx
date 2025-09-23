@@ -27,7 +27,7 @@ export default function AdminBannerPage() {
         setIsLoading(true);
         const { data, error } = await supabase.from('banners').select('*').order('created_at', { ascending: false });
         if (error) {
-            toast({ title: "Error", description: "Could not fetch banners.", variant: "destructive" });
+            toast({ title: "Error", description: `Could not fetch banners: ${error.message}`, variant: "destructive" });
         } else {
             setBanners(data);
         }
@@ -56,7 +56,7 @@ export default function AdminBannerPage() {
             .single();
         
         if (error) {
-            toast({ title: "Error", description: "Could not add banner.", variant: "destructive" });
+            toast({ title: "Error", description: `Could not add banner: ${error.message}`, variant: "destructive" });
         } else {
             setBanners([data, ...banners]);
             setBannerText('');
@@ -74,7 +74,7 @@ export default function AdminBannerPage() {
         const { error } = await supabase.from('banners').delete().eq('id', id);
         
         if (error) {
-            toast({ title: "Error", description: "Could not delete banner.", variant: "destructive" });
+            toast({ title: "Error", description: `Could not delete banner: ${error.message}`, variant: "destructive" });
             setBanners(originalBanners);
         } else {
             toast({ title: "Banner Deleted", variant: "destructive" });
@@ -95,7 +95,7 @@ export default function AdminBannerPage() {
             .eq('id', id);
 
         if (error) {
-            toast({ title: "Error", description: "Could not update status.", variant: "destructive" });
+            toast({ title: "Error", description: `Could not update status: ${error.message}`, variant: "destructive" });
             setBanners(originalBanners);
         } else {
              toast({
