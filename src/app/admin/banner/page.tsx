@@ -59,17 +59,17 @@ export default function AdminBannerPage() {
             });
 
             if (error) {
-                // The error from invoke might be a generic fetch error.
-                // The actual error message from the function is in `data.error`.
+                // This will catch network errors. The actual function error is in the 'data' object if the function executed.
                 throw new Error(data?.error || error.message);
             }
             
             if (data.error) {
+                // Handle errors returned from the function itself
                 throw new Error(data.error);
             }
 
-
-            setBanners([data, ...banners]);
+            // Prepend the new banner to the list for immediate UI update
+            setBanners(prevBanners => [data, ...prevBanners]);
             setNewBannerText('');
             setNewBannerType('info');
             toast({ title: "Banner Created", description: "The new banner has been added successfully." });
@@ -90,7 +90,7 @@ export default function AdminBannerPage() {
             toast({ title: "Error", description: `Could not delete banner: ${error.message}`, variant: "destructive" });
             setBanners(originalBanners);
         } else {
-            toast({ title: "Banner Deleted", variant: "destructive" });
+            toast({ title: "Banner Deleted", variant: "default" });
         }
     };
 
