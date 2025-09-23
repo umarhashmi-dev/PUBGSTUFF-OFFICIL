@@ -2,7 +2,13 @@
 "use client";
 
 import React, { createContext, useState, ReactNode, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
+
+// Create a separate client for public banner fetching using the anon key
+const supabaseAnon = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
 
 export interface Banner {
   id: number;
@@ -23,12 +29,11 @@ export const BannerProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchBanners = async () => {
       try {
-        // RLS policy filters for active banners for non-admin users.
-        // We use the main supabase client which will use the user's session if available
-        // or the anon key if not.
-        const { data, error } = await supabase
+        // Use the dedicated anon client to bypass user-specific RLS for public data
+        const { data, error } = await supabaseAnon
           .from('banners')
-          .select('*');
+          .select('*')
+          .eq('active', true); // We only want to show active banners publicly
         
         if (error) throw error;
         
@@ -41,14 +46,16 @@ export const BannerProvider = ({ children }: { children: ReactNode }) => {
     
     fetchBanners();
 
-    const channel = supabase.channel('realtime-banners')
+    // Note: Real-time updates might require a more complex setup if RLS is strict.
+    // This setup fetches initial banners correctly. For real-time, we will re-use the fetch function.
+    const channel = supabaseAnon.channel('realtime-banners')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, (payload) => {
         fetchBanners(); // Refetch on any change
       })
       .subscribe();
 
     return () => {
-        supabase.removeChannel(channel);
+        supabaseAnon.removeChannel(channel);
     };
   }, []);
 
