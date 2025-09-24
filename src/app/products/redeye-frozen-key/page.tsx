@@ -16,11 +16,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import { RelatedProducts } from '@/components/related-products';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
+import dynamic from 'next/dynamic';
 import { useAuth } from '@/hooks/use-auth';
+
+const RelatedProducts = dynamic(() => import('@/components/related-products').then(mod => mod.RelatedProducts), { ssr: false });
+
 
 const images = [
     { id: 1, src: 'https://i.postimg.cc/JhTnsWfj/Redeye-frozen-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },
@@ -83,6 +86,7 @@ export default function SingleProductPage() {
     const { addToCart } = useCart();
     const router = useRouter();
     const { addToFavorites, removeFromFavorites, isFavorited } = useFavorites();
+    const [relatedTotal, setRelatedTotal] = React.useState(0);
 
     const product = {
         id: 6,
@@ -450,7 +454,7 @@ export default function SingleProductPage() {
                         </div>
 
 
-                        <RelatedProducts category="pc" currentProduct="Redeye Frozen Key" />
+                        <RelatedProducts category="pc" currentProduct="Redeye Frozen Key" onPriceChange={setRelatedTotal} />
                         
                     </div>
                 </main>

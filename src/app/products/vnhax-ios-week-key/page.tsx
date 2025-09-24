@@ -84,6 +84,7 @@ export default function SingleProductPage() {
     const { addToCart } = useCart();
     const router = useRouter();
     const { addToFavorites, removeFromFavorites, isFavorited } = useFavorites();
+    const [relatedTotal, setRelatedTotal] = React.useState(0);
 
     const product = {
         id: 16,
@@ -425,7 +426,7 @@ export default function SingleProductPage() {
                                                 <TableCell className="text-center text-yellow-600">Limited</TableCell>
                                             </TableRow>
                                             <TableRow>
-                                                <TableCell className="font-medium">Radar & Item Visuals</TableCell>
+                                                <TableCell className="font-medium">Integrated emulator bypass</TableCell>
                                                 <TableCell className="text-center text-green-600 font-bold">Yes</TableCell>
                                                 <TableCell className="text-center text-red-600">No</TableCell>
                                             </TableRow>
