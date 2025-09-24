@@ -28,7 +28,6 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <RequireAdmin>
       <SidebarProvider defaultOpen>
         <div className="flex min-h-screen w-full flex-row bg-muted/40">
           <AdminSidebar />
@@ -47,6 +46,5 @@ export default function AdminLayout({
           </div>
         </div>
       </SidebarProvider>
-    </RequireAdmin>
   );
 }
