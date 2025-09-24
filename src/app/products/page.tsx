@@ -8,6 +8,7 @@ import { ArrowRight, Monitor, Smartphone } from "lucide-react";
 import { PinContainer } from "@/components/ui/3d-pin";
 import { AnimatedGradientTextDemo } from "@/components/animated-gradient-text-demo";
 import Faq from "@/components/landing/faq";
+import Link from "next/link";
 
 const categoryCards = [
     {
