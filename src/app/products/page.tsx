@@ -57,7 +57,7 @@ export default function ProductsPage() {
                         </p>
                         <div className="mt-10">
                             <Button size="lg" asChild className="hover-shimmer-button">
-                                <a href="#products-grid">Explore Now <ArrowRight className="ml-2 h-5 w-5" /></a>
+                                <Link href="/contact">Contact Us for a Specific Product <ArrowRight className="ml-2 h-5 w-5" /></Link>
                             </Button>
                         </div>
                     </div>
@@ -68,28 +68,30 @@ export default function ProductsPage() {
         <section id="products-grid" className="container pb-16 md:pb-24">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-y-10 md:gap-x-20 max-w-5xl mx-auto">
                 {categoryCards.map((card, i) => (
-                    <PinContainer key={i} title={card.pinTitle} href={card.href}>
-                        <div className="flex basis-full flex-col p-4 tracking-tight text-card-foreground sm:basis-1/2 w-full sm:w-[20rem] h-[20rem] justify-between">
-                           <div>
-                             <div className="flex justify-center items-center h-24 text-primary">
-                                 {React.cloneElement(card.icon, {className: "w-8 h-8"})}
-                             </div>
-                             <h3 className="max-w-xs !pb-2 !m-0 font-bold text-base text-center text-card-foreground">
-                                 {card.title}
-                             </h3>
-                             <div className="text-base !m-0 !p-0 font-normal text-center">
-                                 <span className="text-muted-foreground ">
-                                     {card.description}
-                                 </span>
-                             </div>
-                           </div>
-                           <div className="mt-4 flex justify-center">
-                                <Button variant="outline" className="w-full hover-shimmer-button">
-                                    Explore <ArrowRight className="ml-2 h-4 w-4" />
-                                </Button>
+                    <div key={i} className="glowing-card">
+                        <PinContainer title={card.pinTitle} href={card.href}>
+                            <div className="flex basis-full flex-col p-4 tracking-tight text-card-foreground sm:basis-1/2 w-full sm:w-[20rem] h-[20rem] justify-between">
+                               <div>
+                                 <div className="flex justify-center items-center h-24 text-primary">
+                                     {React.cloneElement(card.icon, {className: "w-8 h-8"})}
+                                 </div>
+                                 <h3 className="max-w-xs !pb-2 !m-0 font-bold text-base text-center text-card-foreground">
+                                     {card.title}
+                                 </h3>
+                                 <div className="text-base !m-0 !p-0 font-normal text-center">
+                                     <span className="text-muted-foreground ">
+                                         {card.description}
+                                     </span>
+                                 </div>
+                               </div>
+                               <div className="mt-4 flex justify-center">
+                                    <Button variant="outline" className="w-full hover-shimmer-button">
+                                        Explore <ArrowRight className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </div>
                             </div>
-                        </div>
-                    </PinContainer>
+                        </PinContainer>
+                    </div>
                 ))}
             </div>
         </section>
