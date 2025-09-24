@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import { PasswordInput } from "./ui/password-input";
 import { Loader2, Check, X, Info } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -67,22 +68,47 @@ export default function SignupFormDemo() {
     }
 
     setLoading(true);
-    // Mock signup logic
-    setTimeout(() => {
-        setLoading(false);
-        toast({
-            title: "Success!",
-            description: "Your account has been created. You can now log in.",
-        });
-        router.push("/login");
-    }, 1500);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+        },
+      },
+    });
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Success!",
+        description: "Your account has been created. Please check your email to verify your account.",
+      });
+      router.push("/login");
+    }
   };
   
   const handleSocialSignIn = async (provider: "google" | "facebook") => {
-    toast({
-        title: "Feature not available",
-        description: `${provider} sign-in is currently disabled.`,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+       options: {
+        redirectTo: `${window.location.origin}/my-account`,
+      },
     });
+    if (error) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (

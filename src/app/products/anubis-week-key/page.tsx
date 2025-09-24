@@ -15,7 +15,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import dynamic from 'next/dynamic';
 import { useCart } from '@/hooks/use-cart';
@@ -80,7 +79,6 @@ export default function SingleProductPage() {
         extras: false
     });
     const [totalPrice, setTotalPrice] = React.useState(BASE_PRICE);
-    const { user } = useAuth();
     const { toast } = useToast();
     const { addToCart } = useCart();
     const router = useRouter();
@@ -109,14 +107,6 @@ export default function SingleProductPage() {
     };
 
     const handleFavoriteClick = () => {
-        if (!user) {
-            toast({
-                title: "Login Required",
-                description: "You need to be logged in to favorite products.",
-                variant: "destructive",
-            });
-            return;
-        }
         if (isProductFavorited) {
             removeFromFavorites(product.id);
             toast({

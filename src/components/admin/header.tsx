@@ -20,7 +20,6 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import { SidebarTrigger, useSidebar } from "../ui/sidebar";
-import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 import Header from "@/components/landing/header";
 import { Card } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
@@ -31,15 +32,22 @@ export default function ResetPasswordPage() {
     }
     setLoading(true);
 
-    // Mock functionality
-    setTimeout(() => {
-      setLoading(false);
+    const { error } = await supabase.auth.updateUser({ password });
+    
+    setLoading(false);
+    if (error) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
       toast({
         title: "Success!",
         description: "Your password has been reset successfully. Please log in.",
       });
       router.push("/login");
-    }, 1000);
+    }
   };
 
 

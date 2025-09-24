@@ -24,7 +24,6 @@ import {
     Heart,
     Gift
 } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

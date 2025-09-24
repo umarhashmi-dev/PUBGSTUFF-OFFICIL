@@ -9,6 +9,7 @@ import { Github, Twitter, Linkedin, Facebook, Instagram, Loader2 } from "lucide-
 import Link from "next/link";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 
 const quickLinks = [
   { href: "/about", label: "About Us" },
@@ -41,16 +42,23 @@ export default function Footer() {
     setLoading(true);
 
     try {
-      // Mock subscription logic
-      setTimeout(() => {
+      const { error } = await supabase.from('subscriptions').insert({ email });
+      if (error) {
+        if (error.code === '23505') { // Unique constraint violation
+          toast({
+            title: "Already Subscribed",
+            description: "This email is already on our list. Thanks for being a supporter!",
+          });
+        } else {
+          throw error;
+        }
+      } else {
         toast({
             title: "Subscription Successful!",
             description: "Thank you for subscribing. Please check your email.",
         });
         setEmail('');
-        setLoading(false);
-      }, 1500);
-
+      }
     } catch (error: any) {
       console.error('Subscription error:', error);
       toast({
@@ -58,6 +66,7 @@ export default function Footer() {
         description: error.message || "An unexpected error occurred. Please try again.",
         variant: "destructive",
       });
+    } finally {
       setLoading(false);
     }
   };

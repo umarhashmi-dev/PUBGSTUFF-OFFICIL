@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { ShimmeringText } from "@/components/ui/shimmering-text";
+import { useAuth } from "@/hooks/use-auth";
 
 const plans = [
   {
@@ -73,6 +74,7 @@ const plans = [
 ];
 
 export default function FeaturedProducts() {
+    const { user } = useAuth();
   return (
     <section id="featured-products" className="py-16 md:py-28 bg-white">
       <div className="container">
@@ -87,7 +89,7 @@ export default function FeaturedProducts() {
 
         <div className="mt-16 grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch max-w-6xl mx-auto pt-4">
           {plans.map((plan) => {
-            const href = plan.href;
+            const href = user && plan.loggedInHref ? plan.loggedInHref : plan.href;
             return (
               <div key={plan.name}>
                 <Card className={cn(

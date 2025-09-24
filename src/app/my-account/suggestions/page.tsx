@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { GlowingInput } from "@/components/ui/glowing-input";
 import { Label } from "@/components/ui/label";
 import { GlowingTextarea } from "@/components/ui/glowing-textarea";
-import { useAuth } from '@/hooks/use-auth';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';

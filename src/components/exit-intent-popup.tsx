@@ -6,6 +6,7 @@ import { Mail, Gift, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/lib/supabase';
 import Image from 'next/image';
 
 export function ExitIntentPopup() {
@@ -37,10 +38,17 @@ export function ExitIntentPopup() {
     }
     setLoading(true);
     try {
-      // Mock subscription
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      toast({ title: "Subscription Successful!", description: "You're on the list for exclusive deals." });
-      setIsOpen(false);
+      const { error } = await supabase.from('subscriptions').insert({ email });
+      if (error) {
+        if (error.code === '23505') {
+          toast({ title: "You're already subscribed!", description: "Thank you for being part of our community." });
+        } else {
+          throw error;
+        }
+      } else {
+        toast({ title: "Subscription Successful!", description: "You're on the list for exclusive deals." });
+        setIsOpen(false);
+      }
     } catch (error: any) {
       toast({ title: "Error", description: error.message || "An unexpected error occurred.", variant: "destructive" });
     } finally {

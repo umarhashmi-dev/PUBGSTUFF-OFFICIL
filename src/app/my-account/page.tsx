@@ -1,7 +1,6 @@
 
 'use client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuth } from "@/hooks/use-auth";
 import Link from "next/link";
 import { ArrowRight, User, CreditCard } from "lucide-react";
 

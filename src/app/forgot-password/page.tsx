@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 import Header from "@/components/landing/header";
 import { Card } from "@/components/ui/card";
 import Link from "next/link";
@@ -21,19 +22,20 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
 
-    // Mock functionality since Supabase is removed
-    if (email) {
-      setTimeout(() => {
-        setLoading(false);
-        setEmailSent(true);
-      }, 1000);
-    } else {
-      setLoading(false);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+    });
+
+    setLoading(false);
+
+    if (error) {
       toast({
         title: "Error",
-        description: "Please enter a valid email.",
+        description: error.message,
         variant: "destructive",
       });
+    } else {
+      setEmailSent(true);
     }
   };
 

@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!loading && !user && pathname?.startsWith('/my-account')) {
+    if (!loading && !user && (pathname?.startsWith('/my-account') || pathname?.startsWith('/admin'))) {
       router.push('/login');
     }
   }, [user, loading, pathname, router]);

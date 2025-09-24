@@ -25,7 +25,6 @@ import {
     SidebarFooter,
     useSidebar
 } from "@/components/ui/sidebar";
-import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Logo } from "../logo";
 import { cn } from "@/lib/utils";

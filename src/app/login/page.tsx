@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -24,29 +25,40 @@ export default function LoginPage() {
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    // Mock login logic
-    if (email && password) {
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+    if (error) {
+      setError(error.message);
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    } else {
       toast({
         title: "Success!",
         description: "You have successfully logged in.",
       });
       router.push("/my-account");
-    } else {
-      const msg = "Please enter email and password.";
-      setError(msg);
-      toast({
-        title: "Error",
-        description: msg,
-        variant: "destructive",
-      });
     }
   };
   
   const handleSocialSignIn = async (provider: 'google' | 'facebook') => {
-    toast({
-        title: "Feature not available",
-        description: `${provider} sign-in is currently disabled.`,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/my-account`,
+      },
     });
+    if (error) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (

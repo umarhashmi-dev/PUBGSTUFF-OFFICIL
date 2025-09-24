@@ -9,6 +9,7 @@ import { CartProvider } from '@/context/CartContext';
 import { FavoritesProvider } from '@/context/FavoritesContext';
 import { ExitIntentPopupLoader } from '@/components/exit-intent-popup-loader';
 import { BannerProvider } from '@/context/BannerContext';
+import { AuthProvider } from '@/components/auth-provider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -187,6 +188,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <AuthProvider>
           <CurrencyProvider>
             <CartProvider>
               <FavoritesProvider>
@@ -199,6 +201,7 @@ export default function RootLayout({
               </FavoritesProvider>
             </CartProvider>
           </CurrencyProvider>
+        </AuthProvider>
       </body>
     </html>
   );
