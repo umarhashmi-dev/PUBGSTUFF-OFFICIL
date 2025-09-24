@@ -1,4 +1,3 @@
-
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -37,17 +36,19 @@ export function AnimatedGradientText({
     return () => animation.stop();
   }, [color, colors, duration]);
 
-  const backgroundImage = useMotionTemplate`radial-gradient(120% 120% at 50% 0%, #000 50%, ${color})`;
+  const backgroundImage = useMotionTemplate`radial-gradient(120% 120% at 50% 0%, transparent 50%, ${color})`;
+  const textShadow = useMotionTemplate`0px 0px 8px ${color}`;
 
   return (
     <motion.span
       style={{
-        WebkitBackgroundClip: "text",
-        backgroundClip: "text",
-        color: "transparent",
         backgroundImage,
+        textShadow,
       }}
-      className={cn("relative z-10", className)}
+      className={cn(
+        "relative z-10 bg-clip-text text-transparent",
+        className
+      )}
     >
       {children}
     </motion.span>
