@@ -1,7 +1,8 @@
+
 "use client"
 
 import React, { createContext, useEffect, useState } from 'react';
-import { Session, User } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { usePathname, useRouter } from 'next/navigation';
 
@@ -44,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!loading && !user && (pathname?.startsWith('/my-account') || pathname?.startsWith('/admin'))) {
+    if (!loading && !user && (pathname?.startsWith('/my-account'))) {
       router.push('/login');
     }
   }, [user, loading, pathname, router]);
