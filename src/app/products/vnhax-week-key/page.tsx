@@ -21,6 +21,7 @@ import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { useAuth } from '@/hooks/use-auth';
 
 const images = [
     { id: 1, src: 'https://i.postimg.cc/26Mvsmyz/Vnhax-week-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },

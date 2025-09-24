@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "./ui/button";
 import Link from "next/link";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function RequireAdmin({
   children,

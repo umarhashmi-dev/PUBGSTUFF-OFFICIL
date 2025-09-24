@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Skeleton } from "./ui/skeleton";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function RequireAuth({
   children,

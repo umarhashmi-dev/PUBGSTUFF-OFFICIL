@@ -20,6 +20,7 @@ import { RelatedProducts } from '@/components/related-products';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
 import { useFavorites } from '@/hooks/use-favorites';
+import { useAuth } from '@/hooks/use-auth';
 
 const images = [
     { id: 1, src: 'https://i.postimg.cc/J404Fh2J/vn-ios-week-key.jpg', alt: 'Main product image', aiHint: 'gaming character cinematic' },
@@ -174,6 +175,7 @@ export default function SingleProductPage() {
         currentThumbnailPage * thumbnailsPerPage,
         (currentThumbnailPage + 1) * thumbnailsPerPage
     );
+
 
     return (
         <ProductLayout>
@@ -448,7 +450,7 @@ export default function SingleProductPage() {
                             </Tabs>
                         </div>
 
-                        <RelatedProducts category="ios" currentProduct="Vnhax iOS Week Key" />
+                        <RelatedProducts category="pc" currentProduct="Vnhax Week Key" onPriceChange={setRelatedTotal} />
                         
                     </div>
                 </main>

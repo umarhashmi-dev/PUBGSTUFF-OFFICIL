@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { RelatedProducts } from '@/components/related-products';
 import { useCart } from '@/hooks/use-cart';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/use-auth';
 
 const product = {
     id: 21,
