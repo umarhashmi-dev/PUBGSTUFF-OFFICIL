@@ -17,25 +17,27 @@ export interface AnimatedGradientTextProps {
   duration?: number;
 }
 
+const defaultColors = ["#6366f1", "#a855f7", "#ec4899", "#ef4444", "#f97316"];
+
 export function AnimatedGradientText({
   children,
   className,
-  colors,
+  colors = defaultColors,
   duration = 5000,
 }: AnimatedGradientTextProps) {
-  const color = useMotionValue(colors?.[0] || "#000000");
+  const color = useMotionValue(colors[0]);
 
   useEffect(() => {
-    const animation = animate(color, colors || [], {
+    const animation = animate(color, colors, {
       ease: "easeInOut",
-      duration: duration / 1000, // duration in seconds
+      duration: duration / 1000,
       repeat: Infinity,
       repeatType: "mirror",
     });
     return () => animation.stop();
   }, [color, colors, duration]);
 
-  const backgroundImage = useMotionTemplate`radial-gradient(120% 120% at 50% 0%, #fff 50%, ${color})`;
+  const backgroundImage = useMotionTemplate`radial-gradient(120% 120% at 50% 0%, #000 50%, ${color})`;
 
   return (
     <motion.span
