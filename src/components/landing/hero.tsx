@@ -15,10 +15,16 @@ export default function Hero() {
 
   useEffect(() => {
     setIsClient(true);
-    setDimensions({
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
+    const handleResize = () => {
+      setDimensions({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    };
+    
+    handleResize(); // Set initial size
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const handleCelebrate = () => {
@@ -39,7 +45,28 @@ export default function Hero() {
 
   return (
     <div className="pt-24 sm:pt-28 lg:pt-32">
-       {isClient && celebrating && <Confetti width={dimensions.width} height={dimensions.height} />}
+       {isClient && celebrating && (
+          <>
+            <Confetti
+              width={dimensions.width}
+              height={dimensions.height}
+              recycle={false}
+              numberOfPieces={200}
+              confettiSource={{ x: 0, y: dimensions.height, w: 0, h: 0 }}
+              initialVelocityX={15}
+              initialVelocityY={-20}
+            />
+            <Confetti
+              width={dimensions.width}
+              height={dimensions.height}
+              recycle={false}
+              numberOfPieces={200}
+              confettiSource={{ x: dimensions.width, y: dimensions.height, w: 0, h: 0 }}
+              initialVelocityX={-15}
+              initialVelocityY={-20}
+            />
+          </>
+        )}
       <section className="relative py-12 sm:py-16 lg:pb-20 xl:pb-40">
         <div className="absolute bottom-0 right-0 overflow-hidden hidden lg:block">
           <Image
