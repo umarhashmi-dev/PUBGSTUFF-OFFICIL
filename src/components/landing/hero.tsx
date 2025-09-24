@@ -4,12 +4,42 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Confetti from 'react-confetti';
 
 export default function Hero() {
+  const [celebrating, setCelebrating] = useState(false);
+  const [buttonText, setButtonText] = useState("Celebrate New UI");
+  const [isClient, setIsClient] = useState(false);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    setIsClient(true);
+    setDimensions({
+      width: window.innerWidth,
+      height: window.innerHeight,
+    });
+  }, []);
+
+  const handleCelebrate = () => {
+    setCelebrating(true);
+    setTimeout(() => {
+      setCelebrating(false);
+      setButtonText("Join Discord");
+    }, 5000); // Confetti lasts for 5 seconds
+  };
+
+  const buttonProps = buttonText === "Join Discord" 
+    ? { asChild: true } 
+    : { onClick: handleCelebrate };
+  
+  const ButtonContent = buttonText === "Join Discord"
+    ? <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">{buttonText}</Link>
+    : <>{buttonText}</>;
 
   return (
     <div className="pt-24 sm:pt-28 lg:pt-32">
+       {isClient && celebrating && <Confetti width={dimensions.width} height={dimensions.height} />}
       <section className="relative py-12 sm:py-16 lg:pb-20 xl:pb-40">
         <div className="absolute bottom-0 right-0 overflow-hidden hidden lg:block">
           <Image
@@ -40,10 +70,8 @@ export default function Hero() {
                     Browse Products
                   </Link>
                 </Button>
-               <Button asChild size="lg" variant="outline" className="hover-shimmer-button w-full sm:w-auto">
-                   <Link href="https://discord.gg/PwbEZ7wa3v" target="_blank" rel="noopener noreferrer">
-                       Join Discord
-                   </Link>
+               <Button size="lg" variant="outline" className="hover-shimmer-button w-full sm:w-auto" {...buttonProps}>
+                  {ButtonContent}
                </Button>
               </div>
 
