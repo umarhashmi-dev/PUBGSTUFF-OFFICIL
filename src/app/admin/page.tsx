@@ -23,22 +23,12 @@ export default function AdminDashboardPage() {
     useEffect(() => {
         const fetchStats = async () => {
             try {
-                 const { data: { session } } = await supabase.auth.getSession();
-                 if (!session) {
-                     throw new Error("You must be logged in to view stats.");
-                 }
-                
-                // Use the user's token to bypass RLS if needed, or rely on policies
-                const supabaseClient = createClient(
-                    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-                    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-                    {
-                        global: { headers: { Authorization: `Bearer ${session.access_token}` } }
-                    }
-                );
-                
+                // Since login is not required, we use the anon key.
+                // Ensure RLS policies on 'users' and 'orders' tables allow read access for anon roles if you want this to work without service_role.
+                // For simplicity here, we assume RLS is set up to allow counting or we can use service_role for admin tasks.
+
                 // Fetch total subscriptions (users count)
-                const { count: totalSubscriptions, error: subError } = await supabaseClient
+                const { count: totalSubscriptions, error: subError } = await supabase
                     .from('users')
                     .select('*', { count: 'exact', head: true });
 
@@ -48,7 +38,7 @@ export default function AdminDashboardPage() {
                 const oneMonthAgo = new Date();
                 oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
                 
-                const { count: newSubscriptions, error: newSubError } = await supabaseClient
+                const { count: newSubscriptions, error: newSubError } = await supabase
                     .from('users')
                     .select('*', { count: 'exact', head: true })
                     .gte('created_at', oneMonthAgo.toISOString());
@@ -56,14 +46,14 @@ export default function AdminDashboardPage() {
                 if (newSubError) throw newSubError;
 
                 // Fetch total sales (orders count)
-                const { count: totalSales, error: salesError } = await supabaseClient
+                const { count: totalSales, error: salesError } = await supabase
                     .from('orders')
                     .select('*', { count: 'exact', head: true });
 
                 if (salesError) throw salesError;
 
                 // Fetch new sales in the last month
-                 const { count: newSales, error: newSalesError } = await supabaseClient
+                 const { count: newSales, error: newSalesError } = await supabase
                     .from('orders')
                     .select('*', { count: 'exact', head: true })
                     .gte('created_at', oneMonthAgo.toISOString());
@@ -155,9 +145,4 @@ export default function AdminDashboardPage() {
             </Card>
         </div>
     );
-}
-
-// Helper to create a client instance with the session token
-const createClient = (url: string, key: string, options: any) => {
-    return require('@supabase/supabase-js').createClient(url, key, options);
 }
