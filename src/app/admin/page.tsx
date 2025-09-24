@@ -1,119 +1,20 @@
-
 // src/app/admin/page.tsx
 'use client';
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { supabase } from "@/lib/supabase";
-import { CreditCard, Users, Activity, Loader2 } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { CreditCard, Users } from "lucide-react";
+import React, { useState } from "react";
 
-type DashboardStats = {
-    totalSubscriptions: number;
-    newSubscriptions: number;
-    totalSales: number;
-    newSales: number;
+// Dummy data for dashboard stats
+const dummyStats = {
+    totalSubscriptions: 1250,
+    newSubscriptions: 150,
+    totalSales: 450,
+    newSales: 75,
 };
 
 export default function AdminDashboardPage() {
-    const [stats, setStats] = useState<DashboardStats | null>(null);
-    const [loading, setLoading] = useState(true);
-    const { toast } = useToast();
-
-    useEffect(() => {
-        const fetchStats = async () => {
-            try {
-                // Since login is not required, we use the anon key.
-                // Ensure RLS policies on 'users' and 'orders' tables allow read access for anon roles if you want this to work without service_role.
-                // For simplicity here, we assume RLS is set up to allow counting or we can use service_role for admin tasks.
-
-                // Fetch total subscriptions (users count)
-                const { count: totalSubscriptions, error: subError } = await supabase
-                    .from('users')
-                    .select('*', { count: 'exact', head: true });
-
-                if (subError) throw subError;
-
-                // Fetch new subscriptions in the last month
-                const oneMonthAgo = new Date();
-                oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
-                
-                const { count: newSubscriptions, error: newSubError } = await supabase
-                    .from('users')
-                    .select('*', { count: 'exact', head: true })
-                    .gte('created_at', oneMonthAgo.toISOString());
-
-                if (newSubError) throw newSubError;
-
-                // Fetch total sales (orders count)
-                const { count: totalSales, error: salesError } = await supabase
-                    .from('orders')
-                    .select('*', { count: 'exact', head: true });
-
-                if (salesError) throw salesError;
-
-                // Fetch new sales in the last month
-                 const { count: newSales, error: newSalesError } = await supabase
-                    .from('orders')
-                    .select('*', { count: 'exact', head: true })
-                    .gte('created_at', oneMonthAgo.toISOString());
-
-                if (newSalesError) throw newSalesError;
-
-
-                setStats({
-                    totalSubscriptions: totalSubscriptions || 0,
-                    newSubscriptions: newSubscriptions || 0,
-                    totalSales: totalSales || 0,
-                    newSales: newSales || 0,
-                });
-
-            } catch (error: any) {
-                console.error("Error fetching stats:", error);
-                toast({
-                    title: "Error fetching stats",
-                    description: error.message,
-                    variant: "destructive"
-                });
-                // Set stats to 0 on error to avoid breaking the UI
-                setStats({
-                    totalSubscriptions: 0,
-                    newSubscriptions: 0,
-                    totalSales: 0,
-                    newSales: 0,
-                });
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchStats();
-    }, [toast]);
-    
-    if (loading) {
-        return (
-             <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Subscriptions</CardTitle>
-                        <Users className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                        <Loader2 className="h-6 w-6 animate-spin" />
-                    </CardContent>
-                </Card>
-                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Sales</CardTitle>
-                        <CreditCard className="h-4 w-4 text-muted-foreground" />
-                    </CardHeader>
-                    <CardContent>
-                       <Loader2 className="h-6 w-6 animate-spin" />
-                    </CardContent>
-                </Card>
-            </div>
-        )
-    }
+    const [stats] = useState(dummyStats);
 
     return (
         <div className="grid gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-2">
@@ -125,9 +26,9 @@ export default function AdminDashboardPage() {
                 <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                <div className="text-2xl font-bold">+{stats?.totalSubscriptions}</div>
+                <div className="text-2xl font-bold">+{stats.totalSubscriptions}</div>
                 <p className="text-xs text-muted-foreground">
-                    +{stats?.newSubscriptions} from last month
+                    +{stats.newSubscriptions} from last month
                 </p>
                 </CardContent>
             </Card>
@@ -137,9 +38,9 @@ export default function AdminDashboardPage() {
                 <CreditCard className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                <div className="text-2xl font-bold">+{stats?.totalSales}</div>
+                <div className="text-2xl font-bold">+{stats.totalSales}</div>
                 <p className="text-xs text-muted-foreground">
-                    +{stats?.newSales} from last month
+                    +{stats.newSales} from last month
                 </p>
                 </CardContent>
             </Card>
