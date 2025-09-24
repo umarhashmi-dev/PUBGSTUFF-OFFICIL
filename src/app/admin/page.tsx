@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { supabase } from "@/lib/supabase";
 import { CreditCard, Users, Activity, Loader2 } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 type DashboardStats = {
     totalSubscriptions: number;
@@ -17,26 +18,44 @@ type DashboardStats = {
 export default function AdminDashboardPage() {
     const [stats, setStats] = useState<DashboardStats | null>(null);
     const [loading, setLoading] = useState(true);
+    const { toast } = useToast();
 
     useEffect(() => {
         const fetchStats = async () => {
             try {
-                const [
-                    { data: totalSubscriptions, error: subError },
-                    { data: newSubscriptions, error: newSubError },
-                    { data: totalSales, error: salesError },
-                    { data: newSales, error: newSalesError }
-                ] = await Promise.all([
-                    supabase.rpc('get_total_subscriptions'),
-                    supabase.rpc('get_new_subscriptions_last_month'),
-                    supabase.rpc('get_total_sales'),
-                    supabase.rpc('get_new_sales_last_month')
-                ]);
+                // Fetch total subscriptions (users count)
+                const { count: totalSubscriptions, error: subError } = await supabase
+                    .from('users')
+                    .select('*', { count: 'exact', head: true });
 
-                if (subError || newSubError || salesError || newSalesError) {
-                    console.error("Error fetching stats:", subError || newSubError || salesError || newSalesError);
-                    throw new Error("Could not fetch dashboard statistics.");
-                }
+                if (subError) throw subError;
+
+                // Fetch new subscriptions in the last month
+                const oneMonthAgo = new Date();
+                oneMonthAgo.setMonth(oneMonthAgo.getMonth() - 1);
+                
+                const { count: newSubscriptions, error: newSubError } = await supabase
+                    .from('users')
+                    .select('*', { count: 'exact', head: true })
+                    .gte('created_at', oneMonthAgo.toISOString());
+
+                if (newSubError) throw newSubError;
+
+                // Fetch total sales (orders count)
+                const { count: totalSales, error: salesError } = await supabase
+                    .from('orders')
+                    .select('*', { count: 'exact', head: true });
+
+                if (salesError) throw salesError;
+
+                // Fetch new sales in the last month
+                 const { count: newSales, error: newSalesError } = await supabase
+                    .from('orders')
+                    .select('*', { count: 'exact', head: true })
+                    .gte('created_at', oneMonthAgo.toISOString());
+
+                if (newSalesError) throw newSalesError;
+
 
                 setStats({
                     totalSubscriptions: totalSubscriptions || 0,
@@ -44,15 +63,28 @@ export default function AdminDashboardPage() {
                     totalSales: totalSales || 0,
                     newSales: newSales || 0,
                 });
-            } catch (error) {
-                console.error(error);
+
+            } catch (error: any) {
+                console.error("Error fetching stats:", error);
+                toast({
+                    title: "Error fetching stats",
+                    description: error.message,
+                    variant: "destructive"
+                });
+                // Set stats to 0 on error to avoid breaking the UI
+                setStats({
+                    totalSubscriptions: 0,
+                    newSubscriptions: 0,
+                    totalSales: 0,
+                    newSales: 0,
+                });
             } finally {
                 setLoading(false);
             }
         };
 
         fetchStats();
-    }, []);
+    }, [toast]);
     
     if (loading) {
         return (
