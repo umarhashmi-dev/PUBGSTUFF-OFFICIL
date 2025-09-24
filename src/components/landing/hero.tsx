@@ -5,34 +5,42 @@ import Link from "next/link";
 import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState, useEffect } from "react";
-import Confetti from 'react-confetti';
+import confetti from 'canvas-confetti';
 
 export default function Hero() {
-  const [celebrating, setCelebrating] = useState(false);
   const [buttonText, setButtonText] = useState("Celebrate New UI");
-  const [isClient, setIsClient] = useState(false);
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    setIsClient(true);
-    const handleResize = () => {
-      setDimensions({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-    };
-    
-    handleResize(); // Set initial size
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   const handleCelebrate = () => {
-    setCelebrating(true);
-    setTimeout(() => {
-      setCelebrating(false);
-      setButtonText("Join Discord");
-    }, 5000); // Confetti lasts for 5 seconds
+    const end = Date.now() + 3 * 1000; // 3 seconds
+    const colors = ["#a786ff", "#fd8bbc", "#eca184", "#f8deb1"];
+
+    const frame = () => {
+      if (Date.now() > end) {
+        setButtonText("Join Discord");
+        return;
+      }
+
+      confetti({
+        particleCount: 2,
+        angle: 60,
+        spread: 55,
+        startVelocity: 60,
+        origin: { x: 0, y: 0.5 },
+        colors: colors,
+      });
+      confetti({
+        particleCount: 2,
+        angle: 120,
+        spread: 55,
+        startVelocity: 60,
+        origin: { x: 1, y: 0.5 },
+        colors: colors,
+      });
+
+      requestAnimationFrame(frame);
+    };
+
+    frame();
   };
 
   const buttonProps = buttonText === "Join Discord" 
@@ -45,28 +53,6 @@ export default function Hero() {
 
   return (
     <div className="pt-24 sm:pt-28 lg:pt-32">
-       {isClient && celebrating && (
-          <>
-            <Confetti
-              width={dimensions.width}
-              height={dimensions.height}
-              recycle={false}
-              numberOfPieces={200}
-              confettiSource={{ x: 0, y: dimensions.height, w: 0, h: 0 }}
-              initialVelocityX={15}
-              initialVelocityY={-20}
-            />
-            <Confetti
-              width={dimensions.width}
-              height={dimensions.height}
-              recycle={false}
-              numberOfPieces={200}
-              confettiSource={{ x: dimensions.width, y: dimensions.height, w: 0, h: 0 }}
-              initialVelocityX={-15}
-              initialVelocityY={-20}
-            />
-          </>
-        )}
       <section className="relative py-12 sm:py-16 lg:pb-20 xl:pb-40">
         <div className="absolute bottom-0 right-0 overflow-hidden hidden lg:block">
           <Image
