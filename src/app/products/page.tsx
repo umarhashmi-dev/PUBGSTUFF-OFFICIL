@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, Monitor, Smartphone } from "lucide-react";
 import { motion } from "framer-motion";
 import { PinContainer } from "@/components/ui/3d-pin";
+import { AnimatedGradientTextDemo } from "@/components/animated-gradient-text-demo";
 
 const categoryCards = [
     {
@@ -48,9 +49,9 @@ export default function ProductsPage() {
                         transition={{ duration: 0.8 }}
                     >
                         <div className="flex flex-col items-center text-center">
-                            <span className="inline-block px-3 py-1 text-sm font-semibold rounded-full bg-primary/10 text-primary mb-4">
-                                OUR DIGITAL PRODUCTS
-                            </span>
+                            <div className="mb-4">
+                                <AnimatedGradientTextDemo />
+                            </div>
                             <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl font-headline">
                                 Choose the Right Plan for You
                             </h1>
