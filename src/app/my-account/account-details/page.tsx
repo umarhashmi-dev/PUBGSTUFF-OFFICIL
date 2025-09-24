@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
 import { CountrySelect } from "@/components/ui/country-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function AccountDetailsPage() {
   const { user } = useAuth();

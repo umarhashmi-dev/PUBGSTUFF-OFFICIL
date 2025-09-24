@@ -8,6 +8,7 @@ import { GlowingTextarea } from "@/components/ui/glowing-textarea";
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function SuggestionsPage() {
   const { user } = useAuth();

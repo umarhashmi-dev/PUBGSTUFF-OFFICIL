@@ -23,6 +23,7 @@ import { SidebarTrigger, useSidebar } from "../ui/sidebar";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function AdminHeader() {
     const { user } = useAuth();

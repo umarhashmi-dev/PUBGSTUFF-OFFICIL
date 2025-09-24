@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Logo } from "@/components/logo";
 import { Input } from '@/components/ui/input';
+import { useAuth } from '@/hooks/use-auth';
 
 const baseNavItems = [
   { href: "/my-account", label: "Dashboard", icon: <LayoutDashboard /> },
