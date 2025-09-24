@@ -5,9 +5,9 @@ import Footer from "@/components/landing/footer";
 import Header from "@/components/landing/header";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Monitor, Smartphone } from "lucide-react";
-import { motion } from "framer-motion";
 import { PinContainer } from "@/components/ui/3d-pin";
 import { AnimatedGradientTextDemo } from "@/components/animated-gradient-text-demo";
+import Faq from "@/components/landing/faq";
 
 const categoryCards = [
     {
@@ -93,6 +93,7 @@ export default function ProductsPage() {
                 ))}
             </div>
         </section>
+        <Faq />
       </main>
       <Footer />
     </div>
