@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Check, Shield } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { TextAnimate } from "@/components/magicui/text-animate";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { ShimmeringText } from "@/components/ui/shimmering-text";
 import { useCurrency } from "@/hooks/use-currency";
 import { ProductLayout } from "@/components/product-layout";
+import { AnimatedGradientTextDemo } from "@/components/animated-gradient-text-demo";
 
 const shieldProducts = [
     {
@@ -164,9 +166,7 @@ export default function AndroidProductsPage() {
                     <div className="max-w-4xl mx-auto text-center">
                         <div>
                             <div className="flex flex-col items-center text-center">
-                                <span className="inline-block px-3 py-1 text-sm font-semibold rounded-full bg-primary/10 text-primary mb-4">
-                                    ANDROID PRODUCTS
-                                </span>
+                                <AnimatedGradientTextDemo />
                                 <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl font-headline">
                                     Android Gaming Products
                                 </h1>
@@ -362,3 +362,4 @@ export default function AndroidProductsPage() {
     </div>
   );
 }
+

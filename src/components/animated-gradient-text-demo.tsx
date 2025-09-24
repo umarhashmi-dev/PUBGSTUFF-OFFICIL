@@ -1,7 +1,7 @@
 
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnimatedGradientText } from "@/components/ui/animated-gradient-text";
 
@@ -20,9 +20,9 @@ export function AnimatedGradientTextDemo() {
           maskComposite: "subtract",
         }}
       />
-      💻 <hr className="mx-2 h-4 w-px shrink-0 bg-neutral-500" />
+      <Smartphone className="w-4 h-4" /> <hr className="mx-2 h-4 w-px shrink-0 bg-neutral-500" />
       <AnimatedGradientText className="text-sm font-medium">
-        PC Products
+        Android Products
       </AnimatedGradientText>
       <ChevronRight className="ml-1 size-4 stroke-neutral-500 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5" />
     </div>
