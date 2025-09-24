@@ -8,7 +8,9 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMe
 import { cn } from "@/lib/utils";
 import { Monitor, Smartphone, Bot, Menu, X, ShoppingCart, Megaphone } from 'lucide-react';
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { useAuth } from "@/hooks/use-auth";
+import { Skeleton } from "../ui/skeleton";
+import { useCart } from "@/hooks/use-cart";
 
 const pageLinks = [
     {
@@ -149,6 +151,8 @@ const productLinks = [
 
 export default function Header() {
   const [expanded, setExpanded] = React.useState(false);
+  const { user, loading } = useAuth();
+  const { cartItems } = useCart();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full">
@@ -290,23 +294,51 @@ export default function Header() {
             </NavigationMenu>
           </div>
 
-          <div className="flex md:hidden">
-            <button type="button" className="text-gray-700" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
-              {!expanded ? (
-                <Menu className="w-7 h-7" />
-              ) : (
-                <X className="w-7 h-7" />
-              )}
-            </button>
-          </div>
+          <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center justify-end gap-2">
+                {loading ? (
+                <div className="flex items-center gap-2">
+                    <Skeleton className="h-8 w-20" />
+                    <Skeleton className="h-8 w-20" />
+                </div>
+                ) : user ? (
+                <>
+                    <Link href="/cart">
+                    <Button variant="ghost" size="icon" className="relative text-gray-700 hover:bg-gray-100 hover:text-black">
+                        <ShoppingCart className="h-5 w-5" />
+                         {cartItems.length > 0 && (
+                            <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                                {cartItems.length}
+                            </span>
+                        )}
+                        <span className="sr-only">Cart</span>
+                    </Button>
+                    </Link>
+                    <Button asChild>
+                    <Link href="/my-account">My Account</Link>
+                    </Button>
+                </>
+                ) : (
+                <>
+                    <Button asChild variant="ghost">
+                    <Link href="/login">Log In</Link>
+                    </Button>
+                    <Button asChild>
+                    <Link href="/signup">Sign Up</Link>
+                    </Button>
+                </>
+                )}
+            </div>
 
-          <div className="hidden md:flex items-center justify-end gap-2">
-              <Link href="/cart">
-                <Button variant="ghost" size="icon" className="relative text-gray-700 hover:bg-gray-100 hover:text-black">
-                  <ShoppingCart className="h-5 w-5" />
-                  <span className="sr-only">Cart</span>
-                </Button>
-              </Link>
+            <div className="flex md:hidden">
+                <button type="button" className="text-gray-700" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+                {!expanded ? (
+                    <Menu className="w-7 h-7" />
+                ) : (
+                    <X className="w-7 h-7" />
+                )}
+                </button>
+            </div>
           </div>
 
         </div>
@@ -367,6 +399,40 @@ export default function Header() {
                 >
                   Contact Us
               </Link>
+            </div>
+             <div className="mt-4 pt-4 border-t">
+              {loading ? (
+                 <div className="flex items-center gap-2">
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                </div>
+              ) : user ? (
+                 <div className="flex items-center gap-2">
+                    <Button asChild className="w-full">
+                        <Link href="/my-account">My Account</Link>
+                    </Button>
+                    <Link href="/cart">
+                        <Button variant="outline" size="icon" className="relative w-10">
+                            <ShoppingCart className="h-5 w-5" />
+                             {cartItems.length > 0 && (
+                                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                                    {cartItems.length}
+                                </span>
+                            )}
+                            <span className="sr-only">Cart</span>
+                        </Button>
+                    </Link>
+                 </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                    <Button asChild variant="ghost" className="w-full">
+                    <Link href="/login">Log In</Link>
+                    </Button>
+                    <Button asChild className="w-full">
+                    <Link href="/signup">Sign Up</Link>
+                    </Button>
+                </div>
+              )}
             </div>
           </nav>
         )}
