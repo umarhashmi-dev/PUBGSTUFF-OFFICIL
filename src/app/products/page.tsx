@@ -43,11 +43,7 @@ export default function ProductsPage() {
         <section className="relative pt-32 md:pt-40 pb-16 md:pb-24 bg-gradient-to-b from-secondary/30 to-background">
             <div className="container px-4">
                 <div className="max-w-4xl mx-auto text-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                    >
+                    <div>
                         <div className="flex flex-col items-center text-center">
                             <div className="mb-4">
                                 <AnimatedGradientTextDemo />
@@ -64,7 +60,7 @@ export default function ProductsPage() {
                                 <a href="#products-grid">Explore Now <ArrowRight className="ml-2 h-5 w-5" /></a>
                             </Button>
                         </div>
-                    </motion.div>
+                    </div>
                 </div>
             </div>
         </section>
