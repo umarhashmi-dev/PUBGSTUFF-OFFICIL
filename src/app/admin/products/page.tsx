@@ -25,7 +25,6 @@ type Product = {
     ai_hint: string;
     href: string;
     category: 'PC' | 'iOS' | 'Android';
-    product_group: string;
     status: 'Active' | 'Draft';
     stock: number;
     description?: string;
@@ -39,17 +38,10 @@ const emptyProduct: Omit<Product, 'id'> = {
     ai_hint: 'product image',
     href: '',
     category: 'PC',
-    product_group: 'New Product',
     status: 'Draft',
     stock: 0,
     description: '',
     features: Array(8).fill(''),
-};
-
-const productGroups = {
-    PC: ['Vnhax PC', 'Redeye – Bypass', 'Anubis – Bypass', 'New Product'],
-    iOS: ['Vnhax iOS', 'Star iOS', 'Tornado iOS', 'New Product'],
-    Android: ['Shield Android', 'Zolo Android', 'Kernel Root Android', 'New Product'],
 };
 
 export default function AdminProductsPage() {
@@ -143,7 +135,6 @@ export default function AdminProductsPage() {
             ai_hint: currentProduct.ai_hint || 'product image',
             href: currentProduct.href || `/products/${currentProduct.name?.toLowerCase().replace(/\s+/g, '-')}`,
             features: currentProduct.features?.filter(f => f && f.trim() !== ''),
-            product_group: currentProduct.product_group,
         };
 
         let error;
@@ -335,23 +326,12 @@ export default function AdminProductsPage() {
                         </div>
                         <div className="grid grid-cols-4 items-center gap-4">
                             <Label htmlFor="category" className="text-right">Category</Label>
-                            <Select value={currentProduct.category} onValueChange={(value: Product['category']) => setCurrentProduct({...currentProduct, category: value, product_group: productGroups[value][0]})}>
+                            <Select value={currentProduct.category} onValueChange={(value: Product['category']) => setCurrentProduct({...currentProduct, category: value})}>
                                 <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a category" /></SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="PC">PC</SelectItem>
                                     <SelectItem value="iOS">iOS</SelectItem>
                                     <SelectItem value="Android">Android</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-                         <div className="grid grid-cols-4 items-center gap-4">
-                            <Label htmlFor="product_group" className="text-right">Product Group</Label>
-                            <Select value={currentProduct.product_group} onValueChange={(value: string) => setCurrentProduct({...currentProduct, product_group: value})}>
-                                <SelectTrigger className="col-span-3"><SelectValue placeholder="Select a group" /></SelectTrigger>
-                                <SelectContent>
-                                    {currentProduct.category && productGroups[currentProduct.category].map(group => (
-                                        <SelectItem key={group} value={group}>{group}</SelectItem>
-                                    ))}
                                 </SelectContent>
                             </Select>
                         </div>
