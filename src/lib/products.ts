@@ -8,6 +8,11 @@ export type Product = {
   aiHint: string;
   href: string;
   category: 'PC' | 'iOS' | 'Android';
+  product_group: string;
+  priceSuffix?: string;
+  badge?: string | null;
+  buttonVariant?: "default" | "gradient";
+  features?: string[];
 };
 
 export const pcProducts: Product[] = [
@@ -19,6 +24,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract green",
     href: "/products/vnhax-frozen-key",
     category: "PC",
+    product_group: 'Vnhax PC'
   },
   {
     id: 4,
@@ -28,6 +34,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract purple",
     href: "/products/vnhax-week-key",
     category: "PC",
+    product_group: 'Vnhax PC'
   },
   {
     id: 1,
@@ -37,6 +44,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract blue",
     href: "/products/vnhax-month-key",
     category: "PC",
+    product_group: 'Vnhax PC'
   },
   {
     id: 5,
@@ -46,6 +54,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract gold",
     href: "/products/vnhax-admin-key",
     category: "PC",
+    product_group: 'Vnhax PC'
   },
   {
     id: 6,
@@ -55,6 +64,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract dark red",
     href: "/products/redeye-frozen-key",
     category: "PC",
+    product_group: 'Redeye – Bypass'
   },
   {
     id: 7,
@@ -64,6 +74,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract fire",
     href: "/products/redeye-week-key",
     category: "PC",
+    product_group: 'Redeye – Bypass'
   },
   {
     id: 8,
@@ -73,6 +84,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract red",
     href: "/products/redeye-month-key",
     category: "PC",
+    product_group: 'Redeye – Bypass'
   },
   {
     id: 9,
@@ -82,6 +94,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract sand",
     href: "/products/anubis-week-key",
     category: "PC",
+    product_group: 'Anubis – Bypass'
   },
   {
     id: 10,
@@ -91,6 +104,7 @@ export const pcProducts: Product[] = [
     aiHint: "abstract gold",
     href: "/products/anubis-month-key",
     category: "PC",
+    product_group: 'Anubis – Bypass'
   },
 ];
 
@@ -103,6 +117,7 @@ export const iosProducts: Product[] = [
     aiHint: "gaming character cinematic",
     href: "/products/vnhax-ios-frozen-key",
     category: "iOS",
+    product_group: 'Vnhax iOS'
   },
   {
     id: 15,
@@ -112,6 +127,7 @@ export const iosProducts: Product[] = [
     aiHint: "gaming character cinematic",
     href: "/products/vnhax-ios-month-key",
     category: "iOS",
+    product_group: 'Vnhax iOS'
   },
   {
     id: 18,
@@ -121,6 +137,7 @@ export const iosProducts: Product[] = [
     aiHint: "gaming character cinematic",
     href: "/products/star-ios-frozen-key",
     category: "iOS",
+    product_group: 'Star iOS'
   },
   {
     id: 19,
@@ -130,6 +147,7 @@ export const iosProducts: Product[] = [
     aiHint: "gaming character cinematic",
     href: "/products/star-ios-week-key",
     category: "iOS",
+    product_group: 'Star iOS'
   },
   {
     id: 20,
@@ -139,6 +157,7 @@ export const iosProducts: Product[] = [
     aiHint: "gaming character cinematic",
     href: "/products/star-ios-month-key",
     category: "iOS",
+    product_group: 'Star iOS'
   },
   {
     id: 21,
@@ -148,6 +167,7 @@ export const iosProducts: Product[] = [
     aiHint: "gaming character cinematic",
     href: "/products/tornado-ios-week-key",
     category: "iOS",
+    product_group: 'Tornado iOS'
   },
   {
     id: 22,
@@ -157,6 +177,7 @@ export const iosProducts: Product[] = [
     aiHint: "gaming character cinematic",
     href: "/products/tornado-ios-month-key",
     category: "iOS",
+    product_group: 'Tornado iOS'
   },
 ];
 
@@ -169,6 +190,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/shield-android-day-key",
         category: "Android",
+        product_group: 'Shield Android'
     },
     {
         id: 12,
@@ -178,6 +200,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/shield-android-week-key",
         category: "Android",
+        product_group: 'Shield Android'
     },
     {
         id: 13,
@@ -187,6 +210,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/shield-android-month-key",
         category: "Android",
+        product_group: 'Shield Android'
     },
     {
         id: 23,
@@ -196,6 +220,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/zolo-android-day-key",
         category: "Android",
+        product_group: 'Zolo Android'
     },
     {
         id: 24,
@@ -205,6 +230,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/zolo-android-week-key",
         category: "Android",
+        product_group: 'Zolo Android'
     },
     {
         id: 25,
@@ -214,6 +240,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/zolo-android-month-key",
         category: "Android",
+        product_group: 'Zolo Android'
     },
     {
         id: 16,
@@ -223,6 +250,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/kernel-android-week-key",
         category: "Android",
+        product_group: 'Kernel Root Android'
     },
     {
         id: 17,
@@ -232,6 +260,7 @@ export const androidProducts: Product[] = [
         aiHint: "gaming character cinematic",
         href: "/products/kernel-android-month-key",
         category: "Android",
+        product_group: 'Kernel Root Android'
     }
 ];
 
