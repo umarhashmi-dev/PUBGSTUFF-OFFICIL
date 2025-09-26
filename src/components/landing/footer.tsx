@@ -150,7 +150,6 @@ export default function Footer() {
                   alt='Secure Checkout Badge'
                   width={256}
                   height={42}
-                  className="w-auto h-auto"
               />
           </a>
         </div>
