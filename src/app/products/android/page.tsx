@@ -166,7 +166,9 @@ export default function AndroidProductsPage() {
                     <div className="max-w-4xl mx-auto text-center">
                         <div>
                             <div className="flex flex-col items-center text-center">
-                                <AnimatedGradientTextDemo />
+                                <div className="mb-4">
+                                    <AnimatedGradientTextDemo />
+                                </div>
                                 <h1 className="text-4xl font-extrabold tracking-tight text-foreground md:text-5xl lg:text-6xl font-headline">
                                     Android Gaming Products
                                 </h1>
@@ -362,4 +364,3 @@ export default function AndroidProductsPage() {
     </div>
   );
 }
-
