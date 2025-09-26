@@ -158,7 +158,7 @@ export default function IosProductsPage() {
       <ProductLayout>
         <main className="flex-1">
             {/* Hero Section */}
-            <section className="relative pt-28 md:pt-40 pb-12 md:pb-24 bg-gradient-to-b from-secondary/30 to-background">
+            <section className="relative pt-28 md:pt-40 pb-16 md:pb-24 bg-gradient-to-b from-secondary/30 to-background">
                 <div className="container px-4">
                     <div className="max-w-4xl mx-auto text-center">
                         <div>
@@ -362,6 +362,8 @@ export default function IosProductsPage() {
 
 
     
+    
+
     
 
     
